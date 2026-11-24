@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# 외부 반출 금지 원본 파일을 둘 곳
+private/
+
 # 개인 설정 (Claude Code)
 CLAUDE.local.md
 .claude/settings.local.json
