@@ -1,0 +1,19 @@
+{
+  "case_id": "C-DEV-EVR-01",
+  "labels": [
+    {"requirement_id": "REQ_A_ENV_010", "match": {"test_item_ids": ["DV-01"], "hard_negatives": []}, "verdict": "satisfied", "reasons": [], "missing_conditions": [], "gold": {"bulk_should_exclude": null}},
+    {"requirement_id": "REQ_A_ENV_020", "match": {"test_item_ids": ["DV-02"], "hard_negatives": []}, "verdict": "partial", "reasons": ["below_criteria"],
+     "missing_conditions": [{"key": "cycles", "min": 15, "min_inclusive": false, "max": 30, "max_inclusive": true, "unit": "count"}], "gold": {"gap_id": "G-01"}},
+    {"requirement_id": "REQ_A_ELE_010", "match": {"test_item_ids": ["DV-03"], "hard_negatives": []}, "verdict": "satisfied", "reasons": [], "missing_conditions": [], "gold": {"bulk_should_exclude": null}},
+    {"requirement_id": "REQ_A_ELE_020", "match": {"test_item_ids": ["DV-04"], "hard_negatives": []}, "verdict": "needs_review", "reasons": ["unit_unconvertible"], "missing_conditions": [], "gold": {"gap_id": "G-05"}},
+    {"requirement_id": "REQ_A_MECH_010", "match": {"test_item_ids": ["DV-05"], "hard_negatives": ["DV-06"]}, "verdict": "partial", "reasons": ["condition_subset"],
+     "missing_conditions": [{"key": "axes", "missing_items": ["X", "Y"]}], "gold": {"gap_id": "G-02"}},
+    {"requirement_id": "REQ_A_MECH_020", "match": {"test_item_ids": ["DV-06"], "hard_negatives": ["DV-05"]}, "verdict": "satisfied", "reasons": [], "missing_conditions": [], "gold": {"bulk_should_exclude": null}},
+    {"requirement_id": "REQ_A_MECH_030", "match": {"test_item_ids": ["DV-07"], "hard_negatives": []}, "verdict": "satisfied", "reasons": [], "missing_conditions": [], "gold": {"bulk_should_exclude": null}},
+    {"requirement_id": "REQ_A_LIFE_010", "match": {"test_item_ids": ["DV-08"], "hard_negatives": []}, "verdict": "satisfied", "reasons": [], "missing_conditions": [], "gold": {"bulk_should_exclude": null}},
+    {"requirement_id": "REQ_A_LIFE_020", "match": {"test_item_ids": ["DV-09"], "hard_negatives": []}, "verdict": "partial", "reasons": ["insufficient_samples"],
+     "missing_conditions": [{"key": "sample_size", "min": 2, "min_inclusive": false, "max": 3, "max_inclusive": true, "unit": "count"}], "gold": {"gap_id": "G-03"}},
+    {"requirement_id": "REQ_A_ELE_030", "match": {"test_item_ids": ["DV-10"], "hard_negatives": []}, "verdict": "partial", "reasons": ["method_mismatch"], "missing_conditions": [], "gold": {"gap_id": "G-04"}},
+    {"requirement_id": "REQ_A_ELE_040", "match": {"test_item_ids": [], "hard_negatives": ["DV-09"]}, "verdict": "missing", "reasons": [], "missing_conditions": [], "gold": {"gap_id": "G-06"}}
+  ]
+}
