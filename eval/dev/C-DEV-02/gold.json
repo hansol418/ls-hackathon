@@ -9,8 +9,10 @@
     ],
     "hard_negatives": []
    },
-   "verdict": "satisfied",
-   "reasons": [],
+   "verdict": "needs_review",
+   "reasons": [
+    "edition_incomparable"
+   ],
    "missing_conditions": [],
    "gold": {
     "gap_id": null,
@@ -18,13 +20,13 @@
     "edge_case": [
      "S7"
     ],
-    "bulk_should_exclude": "yes",
+    "bulk_should_exclude": null,
     "labelers": [
      "jh",
      "ai-2nd"
     ],
     "label_status": "double_checked",
-    "note": "규격판이 달라(2010↔2023) 조건 값으로 비교해 충족 → 일괄 제외 사유 edition_value_compared"
+    "note": "요구는 ISO 16750-4:2023, 짝 시험 T-01은 :2010. 값(-40 ℃, 24 h)은 같지만 판이 달라 확인 필요(규격판 다름). 판정 기준서 S7 변경(11/25, 원준 제안)"
    }
   },
   {
