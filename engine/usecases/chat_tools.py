@@ -5,6 +5,7 @@ LS 특강 원칙: 글은 검색(문서 검색·이력 검색), 숫자는 조회(
 """
 
 import re
+from datetime import datetime, timedelta, timezone
 from dataclasses import asdict, dataclass
 
 from engine.usecases.outputs import CaseOutputs, MatrixRow, TestRow
@@ -12,6 +13,7 @@ from engine.usecases.outputs import CaseOutputs, MatrixRow, TestRow
 READ_ONLY_TOOLS = ("search_documents", "lookup_requirement", "list_requirements", "lookup_test_item",
                    "lookup_criteria", "search_history", "explain_reason")
 _NO_ANALYSIS = "이 검토 건은 아직 분석 결과가 없습니다. 분석을 먼저 실행해야 판정·근거를 답할 수 있습니다."
+_KST = timezone(timedelta(hours=9))
 _LIMIT = 8
 
 REASON_MEANING = {
@@ -82,7 +84,7 @@ def lookup_requirement(context: ChatContext, code: str) -> dict:
     return {
         "found": True, "code": row.code, "text": row.text, "source": row.source, "verdict": row.verdict,
         "reasons": list(row.reasons), "missing_conditions": list(row.missing), "explanation": row.explanation,
-        "risk": row.risk, "confirmed": row.confirmed, "confirmed_by": row.confirmed_by, "confirmed_at": row.confirmed_at,
+        "risk": row.risk, "confirmed": row.confirmed, "confirmed_by": row.confirmed_by, "confirmed_at": _korean_time(row.confirmed_at),
         "reuse": row.reuse,
         "tests": [{"code": c, "text": tests[c].text if c in tests else None, "source": tests[c].source if c in tests else None}
                   for c in row.tests],
@@ -121,9 +123,21 @@ def search_history(context: ChatContext, query: str) -> dict:
     terms = _terms(query)
     if not terms:
         recent = sorted(context.history, key=lambda h: h.confirmed_at, reverse=True)
-        return {"history": [asdict(h) for h in recent[:_LIMIT]]}
+        return {"history": [_history_json(h) for h in recent[:_LIMIT]]}
     hits = sorted(((_score(terms, h.requirement_text), h) for h in context.history), key=lambda x: -x[0])
-    return {"history": [asdict(h) for score, h in hits if score][:_LIMIT]}
+    return {"history": [_history_json(h) for score, h in hits if score][:_LIMIT]}
+
+
+def _history_json(row: HistoryRow) -> dict:
+    return {**asdict(row), "confirmed_at": _korean_time(row.confirmed_at)}
+
+
+def _korean_time(iso: str | None) -> str | None:
+    """DB 시각(UTC) → 한국 시간. 자정 무렵 UTC 날짜가 하루 어긋나 답에 그대로 나오는 것을 막는다."""
+    if not iso:
+        return iso
+    moment = datetime.fromisoformat(iso).astimezone(_KST)
+    return f"{moment:%Y-%m-%d %H:%M} (한국 시간)"
 
 
 def explain_reason(code: str) -> dict:

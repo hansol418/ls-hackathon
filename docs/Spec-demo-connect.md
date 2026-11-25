@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **승인** (2026-11-25 한솔 지시 "Supabase 로그인으로 바꿔서 내일 시연할 수 있게", 자동 진행 상시 승인으로 Claude가 추천안 확정) |
+| 상태 | **구현** (2026-11-26. 로컬 끝까지 확인 16항목 Pass — [qa/2026-11-26-demo-connect.md](qa/2026-11-26-demo-connect.md)) |
 | 입력 | [engine-api.md](engine-api.md) 순서 1~6, [ERD.md](ERD.md), IA AUTH-01·REV-01·REV-02a~f·CHAT-01 |
 | 짝 문서 | 아래 "Plan" 절 |
 

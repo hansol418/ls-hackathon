@@ -73,8 +73,10 @@ export function UploadZone({
 
   function add(list: FileList | null) {
     if (!list || list.length === 0) return;
-    setFiles((prev) => [...prev, ...Array.from(list).map(inspect)]);
-    setRaw((prev) => [...prev, ...Array.from(list)]);
+    // FileList는 입력 칸을 비우면 같이 비므로(onChange에서 value = "") 바로 배열로 복사해 둔다
+    const added = Array.from(list);
+    setFiles((prev) => [...prev, ...added.map(inspect)]);
+    setRaw((prev) => [...prev, ...added]);
   }
 
   function onDrop(event: DragEvent) {

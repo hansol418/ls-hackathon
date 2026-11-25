@@ -29,6 +29,7 @@ interface MatrixTabProps {
   onBulk: () => void;
   onReuse: (id: string, value: ReuseAcceptance) => void;
   onNotice: (message: string) => void;
+  onExport?: () => void; // 실제 검토 건이면 서버가 만든 Excel을 받는다. 없으면 예시 안내만
   onReanalyze: () => void;
   panel?: ReactNode; // 근거 창: 표 옆에만 붙는다(위의 필터·버튼 줄은 밀리지 않는다)
 }
@@ -36,7 +37,8 @@ interface MatrixTabProps {
 const REUSE_OPTIONS: ReuseAcceptance[] = ["accepted", "rejected", "negotiating"];
 
 // REV-02c 3 대조 결과(= Compliance Matrix). 판정 칸과 재사용 인정 칸은 따로 둔다.
-export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice, onReanalyze, panel }: MatrixTabProps) {
+export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice, onExport, onReanalyze, panel }: MatrixTabProps) {
+  const exportNow = () => (onExport ? onExport() : onNotice("Excel로 내보냈어요(예시 화면이라 파일은 만들지 않아요)."));
   const [filter, setFilter] = useState<Filter>("all");
   const [exportPrompt, setExportPrompt] = useState<number | null>(null);
   const isCarryOver = kind === "carry_over";
@@ -52,7 +54,7 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
       return isCarryOver && (verdict === "satisfied" || verdict === "partial") && !reuseOf(state, req.id);
     }).length;
     if (missingReuse > 0) setExportPrompt(missingReuse);
-    else onNotice("Excel로 내보냈어요(예시 화면이라 파일은 만들지 않아요).");
+    else exportNow();
   }
 
   return (
@@ -110,7 +112,7 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
             type="button"
             onClick={() => {
               setExportPrompt(null);
-              onNotice("Excel로 내보냈어요(예시 화면이라 파일은 만들지 않아요).");
+              exportNow();
             }}
             className="h-9 rounded-md border border-current px-3"
           >

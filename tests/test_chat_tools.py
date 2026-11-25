@@ -87,3 +87,9 @@ def test_tool_names_are_read_only():
 
 def test_search_history_without_words_returns_recent_confirmations():
     assert tools.search_history(context(), "")["history"][0]["requirement_code"] == "R-003"
+
+
+def test_confirmed_times_are_korean_time():
+    """확정 시각은 한국 시간으로 준다(UTC 그대로면 자정 무렵 날짜가 하루 어긋나 답에 그대로 나온다)."""
+    assert tools.search_history(context(), "")["history"][0]["confirmed_at"] == "2026-10-01 18:00 (한국 시간)"
+    assert tools.lookup_requirement(context(), "R-001")["confirmed_at"].endswith("(한국 시간)")

@@ -207,6 +207,7 @@ export function CaseWorkspace({
               onBulk={() => setBulkOpen(true)}
               onReuse={(id, value) => void apply({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() }, `${id} 재사용 인정을 기록했어요.`)}
               onNotice={setNotice}
+              onExport={live ? () => void live.download().then(() => setNotice("Excel 결과물을 받았어요."), (reason: unknown) => setFailure(reason instanceof Error ? reason.message : String(reason))) : undefined}
               onReanalyze={reanalyze}
               panel={panel}
             />
