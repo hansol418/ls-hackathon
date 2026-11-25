@@ -1,48 +1,56 @@
 # 엔진 API 사용법 (화면용)
 
-> 대상: 화면 담당(원준). 근거: [Spec-engine-speed.md](Spec-engine-speed.md) FR-110~112, [Spec.md](Spec.md)(엔진 1차, 출력 모양). 2026-11-25 기준.
+> 대상: 화면 담당(원준). 근거: [Spec-save-results.md](Spec-save-results.md)(분석하며 저장), [Spec-engine-speed.md](Spec-engine-speed.md)(따로 읽기), [ERD.md](ERD.md). 2026-11-25 기준.
 
 ## 한 줄 요약
-요구 문서와 시험 문서를 **따로, 동시에** 보내고, 요구사항 목록이 오면 바로 띄운다. 둘 다 오면 짝 맞추기 → 판정 → 설명 순서로 부르고, 판정이 오면 표를 채우고 설명은 나중에 붙인다.
+화면은 **검토 건과 문서를 직접 저장**하고(Supabase, 본인 것만), **분석은 서버에 한 번 요청**한다. 서버가 읽기 → 짝 → 판정 → 설명을 돌리며 단계마다 DB에 저장하니, 화면은 그동안 1~2초마다 표를 읽어 나온 것부터 띄운다.
 
-## 순서
-| 순서 | 요청 | 보내는 것 | 받는 것 | 화면에서 할 일 | 로컬 실측(C-DEV-02·03) |
-|---|---|---|---|---|---|
-| 1a | `POST /api/py/analyze/extract/requirements` | `case_kind`, `requirement_document` | `requirements`, `document_errors`, `ai` | 요구사항 표(REV-02a)를 "판정 중"으로 먼저 띄운다 | 7~8초 |
-| 1b | `POST /api/py/analyze/extract/tests` (1a와 **동시에**) | `case_kind`, `test_documents`(1개 이상) | `test_items`, `document_errors`, `ai` | 기존 시험 결과 요약(REV-02b) | 처음 성적서 12~15초, 저장된 성적서 0.5초 |
-| 2 | `POST /api/py/analyze/match` | `case_kind`, `requirements`, `test_items`(1a·1b 응답 그대로) | `matches`, `ai` | "짝 맞추는 중" | 약 6~7초 |
-| 3 | `POST /api/py/judge` | 2의 본문 + `matches` | `verdicts`, `rule_version` | 판정·이유·빠진 조건을 표에 채운다(AI 없음, 1초 미만) | 판정까지 처음 성적서 20~22초, 저장된 성적서 14~15초 |
-| 4 | `POST /api/py/analyze/explain` | 3과 같은 본문 | `explanations`(요구사항별 설명·위험·보완 시험) | 근거 패널(REV-02c-S1)에 설명을 붙인다 | 판정 뒤 6~9초 |
+## 순서 (저장하는 분석, 시연·실사용)
+| 순서 | 누가 | 하는 일 | 쓰는 곳 |
+|---|---|---|---|
+| 1 | 화면 | 로그인(Supabase Auth). 가입하면 `profiles`가 자동으로 생긴다 | Supabase JS |
+| 2 | 화면 | 검토 건 만들기: `review_cases` insert(`owner_id` = 로그인 사용자, `kind`, (나)면 `base_product_name`) | REV-01-M1 |
+| 3 | 화면 | 파일을 보관함 `documents` 버킷에 올리기. 경로는 **`{user_id}/{case_id}/{아무 파일 이름}`**(첫 폴더가 본인 id가 아니면 막힘) | REV-02a·02b |
+| 4 | 화면 | `documents` insert: `case_id`, `side`(`requirement`/`test`), `file_name`(원래 이름, 문서 번호·판을 여기서 읽음), `storage_path`(3의 경로), `content_hash`(sha256) | REV-02a·02b |
+| 5 | 화면 → 서버 | `POST /api/py/cases/{case_id}/analyze`, 머리글 `Authorization: Bearer <로그인 access_token>`. 본문 없음. **끝날 때까지 기다린다**(C-DEV-02 로컬 약 23초) | "분석" 버튼 |
+| 6 | 화면 | 5를 기다리는 동안 1~2초마다 읽기: `analysis_runs`(`status`, `step_log`), `requirements`, `verdicts` | REV-02f·02a·02c |
 
-- 한 번에 읽는 기존 요청 `POST /api/py/analyze/extract`(두 문서를 함께)도 그대로 된다. 다만 처음 성적서일 때 요구사항 목록도 시험 문서를 기다려야 한다.
-- 2~4는 서버가 판정을 다시 계산하므로, 화면은 1a·1b 응답의 `requirements`·`test_items`를 고치지 말고 그대로 넘긴다.
+- 요구 문서는 검토 건마다 **하나**. (가)는 그 프로젝트의 시험 문서, (나)는 기반 제품의 기존 시험 결과를 `side = test`로 올린다.
+- 형식: Word(.docx), Excel(.xlsx), 텍스트 PDF. 파일 하나 50 MB까지(보관함 설정).
+- 첫 분석만 된다. 한 번 성공한 검토 건에 다시 요청하면 409. 확정 전에 다시 하려면 검토 건을 지우고 새로 만든다.
 
-## 파일 보내는 모양
-```json
-{
-  "case_kind": "same_project",
-  "requirement_document": {
-    "document_id": "HVR-C-2026",
-    "filename": "HVR-C-2026 Rev.A.docx",
-    "version": "Rev.A",
-    "content_base64": "<파일 바이트를 base64로>"
-  }
-}
-```
-- `case_kind`: `same_project`(같은 프로젝트) 또는 `carry_over`(기존 결과 재사용).
-- 형식: Word(.docx), Excel(.xlsx), 텍스트 PDF. 스캔 PDF·.hwp는 `document_errors`로 이유와 함께 돌아온다(요청은 성공).
-- 크기: Vercel 요청 상한 4.5 MB. base64로 1/3 늘어나므로 **파일 합계 약 3.3 MB까지**.
+### 6에서 읽을 것
+| 표 | 언제 생김(로컬 실측) | 화면 |
+|---|---|---|
+| `analysis_runs.step_log` | 단계마다 `[{step, status, count, seconds}]`. `step`: `extract` → `match` → `judge` → `explain` | 처리 과정(REV-02f), 진행 표시 |
+| `requirements`, `test_items` | 약 10초(`extract` 끝) | 요구 표(REV-02a), 기존 시험 결과(REV-02b) |
+| `verdicts`, `matches` | 약 17초(`judge` 끝) | 대조 결과(REV-02c) |
+| `verdicts.explanation`·`risk`·`supplementary_test` | 약 23초(`explain` 끝, 충족 아닌 것만) | 근거 패널(REV-02c-S1) |
+| `analysis_runs.status` | `running` → `succeeded` / `failed` | 완료·실패 표시 |
 
-## 오류
+- `verdicts.evidence` = `{used_test_item_ids: [시험 번호], notes: [메모]}`. 근거 패널에서 쓴 시험 항목을 찾을 때 `test_items.test_code`와 맞춘다.
+- `verdicts.requirement_id`, `matches.*_id`는 행 번호(uuid)다. 화면에 보이는 번호는 `requirements.req_code`(R-001…), `test_items.test_code`(문서의 시험 번호).
+- 확정·재사용 인정·다시 열기는 화면이 `confirmations`에 insert(`verdict_id` = 확정하는 판정 행). 규칙은 ERD 4·5절.
+
+### 5의 오류
 | 상태 | `error.code` | 뜻 | 화면 |
 |---|---|---|---|
-| 400 | `INPUT_INVALID` | 요청 모양이 틀림(시험 문서 0개, base64 아님 등). `where`가 어느 칸인지 알려 줌 | 입력 다시 확인 안내 |
-| 502 | `AI_FAILED` | AI 호출 실패. `where`가 단계(`extract`, `match`) | "다시 분석" 버튼 |
-| 500 | `AI_SETTINGS_MISSING` | 서버 AI 설정 없음 | 관리자에게 알림 |
+| 401 | `AUTH_REQUIRED` | 토큰 없음·만료 | 다시 로그인 |
+| 404 | `CASE_NOT_FOUND` | 검토 건이 없거나 남의 것 | 목록으로 |
+| 409 | `ANALYSIS_EXISTS` | 분석 중이거나 이미 분석됨(`where`에 상태) | 분석 중 표시 / "이미 분석됨" |
+| 400 | `DOCUMENTS_INVALID` | 요구 문서 0개·2개 이상, 보관함에 파일 없음, 요구 문서를 읽지 못함 | 문서 다시 올리기 |
+| 502 | `AI_FAILED` | AI 실패. 서버가 반쪽 결과를 지우고 실행을 `failed`로 남김 | "다시 분석" 버튼(같은 검토 건에 다시 요청 가능) |
+| 503 | `STORE_FAILED` | DB·보관함 호출 실패(`where`에 무엇을 하다가) | 잠시 뒤 다시 |
+| 500 | `AI_SETTINGS_MISSING`, `STORE_SETTINGS_MISSING` | 서버 설정 없음 | 관리자에게 |
 
-모든 오류는 `{"error": {"code", "where", "cause", "hint"}}` 모양이다. `hint`를 그대로 보여 줘도 된다.
+모든 오류는 `{"error": {"code", "where", "cause", "hint"}}` 모양이고 `hint`를 그대로 보여 줘도 된다.
 
-## 주의
-- 판정은 규칙이 낸다. 같은 요구사항·시험 항목·짝이면 판정은 항상 같다.
-- `ai.providers_used`에 쓴 AI가 적힌다. Claude 키 문제일 때만 Gemini로 바뀌고, 한 단계 안에서는 섞이지 않는다.
-- 요청 하나는 Vercel 함수 300초 안에서 끝난다. 화면은 요청마다 진행 표시를 따로 두면 된다.
+## 저장하지 않는 단계별 API (개발·채점용, 그대로 있음)
+문서를 base64로 보내고 결과를 응답으로만 받는다(파일 합계 약 3.3 MB까지). 화면 연결에는 위의 저장하는 분석을 쓴다.
+
+| 요청 | 받는 것 |
+|---|---|
+| `POST /api/py/analyze/extract/requirements` / `.../extract/tests` / `.../extract` | 요구사항·시험 항목 |
+| `POST /api/py/analyze/match` | 짝 |
+| `POST /api/py/judge` | 판정(AI 없음) |
+| `POST /api/py/analyze/explain` | 설명 |

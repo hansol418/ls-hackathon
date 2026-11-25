@@ -1,5 +1,5 @@
 # ERD: 요구↔시험 대조 도구
-> 상태: **적용됨**(Supabase `ls-hackathon`, 2026-11-25, 마이그레이션 0001~0005) · 작성 이한솔 + Claude(2026-11-25, 원준 리뷰 반영) · 용어는 [GLOSSARY.md](../GLOSSARY.md)를 따른다
+> 상태: **적용됨**(Supabase `ls-hackathon`, 2026-11-25, 마이그레이션 0001~0006) · 작성 이한솔 + Claude(2026-11-25, 원준 리뷰 반영) · 용어는 [GLOSSARY.md](../GLOSSARY.md)를 따른다
 > DB: Supabase(Postgres). PRD가 아직 없어 F번호 대신 [문제정의.md](문제정의.md)의 결과물·판정 원칙과 [판정결과-모양.md](판정결과-모양.md)를 근거로 쓴다. PRD가 나오면 F번호로 바꾼다.
 
 ## 1. ER 다이어그램
@@ -99,7 +99,7 @@ erDiagram
         text verdict
         jsonb reasons
         jsonb missing_conditions
-        jsonb evidence "quote and highlights"
+        jsonb evidence "used_test_item_ids notes (quote highlights later)"
         text explanation
         text risk
         jsonb supplementary_test
@@ -187,7 +187,8 @@ erDiagram
   - `reuse_recorded`: 검토 건이 `carry_over`이고, 그 요구사항의 가장 최근 `verdict_confirmed` 값이 `satisfied`·`partial`이며, 그 뒤에 `reopened`가 없을 때만 허용. 사이에 `reuse_recorded`가 있어도 된다(예: 고객 협의 중 → 인정으로 다시 적기). 마지막 `reuse_recorded`가 현재 재사용 인정 값이다
   - `verdict_confirmed`: 제외 표시된 요구사항에는 허용하지 않음
 - 빠진 범위(`missing_conditions`, `confirmed_missing_conditions`)는 `min`, `min_inclusive`, `max`, `max_inclusive`, `unit`으로 경계 포함 여부를 함께 담는다. 목록 조건(진동 축 등)은 범위 대신 `missing_items`(빠진 항목 배열)를 담고, 한 항목에는 둘 중 하나만 있다.
-- 근거(`verdicts.evidence`)의 `highlights`는 `quote` 안의 글자 위치(`start` 포함, `end` 제외)다.
+- 근거(`verdicts.evidence`)에는 지금 엔진이 판정에 쓴 시험 항목 번호(`used_test_item_ids`)와 메모(`notes`, 예: 규격판 차이)를 담는다(2026-11-25, [Spec-save-results.md](Spec-save-results.md) Q-1). 인용(`quote`)·강조 구간(`highlights`, `quote` 안 글자 위치, `start` 포함·`end` 제외)은 엔진이 내기 시작하면 같은 칸에 더한다.
+- 검토 건마다 진행 중·성공한 분석 실행은 하나다(`analysis_runs (case_id)` 부분 유일 인덱스, `status in ('running','succeeded')`, 0006). 실패한 실행은 여러 개 남을 수 있다. 다시 분석은 요구사항 번호 잇기 규칙을 정한 뒤 바꾼다.
 - 유일 제약
   - `documents (case_id, content_hash)`: 같은 문서를 두 번 올려도 중복되지 않는다(how-we-build 경계값 검사표)
   - `requirements (case_id, req_code)`, `test_items (case_id, test_code)`
@@ -236,6 +237,7 @@ erDiagram
 | 3 | `supabase/migrations/0003_judgement.sql` | matches, verdicts, confirmations + RLS, 확정 이력 트리거, `case_progress` 뷰, 인덱스 | 뷰와 세 테이블 drop |
 | 4 | `supabase/migrations/0004_test_item_extractions.sql` | 성적서 추출 저장소(서버 전용) | 테이블 drop |
 | 5 | `supabase/migrations/0005_lock_function_rpc.sql` | 함수 실행 권한 정리, 판별 함수를 `private` 스키마로 | 함수를 `public`으로 되돌리고 권한 다시 부여 |
+| 6 | `supabase/migrations/0006_documents_bucket_and_one_run.sql` | 문서 원본 보관함 `documents`(비공개, 경로 `{user_id}/{case_id}/파일`, 본인 폴더만 올리기·읽기·지우기), 검토 건마다 진행 중·성공 실행 하나 | 정책·인덱스 drop, 버킷 삭제 |
 
 - 새 프로젝트(빈 DB)라 바로 적용했다(한솔 승인). 적용 뒤 되돌리는 트랜잭션 안에서 가짜 사용자 둘로 접근 규칙 12개를 확인했다: 남의 검토 건·판정 0건, 캐시는 로그인 사용자에게 0건, 확정 전 재사용 인정·연구원 판정 쓰기·요구사항 원문 수정은 막힘, `case_progress`는 확정 전 1/0/1 → 확정 후 1/1/0.
 
@@ -252,9 +254,10 @@ erDiagram
 - 2026-11-25 초안
 - 2026-11-25 원준 리뷰(PR #6) 반영: 요구사항 연구원 편집(`origin`, `supersedes_id`, 제외 표시), 확정 이력 종류·확정 이유·빠진 조건 칸, 확정 판정 3종, 빠진 범위 경계 표기, 근거 강조 구간, 계산 값(상태·도넛), `profiles.is_active`와 관리자 최소 권한, (가) 검토 건 재사용 인정 차단, 기존 시험 결과는 검토 건마다 올림
 - 2026-11-25 Supabase 적용: 성적서 추출 저장소(`test_item_extractions`) 추가, 함수 권한 정리(0005), 상태를 적용됨으로
+- 2026-11-25 분석 결과 저장(0006): 문서 보관함, 실행 하나 규칙, `verdicts.evidence` 내용. 서버가 분석하며 저장하는 흐름은 [Spec-save-results.md](Spec-save-results.md)
 - 2026-11-25 D 결정 반영: 판정 기준표 테이블(`judgement_criteria`, 로그인 사용자 공용 읽기·서버 시드), 관리자는 구성원 관리만(남의 검토 건 못 봄), 일괄 확정 제외 이유(`verdicts.bulk_exclude_reasons`), 다시 분석은 연구원이 눌러 새 실행
 - 열린 질문
   - 의사결정권자(임원) 읽기 역할을 언제 넣을지
   - 분석을 다시 돌릴 때 요구사항 ID를 이어 갈 방법
-  - 문서 원본을 Supabase Storage에 둘지, 해시만 둘지(보안 결정 17번과 함께)
+  - ~~문서 원본을 Supabase Storage에 둘지~~ → **결정(2026-11-25 한솔):** 비공개 보관함 `documents`에 둔다(0006). 서버는 secret 키로 읽고 연구원은 자기 폴더만
   - 챗봇용 문서 조각·임베딩 테이블(pgvector) 설계 시점
