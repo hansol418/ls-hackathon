@@ -18,7 +18,11 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [{ source: "/api/py/:path*", destination: engineDestination }];
+    return [
+      { source: "/api/py/:path*", destination: engineDestination },
+      // 발표 슬라이드(scripts/build_slides.py가 만든 한 파일)를 /slides 주소로 연다.
+      { source: "/slides", destination: "/slides/index.html" },
+    ];
   },
 };
 

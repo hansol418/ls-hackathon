@@ -1,0 +1,246 @@
+/* LS Jump Up — slide components. Layout and color only; text sizes come from the t-* type classes in tokens.css. */
+
+/* ---------- Deck & fit ---------- */
+.lj-deck { background: var(--canvas); display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; }
+.lj-fit { position: relative; overflow: hidden; width: 100%; }
+.lj-fit > .lj-slide { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  .lj-deck { background: none; padding: 0; gap: 0; }
+  .lj-slide { break-after: page; }
+}
+
+/* ---------- Slide ---------- */
+.lj-slide {
+  width: var(--slide-w); height: var(--slide-h); box-sizing: border-box;
+  padding: var(--slide-pad-y) var(--slide-pad-x) 80px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-sans); position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased; word-break: keep-all;
+  --p: 0;
+}
+.lj-slide * { box-sizing: border-box; }
+.lj-slide h1, .lj-slide h2, .lj-slide h3, .lj-slide p, .lj-slide ul, .lj-slide ol { margin: 0; }
+.lj-slide--blue { background: var(--blue-700); color: var(--on-blue); }
+.lj-slide--bleed { padding: 0; }
+.lj-muted { color: var(--ink-muted); }
+.lj-slide--blue .lj-muted { color: var(--on-blue-muted); }
+
+/* head: section label (with arrow) → message → short bar */
+.lj-head { margin-bottom: var(--space-8); }
+.lj-eyebrow { display: flex; align-items: center; gap: var(--space-2); color: var(--blue-700); margin-bottom: var(--space-3); }
+.lj-slide--blue .lj-eyebrow { color: var(--on-blue-muted); }
+.lj-head .t-message, .lj-head .t-title { max-width: 1000px; }
+.lj-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+
+/* the red arrow motif (static) and the short blue bar under the message */
+.lj-arrow { width: 16px; height: 16px; flex: none; color: var(--red); stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: square; }
+.lj-slide--blue .lj-arrow { color: var(--red-bright); }
+.lj-underline { display: block; width: 40px; height: 4px; margin-top: var(--space-4); background: var(--rule); }
+.lj-slide--blue .lj-underline { background: var(--on-blue-muted); }
+
+/* foot: team · project on the left, page number on the right, progress line on the very edge */
+.lj-foot { position: absolute; left: var(--slide-pad-x); right: var(--slide-pad-x); bottom: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--ink-muted); }
+.lj-slide--blue .lj-foot { color: var(--on-blue-muted); }
+.lj-foot__page { font-variant-numeric: tabular-nums; }
+/* Easter egg — progress line fills slide by slide; on the closing slide it turns red and the page reads 수료 100% */
+.lj-progress { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--p) * 100%); background: var(--blue-700); }
+.lj-slide--blue .lj-progress { background: var(--on-blue-muted); }
+.lj-slide--done .lj-progress { background: var(--red-bright); width: 100%; }
+
+/* Easter egg — secret line: same colour as the ground, appears only when selected */
+.lj-secret { color: var(--paper); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.lj-secret::selection { background: var(--red); color: var(--on-blue); }
+.lj-slide--blue .lj-secret { color: var(--blue-700); }
+
+/* Easter egg — flash phrases: an inside joke drifts through for about two seconds, then it is gone.
+   zip: sits at the top-left, then darts right and vanishes · peek: rises from the bottom edge and sinks back
+   float: fades in at the top-right and floats up · swap: the team name rolls into the phrase and back (bundle.js) */
+.lj-flash { position: absolute; font-family: var(--font-sans); font-size: 14px; font-weight: 800; letter-spacing: 0.04em; color: var(--blue-300); opacity: 0; pointer-events: none; z-index: 15; white-space: nowrap; }
+.lj-slide--blue .lj-flash { color: var(--blue-500); }
+.lj-flash--zip { top: 22px; left: var(--slide-pad-x); animation: lj-zip 2.6s forwards; }
+.lj-flash--peek { bottom: 22px; left: 50%; animation: lj-peek 2.4s forwards; }
+.lj-flash--float { top: 22px; right: var(--slide-pad-x); animation: lj-float 2.2s ease-out forwards; }
+@keyframes lj-zip {
+  0% { opacity: 0; transform: translateX(-12px); }
+  10% { opacity: 1; transform: translateX(0); }
+  55% { opacity: 1; transform: translateX(0); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  100% { opacity: 0; transform: translateX(980px); }
+}
+@keyframes lj-peek {
+  0% { opacity: 0; transform: translate(-50%, 40px); }
+  22% { opacity: 1; transform: translate(-50%, 0); }
+  72% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 40px); }
+}
+@keyframes lj-float {
+  0% { opacity: 0; transform: translateY(6px); }
+  20% { opacity: 1; transform: translateY(0); }
+  65% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+.lj-foot__team { display: inline-block; transition: opacity .25s, transform .25s; }
+.lj-foot__team.is-out { opacity: 0; transform: translateY(-8px); }
+.lj-foot__team.is-swapped { color: var(--blue-300); }
+.lj-slide--blue .lj-foot__team.is-swapped { color: var(--blue-500); }
+@media print { .lj-flash { display: none; } }
+
+/* Easter egg — type "jumpup": red arrows rise through the slide */
+.lj-jump { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.lj-jump svg { position: absolute; bottom: -60px; width: 40px; height: 40px; color: var(--red); stroke: currentColor; stroke-width: 2.5; fill: none; animation: lj-rise 1.6s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes lj-rise { to { transform: translateY(-860px); opacity: 0; } }
+
+/* split: text column + panel column (panel bleeds to the slide edge) */
+.lj-split { display: grid; grid-template-columns: 1.15fr 1fr; height: 100%; }
+.lj-split__text { padding: var(--slide-pad-y) var(--slide-pad-x); display: flex; flex-direction: column; position: relative; }
+.lj-panel { background: var(--blue-700); color: var(--on-blue); position: relative; overflow: hidden; }
+.lj-panel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Title slide ---------- */
+.lj-title-slide .lj-split__text { justify-content: center; }
+.lj-title-slide .lj-kicker { color: var(--blue-700); display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-6); }
+.lj-title-slide .t-display { color: var(--ink); }
+.lj-title-slide .t-display em { font-style: normal; color: var(--blue-700); }
+.lj-title-slide .t-subtitle { color: var(--ink-muted); margin-top: var(--space-6); font-weight: 500; }
+.lj-title-slide .lj-meta { margin-top: auto; color: var(--ink-muted); display: flex; flex-direction: column; gap: var(--space-1); }
+/* Easter egg — the halftone panel: dots inside the letters L S are a touch larger. Step back or squint. */
+.lj-halftone { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--on-blue); }
+.lj-halftone .dot-out { fill: currentColor; opacity: .16; }
+.lj-halftone .dot-in { fill: currentColor; opacity: .24; }
+
+/* ---------- Section divider ---------- */
+.lj-section { justify-content: center; }
+.lj-section__no { font-size: 200px; line-height: .85; font-weight: 800; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 2px var(--on-blue-muted); font-variant-numeric: tabular-nums; }
+.lj-section .t-display { margin-top: var(--space-8); }
+.lj-section .t-subtitle { color: var(--on-blue-muted); margin-top: var(--space-4); font-weight: 500; }
+
+/* ---------- Agenda ---------- */
+.lj-agenda { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0 var(--space-12); }
+.lj-agenda li { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; padding: var(--space-6) 0; border-top: var(--hairline) solid var(--rule-soft); }
+.lj-agenda__no { font-size: 28px; font-weight: 800; color: var(--blue-700); font-variant-numeric: tabular-nums; }
+.lj-agenda li .t-caption { color: var(--ink-muted); margin-top: var(--space-1); }
+
+/* ---------- Closing ---------- */
+.lj-closing { justify-content: flex-end; }
+.lj-closing .t-display { position: relative; z-index: 1; }
+.lj-closing .t-subtitle { color: var(--on-blue-muted); margin-top: var(--space-4); font-weight: 500; position: relative; z-index: 1; }
+.lj-closing__arrow { position: absolute; right: 300px; top: 64px; width: 300px; height: 420px; color: var(--red-bright); }
+.lj-closing__arrow path { stroke: currentColor; stroke-width: 28; fill: none; stroke-linecap: square; }
+.lj-closing__steps { position: absolute; right: 72px; bottom: 120px; display: flex; align-items: flex-end; gap: 10px; }
+.lj-closing__steps span { width: 36px; background: var(--on-blue); opacity: .14; }
+
+/* ---------- Icon ---------- */
+.lj-icon { width: 22px; height: 22px; stroke: currentColor; stroke-width: var(--stroke); fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Process flow (flat chevrons) ---------- */
+.lj-flow { display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); gap: var(--space-2); }
+.lj-flow__step { --cut: 28px; min-height: 200px; padding: var(--space-6) calc(var(--cut) + var(--space-4)) var(--space-6) calc(var(--cut) + var(--space-6)); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%, var(--cut) 50%); display: flex; flex-direction: column; justify-content: center; gap: var(--space-2); color: var(--on-blue); }
+.lj-flow__step:first-child { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%); padding-left: var(--space-6); }
+.lj-flow__no { font-size: 13px; font-weight: 800; letter-spacing: 0.1em; opacity: .8; }
+.lj-flow__step .t-caption { opacity: .9; }
+.lj-flow__step:nth-child(1) { background: var(--blue-900); }
+.lj-flow__step:nth-child(2) { background: var(--blue-700); }
+.lj-flow__step:nth-child(3) { background: var(--blue-500); }
+.lj-flow__step:nth-child(n+4) { background: var(--blue-300); color: var(--ink); }
+.lj-flow__step.is-goal { background: var(--red); color: var(--on-blue); }
+
+/* ---------- Layer stack (architecture) ---------- */
+.lj-layers { display: flex; flex-direction: column; gap: var(--space-2); }
+.lj-layer { display: grid; grid-template-columns: 180px 1fr; gap: var(--space-2); }
+.lj-layer__name { background: var(--blue-900); color: var(--on-blue); padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; justify-content: center; border-radius: var(--radius-sm); }
+.lj-layer__name .t-caption { color: var(--on-blue-muted); }
+.lj-layer__boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--space-2); }
+.lj-box { background: var(--blue-100); color: var(--ink); padding: var(--space-4); border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); min-height: 76px; }
+.lj-box .t-caption { color: var(--ink-muted); }
+.lj-box--key { background: var(--blue-700); color: var(--on-blue); }
+.lj-box--key .t-caption { color: var(--on-blue-muted); }
+.lj-box--new { box-shadow: inset 0 0 0 var(--stroke) var(--red); background: var(--paper); }
+
+/* ---------- Compare (As-Is → To-Be) ---------- */
+.lj-compare { display: grid; grid-template-columns: 1fr 72px 1fr; align-items: stretch; }
+.lj-compare__pane { padding: var(--space-8); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--space-4); }
+.lj-compare__pane--before { background: var(--mist); color: var(--ink); }
+.lj-compare__pane--after { background: var(--blue-700); color: var(--on-blue); }
+.lj-compare__tag { color: var(--ink-muted); }
+.lj-compare__pane--after .lj-compare__tag { color: var(--on-blue-muted); }
+.lj-compare__list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.lj-compare__list li { display: flex; gap: var(--space-3); align-items: baseline; }
+.lj-compare__list li::before { content: ""; width: 6px; height: 6px; flex: none; background: currentColor; transform: translateY(-3px); }
+.lj-compare__mid { display: grid; place-items: center; }
+.lj-compare__mid span { width: 52px; height: 52px; border-radius: var(--radius-pill); background: var(--red); color: var(--on-blue); display: grid; place-items: center; }
+.lj-compare__mid svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: square; }
+
+/* ---------- Stat ---------- */
+.lj-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-12); }
+.lj-stat { border-top: var(--stroke) solid var(--rule); padding-top: var(--space-6); }
+.lj-stat__value { display: flex; align-items: baseline; gap: var(--space-1); color: var(--blue-700); font-variant-numeric: tabular-nums; }
+.lj-stat--key .lj-stat__value { color: var(--red); }
+.lj-stat--key { border-top-color: var(--red); }
+.lj-stat__unit { font-weight: 700; }
+.lj-stat__label { margin-top: var(--space-3); font-weight: 700; }
+.lj-stat__desc { color: var(--ink-muted); margin-top: var(--space-1); max-width: 280px; }
+
+/* ---------- Numbered grid ---------- */
+.lj-numgrid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-4); }
+.lj-numitem { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.lj-num { width: 44px; height: 44px; border-radius: var(--radius-pill); display: grid; place-items: center; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; background: var(--blue-700); color: var(--on-blue); margin-bottom: var(--space-2); }
+.lj-numitem .t-body { color: var(--ink-muted); }
+
+/* ---------- Timeline ---------- */
+.lj-timeline { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); position: relative; }
+.lj-timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 75px; border-top: var(--stroke) solid var(--rule); }
+.lj-tstep { display: flex; flex-direction: column; align-items: flex-start; padding-right: var(--space-6); position: relative; }
+.lj-tstep__when { height: 44px; display: flex; align-items: flex-end; color: var(--blue-700); }
+.lj-tstep__node { margin-top: var(--space-4); width: 30px; height: 30px; border-radius: var(--radius-pill); border: var(--stroke) solid var(--blue-700); background: var(--paper); position: relative; z-index: 1; }
+.lj-tstep--done .lj-tstep__node { background: var(--blue-700); }
+.lj-tstep--now .lj-tstep__node { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 6px var(--paper), 0 0 0 8px var(--red); }
+.lj-tstep .t-subtitle { margin-top: var(--space-6); }
+.lj-tstep__desc { margin-top: var(--space-2); color: var(--ink-muted); max-width: 220px; }
+
+/* ---------- Table ---------- */
+.lj-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lj-table th { text-align: left; font-weight: 700; padding: 12px 16px; background: var(--mist); border-bottom: var(--stroke) solid var(--rule); color: var(--ink); }
+.lj-table td { padding: 12px 16px; border-bottom: var(--hairline) solid var(--rule-soft); }
+.lj-table .num { text-align: right; }
+.lj-table tr.is-key td { background: var(--blue-100); font-weight: 700; }
+.lj-table td.is-red { color: var(--red); font-weight: 800; }
+
+/* ---------- Bar chart ---------- */
+.lj-bars { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: 1fr auto; height: var(--h, 300px); column-gap: var(--space-3); }
+.lj-bars__axis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; color: var(--ink-muted); transform: translateY(-0.6em); }
+.lj-bars__plot { display: flex; align-items: flex-end; gap: var(--gap, 28px); border-bottom: var(--stroke) solid var(--ink); padding: 0 var(--space-4); background-image: linear-gradient(var(--rule-soft) var(--hairline), transparent var(--hairline)); background-size: 100% 25%; }
+.lj-bar { flex: 1; height: calc(var(--v) * 100%); background: var(--blue-300); position: relative; min-width: 16px; }
+.lj-bar--key { background: var(--blue-700); }
+.lj-bar__val { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 6px; white-space: nowrap; color: var(--ink-muted); }
+.lj-bar--key .lj-bar__val { color: var(--red); font-weight: 800; font-size: 20px; }
+.lj-bars__labels { grid-column: 2; display: flex; gap: var(--gap, 28px); padding: 10px var(--space-4) 0; color: var(--ink-muted); }
+.lj-bars__labels span { flex: 1; text-align: center; min-width: 16px; }
+
+/* ---------- Donut stat ---------- */
+.lj-donuts { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-8); }
+.lj-donut { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.lj-donut__ring { --size: 150px; width: var(--size); height: var(--size); border-radius: var(--radius-pill); display: grid; place-items: center; background: conic-gradient(var(--blue-700) calc(var(--p) * 1%), var(--mist-deep) 0); position: relative; }
+.lj-donut__ring::before { content: ""; position: absolute; inset: 22px; border-radius: var(--radius-pill); background: var(--paper); }
+.lj-donut__ring b { position: relative; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--blue-700); }
+.lj-donut--key .lj-donut__ring { background: conic-gradient(var(--red) calc(var(--p) * 1%), var(--mist-deep) 0); }
+.lj-donut--key .lj-donut__ring b { color: var(--red); }
+.lj-donut .t-body { color: var(--ink-muted); }
+
+/* ---------- Screen mock (service planning) ---------- */
+.lj-screens { display: flex; gap: var(--space-12); align-items: center; justify-content: center; }
+.lj-phone { width: 230px; height: 440px; border-radius: 32px; border: 8px solid var(--ink); background: var(--mist); position: relative; overflow: hidden; flex: none; }
+.lj-phone::before { content: ""; position: absolute; top: 8px; left: 50%; width: 64px; height: 8px; margin-left: -32px; border-radius: var(--radius-pill); background: var(--ink); z-index: 2; }
+.lj-browser { width: 560px; height: 360px; border-radius: var(--radius-sm); border: var(--stroke) solid var(--ink); background: var(--mist); overflow: hidden; display: flex; flex-direction: column; flex: none; }
+.lj-browser__bar { height: 32px; background: var(--ink); display: flex; align-items: center; gap: 6px; padding: 0 12px; flex: none; }
+.lj-browser__bar i { width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--ink-muted); }
+.lj-screen__fill { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lj-wire { padding: 28px 16px 16px; display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.lj-wire i { display: block; background: var(--mist-deep); border-radius: 4px; height: 14px; }
+.lj-wire i.hero { height: 96px; background: var(--blue-700); }
+.lj-wire i.cta { height: 36px; background: var(--red); margin-top: auto; }
+.lj-wire i.short { width: 60%; }
+.lj-callouts { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); max-width: 300px; }
+.lj-callouts li { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); align-items: start; }
+.lj-callouts b { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--blue-700); color: var(--on-blue); display: grid; place-items: center; font-size: 13px; }
+.lj-callouts .t-caption { color: var(--ink-muted); margin-top: 2px; }

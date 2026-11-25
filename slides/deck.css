@@ -1,0 +1,39 @@
+/* 이음 발표 덱에만 쓰는 추가 스타일. 값은 디자인 시스템 토큰 변수만 쓴다. */
+html, body { margin: 0; background: var(--canvas); }
+.lj-deck { padding: var(--space-6) var(--space-4); }
+.lj-fit { max-width: 1280px; }
+
+/* 출처 줄: 푸터 바로 위. 출처가 있는 장은 본문이 그 위에서 끝나게 아래 여백을 늘린다 */
+.lj-slide--cited { padding-bottom: 104px; }
+.lj-refs { position: absolute; left: var(--slide-pad-x); right: var(--slide-pad-x); bottom: 52px; color: var(--ink-muted); border-top: var(--hairline) solid var(--rule-soft); padding-top: var(--space-2); }
+.lj-refs b { color: var(--blue-700); font-weight: 700; }
+.lj-slide .lj-note { color: var(--ink-muted); margin-top: var(--space-8); }
+.lj-slide .lj-note + .lj-note { margin-top: var(--space-2); }
+
+/* 두 장면 칩 (해결 흐름 아래) */
+.lj-scenes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-6); }
+.lj-scene { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-4) var(--space-6); }
+.lj-scene .t-label { color: var(--blue-700); }
+
+/* 챗봇 장의 사실 카드 */
+.lj-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-6); }
+.lj-fact { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-4) var(--space-6); border-left: var(--stroke) solid var(--blue-700); }
+.lj-fact .t-caption { color: var(--ink-muted); margin-top: var(--space-1); }
+
+/* 문제 장의 비교 표: 실제 판정 칸 */
+.lj-table .is-gap { color: var(--red); font-weight: 800; }
+.lj-table--compact td, .lj-table--compact th { padding: 7px 14px; }
+.lj-table a { color: var(--blue-700); text-decoration: none; }
+
+/* 시연 장: 화면 속 대조표 모형 */
+.lj-mini { padding: var(--space-4); display: flex; flex-direction: column; gap: 6px; }
+.lj-mini__row { display: grid; grid-template-columns: 56px 1fr 92px; gap: 6px; align-items: center; background: var(--paper); border-radius: 4px; padding: 6px 10px; }
+.lj-mini__row i { display: block; height: 10px; background: var(--mist-deep); border-radius: 3px; }
+.lj-mini__row b { font-size: 12px; font-weight: 700; text-align: center; padding: 3px 0; border-radius: var(--radius-pill); background: var(--blue-100); color: var(--blue-900); }
+.lj-mini__row b.is-gap { background: var(--red); color: var(--on-blue); }
+.lj-mini__row span { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.lj-url { color: var(--blue-700); font-weight: 700; }
+
+/* 한 장 요약: 네 칸 */
+.lj-numgrid--four .lj-numitem { padding: var(--space-6); }
+.lj-numgrid--four .t-headline { font-size: 22px; }
