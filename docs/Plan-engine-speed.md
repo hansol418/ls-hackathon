@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **승인** (2026-11-25 한솔) |
+| 상태 | **구현** (2026-11-25 승인, 같은 날 main 병합 PR #21·배포 실측) |
 | 날짜 | 2026-11-25 |
 | 입력 | [Spec-engine-speed.md](Spec-engine-speed.md), [Intent.md](Intent.md) |
 | 참고 | [Plan.md](Plan.md)(엔진 1차, 구조·계약), [ERD.md](ERD.md)(변경 없음), `.claude/rules/code.md` |
@@ -86,7 +86,7 @@ C-15는 이미 개발용 정답(C-DEV-02, 충족)에 있어 그것이 "먼저 �
 
 ### 단계 F: 배포 실측과 문서 맞추기 (SC-105, SC-106, SC-108 / Q-101, Q-102)
 `npm run lint`·`npm run build`·pytest 통과 뒤 묶음 병합으로 main에 올린다(**푸시·병합은 먼저 묻는다, 배포 2번 차감 예상**). 배포 주소에서 지시문 0.5.0 첫 요청(처음 성적서)과 두 번째 요청(저장 재사용), 요구만 읽기를 각각 두 번 잰다. Spec·Plan 상태, 1차 Spec Q-6, Intent 지난 작업, 정현(Q-101)·원준(사용법) Slack 공유.
-**끝 확인:** SC-105·106 측정표, 문서 상태 "구현"으로.
+**끝 확인:** SC-105·106 측정표, 문서 상태 "구현"으로. **결과(2026-11-25):** PR #21 병합, 배포 실측은 [docs/qa/2026-11-25-engine-speed-accuracy.md](qa/2026-11-25-engine-speed-accuracy.md). 목표 고침은 Spec 변경 이력.
 
 ## 4. 테스트 전략
 기준선: 이번 작업 시작 시점 전체 pytest(main 266개 + 키 공백 수정 3개), `npm run lint`·`npm run build` 통과.
