@@ -31,7 +31,7 @@ _CONDITION_RULES = (
     "조건은 숫자와 단위로 적는다. 범위는 min·max, 값 하나는 min만(최대 이하 조건은 max만) 적는다. "
     "단위는 원문 기호 그대로(°C, h, min, V, VDC, Vrms, MΩ, A, mA, µA, G, Hz, ms). 교류 실효값은 Vrms, 직류는 VDC로 구분한다. "
     "시험에서 걸어 주는 전압(부하·개폐 수명 전압, 차단·투입·내전압·과전압·절연 측정 전압)은 key=applied_voltage, 제품이 동작하는 전원 전압 범위만 key=supply_voltage. "
-    "측정 회로 쌍(HV-LV, HV-HV 등)은 key=circuits 목록. "
+    "측정 회로 쌍은 key=circuits 목록으로, 원문 언어와 상관없이 영어 표기로 적는다: HV-LV, HV-HV, coil-contacts(코일-접점), contacts-contacts(접점 간), HV-chassis(고전압-외함). "
     "축·방향 목록은 key=axes. 원문의 부호를 지우지 말고 그대로 적는다: 축만 정하면 [\"X\",\"Y\",\"Z\"], "
     "방향을 정하면 [\"+X\",\"-X\"]나 [\"±X\",\"±Y\",\"±Z\"](6방향), 한쪽만 했으면 [\"+X\",\"+Y\",\"+Z\"]. 검증 방법은 key=verification_method, value=test/analysis/inspection. "
     "규격은 key=standard, value=규격 번호(\"ISO 16750-4\"), edition=판 연도(\"2023\", 원문에 없으면 null), code=규격 안의 코드(\"G\", 없으면 null). "
@@ -59,6 +59,8 @@ MATCH_SYSTEM = (
     "너는 고객 요구사항과 시험 항목을 짝짓는 도구다. 언어가 달라도(영어 요구 ↔ 한국어 시험) 같은 시험 내용이면 짝이다. "
     "요구사항마다 가능성이 있는 시험 항목을 확신도(0~1) 높은 순으로 최대 3개 candidates에 적고, 실제로 이 요구를 검증하려는 시험이면 is_match=true로 표시한다. "
     "짝이 없으면 candidates를 비우거나 is_match를 모두 false로 둔다. 조건이 모자란지는 판단하지 않는다(그건 규칙이 한다). "
+    "같은 시험 종류(예: 전기 수명, 차단, 내전압)이면 전류·전압·횟수 같은 값이 요구와 달라도 짝이고 확신도도 낮추지 않는다. "
+    "같은 종류의 행이 여럿이면 모두 짝으로 표시한다. "
     "모든 requirement_id에 대해 한 줄씩 답한다."
 )
 

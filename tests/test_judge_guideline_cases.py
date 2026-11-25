@@ -135,3 +135,10 @@ def test_circuits_is_a_known_list_key():
     assert "circuits" in known_condition_keys()
     verdict = judge([C("circuits", items=("HV-LV", "HV-HV"))], {"T": ([C("circuits", items=("HV-LV",))], "pass")})
     assert (verdict.verdict, verdict.reasons) == (PARTIAL, (CONDITION_SUBSET,))
+
+
+def test_circuit_pairs_match_regardless_of_order_and_case():
+    """회로 쌍은 순서를 따지지 않는다(LV-HV = HV-LV). 언어는 지시문이 영어 표기로 맞춘다(2026-11-25 C-DEV-01 3.14)."""
+    verdict = judge([C("circuits", items=("HV-LV", "coil-contacts"))],
+                    {"T": ([C("circuits", items=("lv-hv", "Contacts - Coil"))], "pass")})
+    assert verdict.verdict == SATISFIED

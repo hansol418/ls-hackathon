@@ -1,7 +1,7 @@
 """요구 조건 하나를 짝 시험들의 같은 키 조건과 비교한다(Spec 부록 A 비교 방식, FR-025·026·028~032)."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.domain.codes import (
     BELOW_CRITERIA,
@@ -224,6 +224,8 @@ def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
     if not present:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING, absent=True)  # R4: 목록 키가 아예 없음
+    if required.key == "circuits":
+        required, present = _canonical_circuits(required, present)
     tested = {test_id: tested_tokens(c_item for c in conditions for c_item in c.items) for test_id, conditions in present.items()}
     tested = {test_id: items for test_id, items in tested.items() if items}
     if not tested and present:
@@ -236,3 +238,14 @@ def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
         gap = MissingCondition(key=required.key, items=lacking)
         return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,))
     return ConditionOutcome(COVERED, covering_test_ids=tuple(sorted(tested)))
+
+
+def _canonical_circuits(required: Condition, present: dict) -> tuple[Condition, dict]:
+    """회로 쌍은 순서를 따지지 않는다(LV-HV = HV-LV). 표기 언어는 지시문이 영어로 맞춘다."""
+    def pair(item: str) -> str:
+        return "-".join(sorted(part.strip().upper() for part in item.split("-")))
+
+    def canonical(condition: Condition) -> Condition:
+        return replace(condition, items=tuple(pair(item) for item in condition.items))
+
+    return canonical(required), {test_id: tuple(canonical(c) for c in conditions) for test_id, conditions in present.items()}
