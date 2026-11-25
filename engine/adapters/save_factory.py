@@ -24,7 +24,7 @@ class StoreSettingsMissing(SettingMissing):
     """Supabase 서버 설정(SUPABASE_URL, SUPABASE_SECRET_KEY)이 없음. 저장하려면 반드시 있어야 한다."""
 
 
-def _supabase() -> SupabaseRest:
+def supabase_rest() -> SupabaseRest:
     url = os.environ.get("SUPABASE_URL", "").strip()
     secret = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
     if not url or not secret:
@@ -36,12 +36,12 @@ def _supabase() -> SupabaseRest:
 
 def build_output_deps() -> OutputDeps:
     """결과물은 AI를 쓰지 않으므로 AI 설정 없이 Supabase만 있으면 된다."""
-    rest = _supabase()
+    rest = supabase_rest()
     return OutputDeps(SupabaseCaseAccess(rest), SupabaseOutputSource(rest))
 
 
 def build_save_deps() -> SaveDeps:
-    rest = _supabase()
+    rest = supabase_rest()
     asker = build_asker()
     engine = EnginePorts(FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
                          build_test_cache(), cache_tag(asker), providers=asker)
