@@ -24,6 +24,7 @@ from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
 from engine.adapters.excel_outputs import outputs_to_xlsx
+from engine.adapters.members_api import register_members
 from engine.adapters.chat_factory import build_chat_deps
 from engine.adapters.save_factory import StoreSettingsMissing, build_output_deps, build_save_deps
 from engine.domain.codes import RULE_VERSION
@@ -34,11 +35,13 @@ from engine.usecases.case_ports import AnalysisExists, AuthRequired, CaseNotFoun
 from engine.usecases.ports import EnginePorts
 from engine.usecases.case_outputs import NoAnalysisYet, OutputDeps, case_outputs
 from engine.usecases.chat import ChatDeps, ChatLimitReached, ChatTurn, EmptyQuestion, ask
+from engine.usecases.reanalyze import reanalyze_and_save
 from engine.usecases.save_analysis import SaveDeps, analyze_and_save
 
 # 경로에 /api/py 접두어를 붙이는 이유: Vercel에서 rewrite된 요청이 원래 경로를 그대로 가지고 들어오고,
 # Next.js 자체의 /api 경로와 겹치지 않게 하기 위해서다.
 app = FastAPI(docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
+register_members(app)
 ROOT = Path(__file__).resolve().parents[1]
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -239,6 +242,14 @@ def analyze_case(case_id: str, authorization: str | None = Header(default=None),
                  deps: SaveDeps = Depends(save_deps)) -> JSONResponse:
     """검토 건 분석을 서버에서 끝까지 돌리며 단계마다 저장한다(Spec-save-results). 화면은 그동안 저장된 표를 읽는다."""
     outcome = analyze_and_save(case_id, _bearer(authorization), deps)
+    return JSONResponse({"run_id": outcome.run_id, "status": "succeeded", "counts": outcome.counts, "ai": deps.ai_summary()})
+
+
+@app.post("/api/py/cases/{case_id}/reanalyze")
+def reanalyze_case(case_id: str, authorization: str | None = Header(default=None),
+                   deps: SaveDeps = Depends(save_deps)) -> JSONResponse:
+    """다시 분석(ERD 0009): 지금 요구사항·시험 항목으로 짝·판정·설명만 새 실행으로. 첫 분석 전이면 409 NO_ANALYSIS."""
+    outcome = reanalyze_and_save(case_id, _bearer(authorization), deps)
     return JSONResponse({"run_id": outcome.run_id, "status": "succeeded", "counts": outcome.counts, "ai": deps.ai_summary()})
 
 

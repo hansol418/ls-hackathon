@@ -81,3 +81,17 @@ def test_store_failure_is_503_with_where():
     response = client.post(URL, headers=AUTH)
     assert response.status_code == 503 and error_code(response) == "STORE_FAILED"
     assert response.json()["error"]["where"] == "requirements 저장"
+
+
+def test_reanalyze_route_reruns_and_reports_counts():
+    from tests.test_reanalyze import ReStore
+    use(deps(ReStore()))
+    response = client.post("/api/py/cases/case-1/reanalyze", headers=AUTH)
+    assert response.status_code == 200 and response.json()["counts"] == {"requirements": 2, "test_items": 1, "verdicts": 2}
+
+
+def test_reanalyze_without_first_analysis_is_409_no_analysis():
+    from tests.test_reanalyze import ReStore
+    use(deps(ReStore(live=None)))
+    response = client.post("/api/py/cases/case-1/reanalyze", headers=AUTH)
+    assert response.status_code == 409 and error_code(response) == "NO_ANALYSIS"

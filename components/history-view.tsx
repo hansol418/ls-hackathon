@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { mockHistory, type HistoryEntry } from "@/lib/mock-admin";
+import type { HistoryEntry } from "@/lib/mock-admin";
+import { listHistory } from "@/lib/store/supabase-menus";
+import { useLoaded } from "./use-loaded";
 import { DialogButtons, DialogFrame } from "./dialog-frame";
 import { PageHeader } from "./card";
 
@@ -13,12 +15,13 @@ const KIND_LABEL: Record<HistoryEntry["kind"], string> = {
 
 type Filter = "all" | HistoryEntry["kind"];
 
-// HIST-01 확정 이력: 내가 확정한 기록을 검토 건 전체에서 모아 본다. 추가만 하는 기록이라 고치거나 지우지 않는다.
+// HIST-01 확정 이력: 내 검토 건의 확정 기록을 DB에서 모아 본다. 추가만 하는 기록이라 고치거나 지우지 않는다.
 export function HistoryView() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<HistoryEntry | undefined>();
 
-  const rows = mockHistory.filter((entry) => filter === "all" || entry.kind === filter);
+  const { value: history, error } = useLoaded(listHistory);
+  const rows = (history ?? []).filter((entry) => filter === "all" || entry.kind === filter);
   const filters: Array<[Filter, string]> = [
     ["all", "전체"],
     ["verdict_confirmed", "판정 확정"],
@@ -46,6 +49,7 @@ export function HistoryView() {
         ))}
       </div>
 
+      {error && <p role="alert" className="mb-3 rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">{error}</p>}
       <div className="overflow-x-auto card">
         <table className="w-full min-w-[720px] border-collapse text-[13px]">
           <thead>
@@ -61,7 +65,7 @@ export function HistoryView() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={5} className="h-24 text-center text-muted">
-                  이 종류의 기록이 아직 없어요.
+                  {history === null && !error ? "확정 이력을 불러오는 중…" : "이 종류의 기록이 아직 없어요. 검토 건의 대조 결과에서 판정을 확정하면 여기에 쌓여요."}
                 </td>
               </tr>
             )}

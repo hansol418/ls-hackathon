@@ -3,6 +3,7 @@
 import type { Requirement } from "@/lib/types";
 import { PlusIcon } from "../icons";
 import { UploadZone } from "../upload-zone";
+import { UploadedDocs } from "./uploaded-docs";
 
 function originLabel(req: Requirement): string {
   if (req.supersedes) return `수정본 (${req.supersedes} 고침)`;
@@ -15,7 +16,9 @@ export function RequirementsTab({
   onAdd,
   onEdit,
   onToggleExclude,
+  documents,
 }: {
+  documents?: string[]; // 실제 검토 건이면 올린 요구 문서 이름
   requirements: Requirement[];
   onAdd: () => void;
   onEdit: (id: string) => void;
@@ -25,11 +28,15 @@ export function RequirementsTab({
 
   return (
     <div className="space-y-4">
-      <UploadZone
-        title="요구 문서"
-        hint="고객이 보낸 요구 문서를 올리면 AI가 요구사항을 뽑아요. 예시 화면이라 실제로 올리지는 않고, 형식과 용량만 검사해요."
-        initial={[{ name: "고객 A 요구 문서.docx", sizeMb: 0.4, state: "ok", message: "요구사항 12개를 읽었어요." }]}
-      />
+      {documents ? (
+        <UploadedDocs title="요구 문서" names={documents} summary={`AI가 이 문서에서 요구사항을 뽑았어요. 고치거나 추가한 요구는 "다시 분석"으로 대조해요.`} />
+      ) : (
+        <UploadZone
+          title="요구 문서"
+          hint="고객이 보낸 요구 문서를 올리면 AI가 요구사항을 뽑아요. 예시 화면이라 실제로 올리지는 않고, 형식과 용량만 검사해요."
+          initial={[{ name: "고객 A 요구 문서.docx", sizeMb: 0.4, state: "ok", message: "요구사항 12개를 읽었어요." }]}
+        />
+      )}
 
       <div className="flex items-center justify-between">
         <p className="num text-sm text-muted">

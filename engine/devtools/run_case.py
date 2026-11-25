@@ -19,6 +19,7 @@ from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
 from engine.adapters.ai_factory import build_asker, cache_tag
 from engine.adapters.ai_prompts import PROMPT_VERSION
 from engine.adapters.contract_json import condition_to_json, verdict_to_json
+from engine.adapters.criteria_rows import criteria_from_csv
 from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.test_item_cache import FileTestItemCache
 from engine.devtools.case_inputs import CaseInputMissing, file_inputs, text_inputs
@@ -26,6 +27,7 @@ from engine.usecases.analyze import AnalysisFailed, AnalysisResult, analyze, exp
 from engine.usecases.ports import EnginePorts, SourceLocation
 
 ROOT = Path(__file__).resolve().parents[2]
+SEED_CSV = ROOT / "docs" / "research" / "data" / "seed" / "judgement_criteria_seed_v0.3.csv"
 
 
 class TimedAsker:
@@ -62,7 +64,9 @@ def run_case(
     timed = asker if isinstance(asker, TimedAsker) else TimedAsker(asker)
     cache = FileTestItemCache(cache_dir) if cache_dir else None
     providers = asker if hasattr(asker, "mixed_since") else None
-    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, cache_tag(asker), providers)
+    # 판정 기준표는 저장소의 최신 시드 CSV(서버는 같은 시드가 들어간 DB)를 쓴다(S9)
+    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, cache_tag(asker), providers,
+                        criteria=criteria_from_csv(SEED_CSV))
     started = time.perf_counter()
     judged = analyze(request, ports, explain=False)
     to_verdicts = time.perf_counter() - started

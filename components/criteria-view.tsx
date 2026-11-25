@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { CONDITION_KEY_LABEL, PART_FAMILY_LABEL, formatCriteriaRange, sourceHost, unitLabel } from "@/lib/criteria-format";
-import { LEVEL_LABEL, SEED_VERSION, mockCriteria, type EvidenceLevel } from "@/lib/mock-admin";
+import { LEVEL_LABEL, type EvidenceLevel } from "@/lib/mock-admin";
+import { listCriteria } from "@/lib/store/supabase-menus";
+import { useLoaded } from "./use-loaded";
 import { PageHeader } from "./card";
 
 const LEVEL_STYLE: Record<EvidenceLevel, { fg: string; bg: string }> = {
@@ -11,12 +13,14 @@ const LEVEL_STYLE: Record<EvidenceLevel, { fg: string; bg: string }> = {
   assumed: { fg: "var(--review-fg)", bg: "var(--review-bg)" },
 };
 
-// ADM-02 판정 기준표: 로그인한 모두가 읽기만 할 수 있다. 값은 정현이 시드로 넣는다.
+// ADM-02 판정 기준표: DB(judgement_criteria)를 로그인한 모두가 읽기만 한다. 값은 정현의 시드로 넣는다.
 export function CriteriaView() {
   const [query, setQuery] = useState("");
   const text = query.trim();
   // 시드 순서가 조항별로 묶여 있으므로 걸러도 같은 조항의 조건은 이어서 보인다.
-  const rows = mockCriteria.filter((row) =>
+  const { value: criteria, error } = useLoaded(listCriteria);
+  const versions = [...new Set((criteria ?? []).map((row) => row.version).filter(Boolean))].join(", ");
+  const rows = (criteria ?? []).filter((row) =>
     [PART_FAMILY_LABEL[row.partFamily], row.standard, row.clause, row.conditionKey, CONDITION_KEY_LABEL[row.conditionKey] ?? ""].some(
       (value) => value.includes(text),
     ),
@@ -32,8 +36,8 @@ export function CriteriaView() {
       <section className="mb-4 grid gap-3 card p-4 sm:grid-cols-3" aria-label="기준표 정보">
         <div>
           <p className="text-xs text-muted">버전</p>
-          <p className="num font-medium">{SEED_VERSION}</p>
-          <p className="mt-0.5 text-xs text-muted">정현 님 시드(GER-M100ST) 중 일부예요</p>
+          <p className="num font-medium">{versions || (criteria === null ? "불러오는 중…" : "-")}</p>
+          <p className="mt-0.5 text-xs text-muted">정현 님 시드 {criteria?.length ?? 0}행(DB)</p>
         </div>
         <div>
           <p className="text-xs text-muted">권한</p>
@@ -84,7 +88,7 @@ export function CriteriaView() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={8} className="h-28 text-center text-muted">
-                  &quot;{text}&quot;에 맞는 기준이 없어요. 부품군(EV 릴레이), 규격, 조건 이름으로 다시 찾아 보세요.
+                  {error ? error : criteria === null ? "판정 기준표를 불러오는 중…" : <>&quot;{text}&quot;에 맞는 기준이 없어요. 부품군(EV 릴레이), 규격, 조건 이름으로 다시 찾아 보세요.</>}
                 </td>
               </tr>
             )}
