@@ -460,6 +460,42 @@
    }
   },
   {
+   "requirement_id": "3.6.4",
+   "match": {
+    "test_item_ids": [
+     "DV-D13"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "humidity",
+     "min": 85,
+     "min_inclusive": false,
+     "max": 95,
+     "max_inclusive": true,
+     "unit": "pctRH"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-20",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": [
+     "S8"
+    ],
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh"
+    ],
+    "label_status": "draft",
+    "note": "한도 사례 S8(11/25): 습도는 확실히 모자라고(요구 95 %RH ↔ DV-D13 85 %RH, R2 습도는 큰 쪽이 셈 → 기준값 미달), 시간은 짝 행에 안 적혀 판단 불가(R4 값 없음). 부족이 먼저라 부분 검증, 이유는 기준값 미달만, 값 없음(시간 1,000 h)은 메모. 온도 85 ℃는 같아 덮음. DV-D13은 3.6.1과 같이 쓰는 행(S5)"
+   }
+  },
+  {
    "requirement_id": "3.7.1",
    "match": {
     "test_item_ids": [

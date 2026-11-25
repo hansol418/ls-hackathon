@@ -507,6 +507,41 @@
    "evidence_source": "S1"
   },
   {
+   "requirement_id": "3.6.4",
+   "category": "durability_env",
+   "text_original": "Damp heat. The relay shall operate at +85 °C and 95 % RH for 1,000 h without malfunction.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.6.4",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": 85,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "humidity",
+     "min": 95,
+     "max": 95,
+     "unit": "pctRH"
+    },
+    {
+     "key": "duration",
+     "min": 1000,
+     "unit": "h"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
    "requirement_id": "3.7.1",
    "category": "durability_env",
    "text_original": "Temperature cycling. The relay shall withstand 30 cycles between -40 °C and +85 °C.",
