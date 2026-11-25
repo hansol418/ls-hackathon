@@ -4,9 +4,15 @@
 입력으로 쓴다. 실패하면 이 실행의 짝·판정만 지우고, 요구사항·시험 항목·확정 이력은 건드리지 않는다.
 """
 
+from dataclasses import replace
+
+from engine.domain.codes import ORIGIN_MANUAL
 from engine.usecases.case_ports import LiveInputs
-from engine.usecases.records import AnalysisFailed
+from engine.usecases.ports import AiCallFailed, SourceLocation, TextChunk
+from engine.usecases.records import AnalysisFailed, RequirementRecord
 from engine.usecases.save_analysis import SaveDeps, SaveOutcome, StepLog, match_judge_explain
+
+_MANUAL_DOC = "연구원 추가"  # 연구원이 넣은 요구는 출처 문서가 없다(stored_records와 같은 이름)
 
 
 def reanalyze_and_save(case_id: str, token: str | None, deps: SaveDeps) -> SaveOutcome:
@@ -29,7 +35,31 @@ def reanalyze_and_save(case_id: str, token: str | None, deps: SaveDeps) -> SaveO
 
 
 def _rerun(inputs: LiveInputs, run_id: str, deps: SaveDeps, log: StepLog) -> dict[str, int]:
-    # 문서 읽기는 하지 않았지만 화면의 단계 표시가 같은 모양이도록 "저장된 요구·시험을 씀"으로 첫 단계를 남긴다
-    counts = {"requirements": len(inputs.requirements), "test_items": len(inputs.test_items)}
+    # 문서는 다시 읽지 않는다. 연구원이 넣은 요구만 그 문장에서 조건을 뽑아 채우고, 단계 표시는 "읽기"로 남긴다
+    requirements = _with_manual_conditions(inputs.requirements, deps)
+    counts = {"requirements": len(requirements), "test_items": len(inputs.test_items)}
     deps.store.log_steps(run_id, log.done(counts))
-    return match_judge_explain(inputs.requirements, inputs.test_items, inputs.rows, run_id, deps, log)
+    return match_judge_explain(requirements, inputs.test_items, inputs.rows, run_id, deps, log)
+
+
+def _with_manual_conditions(records: tuple[RequirementRecord, ...], deps: SaveDeps) -> tuple[RequirementRecord, ...]:
+    """연구원이 화면에서 넣은 요구(origin=manual)는 조건이 없어 늘 값 없음·누락으로 나왔다. 그 문장 하나를 조각 하나로
+    읽기 AI에 넘겨 조건을 채운다. 행의 조건 칸은 트리거가 바꾸지 못하게 해 저장하지 않고, 다시 분석할 때마다 뽑는다.
+    읽기에 실패하면 조건 없이 그대로 간다(다시 분석 전체를 멈추지 않는다)."""
+    todo = [r for r in records if r.requirement.origin == ORIGIN_MANUAL and not r.requirement.conditions]
+    if not todo:
+        return records
+    chunks = [TextChunk(SourceLocation(_MANUAL_DOC, section=r.requirement.requirement_id), r.requirement.text_original) for r in todo]
+    try:
+        extracted = deps.engine.extractor.extract_requirements(chunks)
+    except AiCallFailed:
+        return records
+    found: dict[str, tuple] = {}
+    for item in extracted:
+        code = item.source.section or ""
+        found[code] = found.get(code, ()) + tuple(item.conditions)
+    return tuple(
+        replace(r, requirement=replace(r.requirement, conditions=found[r.requirement.requirement_id]))
+        if r in todo and found.get(r.requirement.requirement_id) else r
+        for r in records
+    )
