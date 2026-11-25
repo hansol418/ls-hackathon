@@ -2,8 +2,9 @@
 
 from engine.domain.units import known_condition_keys
 
-PROMPT_VERSION = "0.6.0"  # 0.2.0: 규격 {id, edition, code}, 0.3.0: 시험 번호 label, 0.4.0: 축 방향 부호 유지,
+PROMPT_VERSION = "0.7.0"  # 0.2.0: 규격 {id, edition, code}, 0.3.0: 시험 번호 label, 0.4.0: 축 방향 부호 유지,
 # 0.5.0: 인가·공급 전압 구분, 검증 방법 대조표 행은 새 요구가 아님(나눠 읽기), 0.6.0: 부하·개폐 전압도 인가 전압, circuits 키(2026-11-25)
+# 0.7.0: 시험 행이 요구 절 번호를 적었으면 짝, 시험 행 하나가 여러 요구의 짝(C-DEV-03 3.6.1, 2026-11-26)
 CATEGORIES = ["electrical", "performance", "durability_env", "mechanical", "certification"]
 
 
@@ -61,6 +62,8 @@ MATCH_SYSTEM = (
     "짝이 없으면 candidates를 비우거나 is_match를 모두 false로 둔다. 조건이 모자란지는 판단하지 않는다(그건 규칙이 한다). "
     "같은 시험 종류(예: 전기 수명, 차단, 내전압)이면 전류·전압·횟수 같은 값이 요구와 달라도 짝이고 확신도도 낮추지 않는다. "
     "같은 종류의 행이 여럿이면 모두 짝으로 표시한다. "
+    "시험 행에 요구 문서 번호나 절 번호(예: 'SRS-D-31 3.6.1')가 적혀 있으면 그 요구를 검증하려는 시험이므로 그 요구와 짝이고 확신도를 높게 둔다. "
+    "시험 행 하나가 여러 요구의 짝일 수 있다(예: 고온고습 시험이 습도 요구와 습열 요구를 함께 검증). "
     "모든 requirement_id에 대해 한 줄씩 답한다."
 )
 

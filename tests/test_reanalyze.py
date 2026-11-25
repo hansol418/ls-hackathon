@@ -85,3 +85,48 @@ def test_first_analysis_is_refused_when_a_succeeded_run_exists():
     with pytest.raises(AnalysisExists) as raised:
         analyze_and_save("case-1", "token-a", deps(store))
     assert raised.value.status == "succeeded" and "start_run" not in store.calls
+
+
+class ManualExtractor:
+    """연구원이 넣은 요구 문장(조각 하나 = 요구 하나)에서 조건을 뽑는 가짜. 받은 조각을 기록한다."""
+
+    def __init__(self, fail=False):
+        self.fail, self.chunks = fail, []
+
+    def extract_requirements(self, chunks):
+        from engine.usecases.ports import AiCallFailed, ExtractedRequirement
+        self.chunks = list(chunks)
+        if self.fail:
+            raise AiCallFailed("읽기 응답이 형식에 맞지 않음")
+        return [ExtractedRequirement(c.location, c.text, (Condition("duration", min=96, unit="h"),), "durability_env", "ko") for c in chunks]
+
+    def extract_test_items(self, chunks):
+        return []
+
+
+class SeeingMatcher(FakeMatcher):
+    def match(self, requirements, test_items):
+        self.seen = list(requirements)
+        return super().match(requirements, test_items)
+
+
+def deps_with(extractor, matcher):
+    from dataclasses import replace
+    base = deps(ReStore(), matcher=matcher)
+    return replace(base, engine=replace(base.engine, extractor=extractor))
+
+
+def test_manual_requirement_without_conditions_gets_them_from_its_text():
+    extractor, matcher = ManualExtractor(), SeeingMatcher()
+    reanalyze_and_save("case-1", "token-a", deps_with(extractor, matcher))
+    assert [c.text for c in extractor.chunks] == ["연구원이 추가한 요구"]  # AI 요구(R-001)는 다시 읽지 않는다
+    manual = next(r for r in matcher.seen if r.requirement_id == "R-017")
+    assert manual.conditions == (Condition("duration", min=96, unit="h"),)
+    assert next(r for r in matcher.seen if r.requirement_id == "R-001").conditions == TEMP
+
+
+def test_failed_condition_reading_keeps_going_with_no_conditions():
+    extractor, matcher = ManualExtractor(fail=True), SeeingMatcher()
+    outcome = reanalyze_and_save("case-1", "token-a", deps_with(extractor, matcher))
+    assert outcome.counts["verdicts"] == 2
+    assert next(r for r in matcher.seen if r.requirement_id == "R-017").conditions == ()
