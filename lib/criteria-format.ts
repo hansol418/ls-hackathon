@@ -52,6 +52,7 @@ const UNIT_LABEL: Record<string, string> = {
   pctRH: "%RH",
   m_s2: "m/s²",
   "V/m": "V/m",
+  V_m: "V/m", // 시드 v0.3의 전계 강도 단위 코드
   dBA: "dB(A)",
 };
 
