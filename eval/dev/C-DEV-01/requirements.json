@@ -75,6 +75,13 @@
      "min": 1000,
      "max": 1000,
      "unit": "V"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "HV-LV",
+      "HV-HV"
+     ]
     }
    ]
   },
@@ -276,7 +283,7 @@
      "unit": "A"
     },
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 800,
      "max": 800,
      "unit": "V"
@@ -308,7 +315,7 @@
      "unit": "A"
     },
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 450,
      "max": 450,
      "unit": "V"
@@ -408,7 +415,7 @@
      "unit": "A"
     },
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 600,
      "max": 600,
      "unit": "V"
@@ -443,6 +450,12 @@
      "key": "leakage_current",
      "max": 1,
      "unit": "mA"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "coil-contacts"
+     ]
     }
    ]
   },

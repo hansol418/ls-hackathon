@@ -109,6 +109,23 @@ def s9_lines(result):
     return lines
 
 
+def threshold_lines(result):
+    """짝 확신도 기준값별 일괄 확정 표(한솔 결정 B1). 지금 엔진 기준값은 0.8."""
+    rows = result.get("threshold_table") or []
+    lines = ["", "## 짝 확신도 기준값별 일괄 확정 (지금 엔진 0.8)", "",
+             "| 기준값 | 일괄 확정 대상 | 자동화: 정답 충족 중 대상 | 유출: 검증 갭 중 대상 | 정답 확인 필요 중 대상 | 모름 |",
+             "|---|---|---|---|---|---|"]
+    for row in rows:
+        mark = " (지금)" if abs(row["threshold"] - 0.8) < 1e-9 else ""
+        rate = _percent(row["auto"] / row["gold_satisfied"]) if row["gold_satisfied"] else "-"
+        lines.append(f'| {row["threshold"]:.1f}{mark} | {row["eligible"]} | {row["auto"]} / {row["gold_satisfied"]} ({rate}) | '
+                     f'{row["escape"]} / {row["gold_gaps"]} | {row["needs_review"]} | {row["unknown"]} |')
+    lines += ["", "- 같은 엔진 출력에서 기준값만 바꿔 다시 센 값이다. 기준값을 낮추면 연구원이 하나씩 보지 않아도 되는 충족(자동화)이 늘지만, "
+              "검증 갭이 일괄 확정되는 유출도 늘 수 있다",
+              "- 여러 행 합침·규격판 값 비교·연구원 추가 요구는 기준값과 상관없이 일괄 확정에서 빠진다. 확신도가 없는 조각은 대상으로 센다"]
+    return lines
+
+
 def detail_lines(result):
     lines = ["", "## 정답이 확인 필요인 요구 (검증 갭 지표에서 뺌)", ""]
     lines += [f"- {g['requirement_id']}: 엔진 {codes.VERDICT_KO[e['verdict']]}" for g, e in result["gold_needs_review"]]
@@ -136,6 +153,7 @@ def render(result, gold_labels, gold_path="", pred_path=""):
     lines += ["", "## 판정 혼동행렬", ""] + confusion_table(result["confusion"])
     lines += ["", f"Cohen's kappa: {'-' if kappa is None else f'{kappa:.3f}'}"]
     lines += ["", "## 이유 코드별 정밀도·검출률 (둘 다 부분 검증인 요구)", ""] + metric_table(result["per_reason"])
+    lines += threshold_lines(result)
     lines += detail_lines(result)
     return "\n".join(lines) + "\n"
 
