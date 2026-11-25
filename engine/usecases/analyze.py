@@ -1,0 +1,64 @@
+"""분석 한 번: 읽기·조건 뽑기(AI, 동시에) → 짝짓기(AI) → 판정(규칙) → 설명(AI, 동시에, 걸러냄). Spec FR-050~052.
+
+explain=False면 판정까지만 하고 설명은 비워 둔다. 화면은 판정을 먼저 보여 주고 explain_verdicts로 설명을 채운다.
+"""
+
+from collections.abc import Sequence
+
+from engine.domain.bulk import bulk_exclude_reasons
+from engine.domain.judge import judge_requirement
+from engine.domain.models import Requirement, TestItem
+from engine.usecases.explaining import explain_records, explain_verdicts
+from engine.usecases.extraction import assign_test_item_ids, extract_all
+from engine.usecases.ports import EnginePorts, MatchResult
+from engine.usecases.records import (
+    CASE_KINDS,
+    AnalysisFailed,
+    AnalysisRequest,
+    AnalysisResult,
+    DocumentError,
+    RequirementRecord,
+    TestItemRecord,
+    VerdictRecord,
+    call_ai,
+)
+
+__all__ = [
+    "AnalysisFailed",
+    "AnalysisRequest",
+    "AnalysisResult",
+    "DocumentError",
+    "RequirementRecord",
+    "TestItemRecord",
+    "VerdictRecord",
+    "analyze",
+    "assign_test_item_ids",
+    "explain_records",
+    "explain_verdicts",
+    "match_items",
+]
+
+
+def analyze(request: AnalysisRequest, ports: EnginePorts, explain: bool = True) -> AnalysisResult:
+    if request.case_kind not in CASE_KINDS:
+        raise ValueError(f"검토 건 종류는 {CASE_KINDS} 중 하나여야 한다: {request.case_kind!r}")
+    requirements, test_items, errors = extract_all(request, ports)
+    matches = match_items(ports, [r.requirement for r in requirements], [t.test_item for t in test_items])
+    tests_by_id = {record.test_item.test_item_id: record.test_item for record in test_items}
+    verdicts = tuple(_judge_one(record.requirement, matches, tests_by_id) for record in requirements)
+    result = AnalysisResult(request.case_kind, requirements, test_items, verdicts, errors)
+    return explain_verdicts(result, ports) if explain else result
+
+
+def match_items(ports: EnginePorts, requirements: Sequence[Requirement], test_items: Sequence[TestItem]) -> dict[str, MatchResult]:
+    """짝짓기(AI). 요구나 시험 항목이 없으면 AI를 부르지 않는다."""
+    if not requirements or not test_items:
+        return {}
+    return call_ai("match", lambda: ports.matcher.match(list(requirements), list(test_items)))
+
+
+def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict) -> VerdictRecord:
+    found = matches.get(requirement.requirement_id, MatchResult((), ()))
+    known = tuple(m for m in found.matches if m.test_item_id in tests_by_id)
+    verdict = judge_requirement(requirement, known, tests_by_id)
+    return VerdictRecord(verdict, bulk_exclude_reasons(verdict, requirement), found.candidates[:3], None)

@@ -1,0 +1,93 @@
+"""문서 읽기와 조건 뽑기. 요구서와 성적서를 동시에 읽고, 성적서는 한 번 읽은 결과를 저장해 다시 쓴다.
+
+속도 결정(2026-11-25 한솔): 분석 시간의 가장 큰 몫이 성적서 읽기(약 60초)였다. 성적서는 잘 바뀌지 않고 (나) 재사용
+검토 건에서는 같은 기반 제품 성적서를 여러 번 대조하므로, 파일 내용·AI 설정이 같으면 저장된 결과를 쓴다.
+"""
+
+import hashlib
+from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+
+from engine.domain.models import Requirement, TestItem
+from engine.usecases.ports import DocumentInput, EnginePorts, ExtractedTestItem, TextChunk
+from engine.usecases.records import AnalysisRequest, DocumentError, RequirementRecord, TestItemRecord, call_ai
+
+_Read = tuple[list[TextChunk], DocumentError | None]
+
+
+def extract_all(
+    request: AnalysisRequest, ports: EnginePorts
+) -> tuple[tuple[RequirementRecord, ...], tuple[TestItemRecord, ...], tuple[DocumentError, ...]]:
+    documents = [request.requirement_document, *request.test_documents]
+    with ThreadPoolExecutor(max_workers=len(documents)) as pool:
+        requirement_job = pool.submit(_requirements_of, ports, request.requirement_document)
+        test_jobs = [pool.submit(_test_items_of, ports, document) for document in request.test_documents]
+        requirement_records, requirement_error = requirement_job.result()
+        test_results = [job.result() for job in test_jobs]
+    extracted = [item for items, _ in test_results for item in items]
+    ids = assign_test_item_ids(extracted)
+    test_records = tuple(
+        TestItemRecord(TestItem(test_id, item.conditions, item.result, item.text_original), item.source)
+        for test_id, item in zip(ids, extracted)
+    )
+    errors = tuple(e for e in [requirement_error, *(error for _, error in test_results)] if e)
+    return requirement_records, test_records, errors
+
+
+def _read(ports: EnginePorts, document: DocumentInput) -> _Read:
+    result = ports.reader.read(document)
+    if result.error_code:
+        return [], DocumentError(document.document_id, document.filename, result.error_code, result.cause, result.hint)
+    return list(result.chunks), None
+
+
+def _requirements_of(ports: EnginePorts, document: DocumentInput) -> tuple[tuple[RequirementRecord, ...], DocumentError | None]:
+    chunks, error = _read(ports, document)
+    if not chunks:
+        return (), error
+    extracted = call_ai("extract", lambda: ports.extractor.extract_requirements(chunks))
+    records = tuple(
+        RequirementRecord(Requirement(f"R-{n:03d}", item.conditions, "ai", item.text_original), item.source, item.category, item.language)
+        for n, item in enumerate(extracted, start=1)
+    )
+    return records, error
+
+
+def _test_items_of(ports: EnginePorts, document: DocumentInput) -> tuple[list[ExtractedTestItem], DocumentError | None]:
+    key = f"{hashlib.sha256(document.content).hexdigest()}|{ports.cache_tag}"
+    cached = ports.test_cache.get(key) if ports.test_cache else None
+    if cached is not None:
+        return [_restamp(item, document) for item in cached], None
+    chunks, error = _read(ports, document)
+    if not chunks:
+        return [], error
+    extracted = call_ai("extract", lambda: ports.extractor.extract_test_items(chunks))
+    if ports.test_cache:
+        ports.test_cache.put(key, extracted)
+    return list(extracted), error
+
+
+def _restamp(item: ExtractedTestItem, document: DocumentInput) -> ExtractedTestItem:
+    """같은 내용의 파일이 다른 문서 번호·판으로 올라와도 이번 문서의 번호로 위치를 적는다."""
+    return replace(item, source=replace(item.source, document_id=document.document_id, version=document.version))
+
+
+def assign_test_item_ids(extracted: Sequence[ExtractedTestItem]) -> list[str]:
+    """문서의 시험 번호를 그대로 쓴다(정답·화면과 같은 번호). 번호가 없거나 겹치면 엔진 번호 T-nnn을 붙인다."""
+    labels = [item.label.strip() for item in extracted]
+    taken = {label for label in labels if label}
+    used: set[str] = set()
+    ids = []
+    for n, label in enumerate(labels, start=1):
+        test_id = label if label and label not in used else _fresh(f"T-{n:03d}", taken | used)
+        used.add(test_id)
+        ids.append(test_id)
+    return ids
+
+
+def _fresh(candidate: str, taken: set[str]) -> str:
+    suffix, test_id = 2, candidate
+    while test_id in taken:
+        test_id, suffix = f"{candidate}#{suffix}", suffix + 1
+    return test_id

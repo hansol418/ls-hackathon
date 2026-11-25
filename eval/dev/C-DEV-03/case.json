@@ -1,0 +1,18 @@
+{
+ "case_id": "C-DEV-03",
+ "case_type": "same_project",
+ "split": "dev",
+ "part": "ev_relay",
+ "requirement_docs": [
+  "SRS-D-31 Issue 2.docx"
+ ],
+ "test_docs": [
+  "DVPR-D-2026.xlsx"
+ ],
+ "customer_template": "D (MIL-PRF식: 3장 요구 ↔ 4장 검증 표)",
+ "notes": "검증 갭 비율은 가정값이다. 개발용 세트 전용(시험용 세트에 쓰지 않음)",
+ "inputs": {
+  "requirement_doc": "SRS-D-31 Issue 2.docx",
+  "requirement_doc_pdf_variant": "SRS-D-31 Issue 2.pdf (같은 내용의 텍스트 PDF, 같은 정답. 워드에서 PDF로 내보냄, 원문 위치는 조항 번호라 그대로)"
+ }
+}

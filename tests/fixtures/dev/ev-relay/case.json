@@ -1,0 +1,9 @@
+{
+  "case_id": "C-DEV-EVR-01",
+  "case_type": "same_project",
+  "split": "dev",
+  "part": "EV 메인 릴레이 EVR-M100(가상, 합성)",
+  "requirement_docs": ["D-REQ-A"],
+  "test_docs": ["D-DVPR-A"],
+  "source_note": "정현 PR #13 docs/research/data/ev-relay(2026-11-25)를 엔진 시험용으로 옮김. 개발용 세트만, 모두 합성. 조건 키는 Spec 부록 A"
+}

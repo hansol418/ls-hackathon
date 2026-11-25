@@ -20,3 +20,19 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Next.js·Vercel (create-next-app 기본값에서 가져옴)
+/coverage
+/out/
+/build
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Python 시험
+.pytest_cache/
+
+# 엔진 개발용 저장소(성적서에서 뽑은 시험 항목). 개발용 세트 내용이 들어가므로 올리지 않는다
+.cache/

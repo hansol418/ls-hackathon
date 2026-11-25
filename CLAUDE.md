@@ -2,8 +2,8 @@
 
 ## 프로젝트
 - 주제·사용자: 미정 (정해지면 한 줄로 채운다)
-- 스택: 미정
-- 실행: 미정 / 시험: 미정 (스택이 정해지면 실제로 돌려 본 명령만 적는다)
+- 스택: 화면 Next.js(TypeScript) + 엔진·챗봇 Python(Vercel Python 함수, FastAPI) + Supabase(로그인·DB·파일), 배포 Vercel. 근거는 `docs/adr/0001-stack-nextjs-python-supabase.md`
+- 실행: `.venv/Scripts/python -m uvicorn api.index:app --port 8000`(엔진) + `npm run dev`(화면, `/api/py/*`는 엔진으로 감) / 시험: `npm run lint`, `npm run build`, `.venv/Scripts/python -m pytest` (실제로 돌려 본 명령만 적는다)
 
 ## 소통
 - 한국어로 답한다. 결론을 먼저, 선택지는 추천안을 맨 앞에 둔다.
@@ -23,6 +23,7 @@
 - 상황: Vercel 무료(Hobby)는 배포가 24시간에 100번까지이고, 브랜치 푸시·PR의 프리뷰 배포도 횟수에 들어간다. 넘으면 하루 동안 배포가 막혀 발표 전후에 시연 주소를 못 고칠 수 있으니 **하루 60번 안쪽**을 지킨다.
 - **셈법: GitHub 푸시 1번 = 배포 1번 차감.** 빌드 성공·실패·건너뜀·BLOCKED와 상관없이 차감된다고 보고 행동한다. PR 병합도 main 푸시라 1번이다. 커밋만 하고 푸시하지 않은 것, 로컬 실행, PR 열기·리뷰·댓글, `docs/…` 브랜치 푸시(배포를 꺼 둠)는 차감되지 않는다.
 - **Claude가 지킬 것:** 같은 조각의 커밋은 모아 **한 번에** 푸시한다. 푸시나 PR 병합을 제안할 때는 "배포 1번 차감"을 함께 알린다. 문서만 바꾸는 작업은 처음부터 `docs/…` 브랜치로 만든다. 확인용으로 푸시하지 말고 로컬에서 확인한다.
+- **병합은 모아서 한 번에:** 리뷰가 끝난 PR을 하나씩 main에 병합하지 않는다(병합 1번 = 배포 1번). 모아 두었다가 묶음 브랜치(앱 코드가 있으면 `chore/merge-batch-<날짜>`로 미리보기 1번, 문서뿐이면 `docs/merge-batch-<날짜>`로 0번)에 순서대로 합치고, 충돌은 그 브랜치에서 고친 뒤 로컬에서 lint·build·pytest를 통과시켜 **묶음 PR 하나로** 병합한다. 각 PR이 자동으로 "병합됨"이 되지 않으면 "묶음 PR #N으로 병합됨" 댓글을 달고 닫는다. 언제 묶을지는 한솔이 정한다.
 - 코드는 로컬에서 실행하고 확인한다(엔진 uvicorn, 화면 `npm run dev`). `npm run lint`, `npm run build`, `.venv/Scripts/python -m pytest`를 통과한 뒤, `docs/plan.md`의 **조각 하나가 끝났을 때만** 푸시한다. 커밋은 여러 번 해도 되지만 푸시는 조각 단위로 한 번에 한다.
 - 문서만 바꾸는 작업은 `docs/…` 브랜치에서 한다. `vercel.json`의 `git.deploymentEnabled`가 이 브랜치의 배포를 아예 만들지 않는다. 다른 브랜치라도 바뀐 파일이 `docs/`, `interviews/`, `*.md`뿐이면 `ignoreCommand`가 빌드를 건너뛴다(빌드 시간만 아끼고, 배포 횟수에는 들어가는 것으로 보인다).
 - CLI 배포(`vercel deploy`, `vercel --prod`)는 사람에게 먼저 묻는다.

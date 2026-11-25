@@ -1,0 +1,96 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { mockCases, totalOf } from "@/lib/mock-data";
+import type { CaseKind, ReviewCase } from "@/lib/types";
+import { CaseTable } from "./case-table";
+import { PageHeader } from "./card";
+import { PlusIcon } from "./icons";
+import { NewCaseDialog, type NewCaseInput } from "./new-case-dialog";
+
+type Filter = "all" | CaseKind | "pending";
+
+const FILTERS: Array<[Filter, string]> = [
+  ["all", "전체"],
+  ["carry_over", "(나) 기존 결과 재사용"],
+  ["same_project", "(가) 같은 프로젝트"],
+  ["pending", "확정 대기"],
+];
+
+// REV-01: 검토 건 목록. 종류·확정 상태로 거르고 이름으로 찾는다. 새로 만든 건은 이 화면에서만 보인다(예시).
+export function CasesView() {
+  const searchParams = useSearchParams();
+  const [cases, setCases] = useState<ReviewCase[]>(mockCases);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(searchParams.get("new") === "1");
+
+  function create(input: NewCaseInput) {
+    const next: ReviewCase = {
+      id: `rc-new-${cases.length + 1}`,
+      title: input.title,
+      kind: input.kind,
+      baseProduct: input.baseProduct,
+      counts: { satisfied: 0, partial: 0, missing: 0, needs_review: 0 },
+      confirmed: 0,
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    setCases((prev) => [next, ...prev]);
+    setDialogOpen(false);
+  }
+
+  const visible = cases.filter((item) => {
+    if (query && !item.title.includes(query.trim())) return false;
+    if (filter === "pending") return item.confirmed < totalOf(item.counts);
+    return filter === "all" || item.kind === filter;
+  });
+
+  return (
+    <>
+      <PageHeader
+        title="검토 건"
+        description="종류를 고르고 문서를 올려 요구와 시험을 대조합니다."
+        action={
+          <button
+            type="button"
+            onClick={() => setDialogOpen(true)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-md bg-accent px-4 font-medium text-on-accent hover:opacity-90"
+          >
+            <PlusIcon width={16} height={16} />새 검토 건
+          </button>
+        }
+      />
+
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {FILTERS.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setFilter(value)}
+            aria-pressed={filter === value}
+            className={`h-9 rounded-full border px-3 text-[13px] ${
+              filter === value
+                ? "border-accent bg-accent-soft font-medium text-accent"
+                : "border-line text-muted hover:text-fg"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="이름으로 찾기"
+          aria-label="검토 건 이름으로 찾기"
+          className="ml-auto h-9 w-48 rounded-md border border-line bg-surface px-3 text-[13px]"
+        />
+      </div>
+
+      <CaseTable cases={visible} />
+
+      <NewCaseDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onCreate={create} />
+    </>
+  );
+}
