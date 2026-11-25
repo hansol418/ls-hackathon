@@ -174,9 +174,10 @@ erDiagram
   - `judgement_criteria.evidence_level IN ('confirmed','researched','assumed')`(용어집의 확인 / 조사 / 추정). 범위(`min`·`max`)나 단일 값(`value`) 중 하나는 있어야 함
   - `judgement_criteria (part_family, standard, clause, condition_key, version_label)` 유일
 - 여러 행을 봐야 하는 규칙은 CHECK로 못 쓰므로 **insert 전 트리거**로 막는다.
+  - 현재 재사용 인정 값은 그 검토 건의 가장 최근 `analysis_runs` 이후에 적힌 마지막 `reuse_recorded`다. 다시 분석하면 미입력으로 돌아간다(계산, 저장하지 않음).
   - `reuse_recorded`: 검토 건이 `carry_over`이고, 그 요구사항의 가장 최근 `verdict_confirmed` 값이 `satisfied`·`partial`이며, 그 뒤에 `reopened`가 없을 때만 허용. 사이에 `reuse_recorded`가 있어도 된다(예: 고객 협의 중 → 인정으로 다시 적기). 마지막 `reuse_recorded`가 현재 재사용 인정 값이다
   - `verdict_confirmed`: 제외 표시된 요구사항에는 허용하지 않음
-- 빠진 범위(`missing_conditions`, `confirmed_missing_conditions`)는 `min`, `min_inclusive`, `max`, `max_inclusive`, `unit`으로 경계 포함 여부를 함께 담는다.
+- 빠진 범위(`missing_conditions`, `confirmed_missing_conditions`)는 `min`, `min_inclusive`, `max`, `max_inclusive`, `unit`으로 경계 포함 여부를 함께 담는다. 목록 조건(진동 축 등)은 범위 대신 `missing_items`(빠진 항목 배열)를 담고, 한 항목에는 둘 중 하나만 있다.
 - 근거(`verdicts.evidence`)의 `highlights`는 `quote` 안의 글자 위치(`start` 포함, `end` 제외)다.
 - 유일 제약
   - `documents (case_id, content_hash)`: 같은 문서를 두 번 올려도 중복되지 않는다(how-we-build 경계값 검사표)
