@@ -116,7 +116,7 @@ DB 변경 없음. ERD.md의 `requirements`·`test_items`·`matches`·`verdicts`�
 - 시연: 1차 전체.
 
 ## 4. 테스트 전략
-기준선: 지금 시험 2개(`test_api_health`, `test_dependency_files`)가 통과한다(PR #8, 2026-11-25). 전체 명령: `.venv/Scripts/python -m pytest`.
+기준선: 지금 시험 3개(`test_api_health.py` 2개: 상태 200·없는 경로 404, `test_dependency_files.py` 1개)가 통과한다(PR #8, 2026-11-25 실행 확인). 전체 명령: `.venv/Scripts/python -m pytest`.
 
 | SC | 확인 수단 | 어디에 | 자동/수작업 |
 |---|---|---|---|
