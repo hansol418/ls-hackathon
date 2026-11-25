@@ -28,8 +28,18 @@ npm run build
 ```
 
 ## 로컬 실행
-- 화면: `npm run dev` → http://localhost:3000
-- 엔진: 개발 중에는 `/api/py/*` 요청이 `http://127.0.0.1:8000`으로 간다. 엔진 개발 서버 실행 방법은 아직 정하지 않았다.
+터미널 두 개를 연다.
+
+```bash
+# 1) 엔진 (http://127.0.0.1:8000)
+.venv/Scripts/python -m uvicorn api.index:app --port 8000
+
+# 2) 화면 (http://localhost:3000)
+npm run dev
+```
+
+- 화면의 `/api/py/*` 요청은 개발 중에는 엔진(8000번)으로 간다. 엔진을 켜지 않으면 `/api/py/*`는 500이 난다.
+- 확인: http://localhost:3000/api/py/health → `{"status":"ok"}`, 엔진 API 문서는 http://localhost:3000/api/py/docs
 
 ## 비밀 값
 `.env`는 저장소에 올리지 않는다. 필요한 키 이름은 `.env.example`에 적는다(Supabase 연결 때 추가).
