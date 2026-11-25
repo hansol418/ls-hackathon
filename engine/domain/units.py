@@ -92,3 +92,8 @@ def to_base(key: str, value: float, unit: str | None) -> float:
 
 def from_base(key: str, value: float, unit: str | None) -> float:
     return value / _lookup(key, unit).factor
+
+
+def known_condition_keys() -> tuple[str, ...]:
+    """Spec 부록 A에 있는 조건 키(AI에게 이 안에서만 고르게 한다)."""
+    return tuple(_MODES)
