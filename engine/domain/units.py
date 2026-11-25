@@ -24,25 +24,36 @@ def _family(kind: str, factors: dict[str, float]) -> dict[str, _Unit]:
 
 
 _COUNT = _family("count", {"": 1, "count": 1, "회": 1, "개": 1, "ea": 1, "cycles": 1, "times": 1})
+_VOLT = _family("dc", {"V": 1, "VDC": 1, "mV": 0.001, "kV": 1000})
+_MILLISECONDS = _family("time", {"ms": 1, "s": 1000, "us": 0.001, "µs": 0.001})
 _DC_VOLT = _family("dc", {"V": 1, "VDC": 1, "mV": 0.001, "kV": 1000, "kVDC": 1000})
 _AC_VOLT = _family("ac_rms", {"Vrms": 1, "Vac": 1, "VAC": 1, "kVrms": 1000, "kVac": 1000})
 
 _UNITS: dict[str, dict[str, _Unit]] = {
     "temperature": _family("temperature", {"degC": 1, "°C": 1, "℃": 1, "C": 1}),
-    "duration": _family("time", {"s": 1, "sec": 1, "초": 1, "min": 60, "분": 60, "h": 3600, "hr": 3600, "시간": 3600}),
+    "duration": _family("time", {"s": 1, "sec": 1, "초": 1, "min": 60, "분": 60, "h": 3600, "hr": 3600, "시간": 3600, "d": 86400}),
     "cycles": _COUNT,
     "operations": _COUNT,
     "sample_size": _COUNT,
     "supply_voltage": _DC_VOLT,
     "applied_voltage": {**_DC_VOLT, **_AC_VOLT},
-    "insulation_resistance": _family("resistance", {"MΩ": 1, "MOhm": 1, "kΩ": 0.001, "kOhm": 0.001, "GΩ": 1000, "Ω": 1e-6}),
+    "insulation_resistance": _family(
+        "resistance", {"MΩ": 1, "MOhm": 1, "kΩ": 0.001, "kOhm": 0.001, "GΩ": 1000, "GOhm": 1000, "Ω": 1e-6, "Ohm": 1e-6}
+    ),
     "current": _family("current", {"A": 1, "mA": 0.001, "kA": 1000}),
     "leakage_current": _family("current", {"mA": 1, "µA": 0.001, "uA": 0.001, "μA": 0.001, "A": 1000}),
-    "acceleration": _family("acceleration", {"m/s²": 1, "m/s2": 1, "G": 9.80665, "g": 9.80665}),
+    "acceleration": _family("acceleration", {"m/s²": 1, "m/s2": 1, "m_s2": 1, "G": 9.80665, "g": 9.80665}),
     "frequency": _family("frequency", {"Hz": 1, "kHz": 1000}),
-    "pulse_duration": _family("time", {"ms": 1, "s": 1000}),
+    "pulse_duration": _MILLISECONDS,
     "noise": _family("noise", {"dB(A)": 1, "dBA": 1}),
     "field_strength": _family("field", {"V/m": 1}),
+    # 정답셋 4.1절·시드에서 온 키(2026-11-25 결정 A3): 이름은 정현 것 그대로
+    "humidity": _family("humidity", {"pctRH": 1, "%RH": 1, "%": 1}),
+    "coil_voltage": _VOLT,
+    "pickup_voltage": _VOLT,
+    "contact_voltage_drop": _VOLT,
+    "operate_time": _MILLISECONDS,
+    "release_time": _MILLISECONDS,
 }
 
 _MODES: dict[str, str] = {
@@ -63,7 +74,16 @@ _MODES: dict[str, str] = {
     "noise": AT_MOST,
     "axes": ITEMS,
     "verification_method": CATEGORY,
-    "standard_edition": CATEGORY,
+    "standard": CATEGORY,
+    "humidity": RANGE,
+    "coil_voltage": RANGE,
+    "pickup_voltage": AT_MOST,
+    "contact_voltage_drop": AT_MOST,
+    "operate_time": AT_MOST,
+    "release_time": AT_MOST,
+    "ip_code": CATEGORY,
+    "chemicals": ITEMS,
+    "operating_mode": CATEGORY,
 }
 
 

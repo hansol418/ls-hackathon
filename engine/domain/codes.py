@@ -34,7 +34,7 @@ RESULT_NOT_RECORDED = "not_recorded"
 
 METHOD_TEST = "test"
 VERIFICATION_METHOD_KEY = "verification_method"
-STANDARD_EDITION_KEY = "standard_edition"
+STANDARD_KEY = "standard"
 
 # 카드 결정(2026-11-25): 0.5 미만 짝은 판정에 쓰지 않고, 0.8 미만 짝으로 낸 충족은 일괄 확정에서 뺀다.
 MATCH_CONFIDENCE_THRESHOLD = 0.5

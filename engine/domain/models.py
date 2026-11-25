@@ -7,7 +7,8 @@ from engine.domain.codes import RESULT_PASS, RULE_VERSION
 
 @dataclass(frozen=True)
 class Condition:
-    """조건 하나. 숫자는 min·max(값 하나면 같은 값), 목록은 items, 분류는 value에 담는다."""
+    """조건 하나. 숫자는 min·max(값 하나면 같은 값), 목록은 items, 분류는 value에 담는다.
+    규격(key=standard)은 value=규격 ID, edition=판(연도), code=규격 안의 코드(예: G)다(정답셋 4.1절 {id, edition, code})."""
 
     key: str
     min: float | None = None
@@ -15,6 +16,8 @@ class Condition:
     unit: str | None = None
     items: tuple[str, ...] = ()
     value: str | None = None
+    edition: str | None = None
+    code: str | None = None
 
     def has_number(self) -> bool:
         return self.min is not None or self.max is not None

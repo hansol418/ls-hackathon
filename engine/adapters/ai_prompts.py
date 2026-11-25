@@ -2,7 +2,7 @@
 
 from engine.domain.units import known_condition_keys
 
-PROMPT_VERSION = "0.1.0"
+PROMPT_VERSION = "0.2.0"  # 0.2.0: 규격을 standard{id, edition, code}로(2026-11-25)
 CATEGORIES = ["electrical", "performance", "durability_env", "mechanical", "certification"]
 
 
@@ -19,8 +19,10 @@ CONDITION_SCHEMA = {
         "unit": _nullable("string"),
         "items": {"type": "array", "items": {"type": "string"}},
         "value": _nullable("string"),
+        "edition": _nullable("string"),
+        "code": _nullable("string"),
     },
-    "required": ["key", "min", "max", "unit", "items", "value"],
+    "required": ["key", "min", "max", "unit", "items", "value", "edition", "code"],
     "additionalProperties": False,
 }
 
@@ -28,7 +30,8 @@ _CONDITION_RULES = (
     "조건은 숫자와 단위로 적는다. 범위는 min·max, 값 하나는 min만(최대 이하 조건은 max만) 적는다. "
     "단위는 원문 기호 그대로(°C, h, min, V, VDC, Vrms, MΩ, A, mA, µA, G, Hz, ms). 교류 실효값은 Vrms, 직류는 VDC로 구분한다. "
     "축·방향 목록은 key=axes, items=[\"X\",\"Y\",\"Z\"]. 검증 방법은 key=verification_method, value=test/analysis/inspection. "
-    "규격과 판은 key=standard_edition, value=\"ISO 16750-4:2023\"처럼. 원문에 없는 값은 지어내지 말고 그 조건을 빼거나 값을 null로 둔다."
+    "규격은 key=standard, value=규격 번호(\"ISO 16750-4\"), edition=판 연도(\"2023\", 원문에 없으면 null), code=규격 안의 코드(\"G\", 없으면 null). "
+    "숫자 조건에서는 edition·code를 null로 둔다. 원문에 없는 값은 지어내지 말고 그 조건을 빼거나 값을 null로 둔다."
 )
 
 EXTRACT_REQUIREMENTS_SYSTEM = (

@@ -39,9 +39,11 @@ def judge(body: JudgeRequest) -> JSONResponse:
         judged = judge_extracted(requirements, test_items, match_results)
     except InvalidJudgeInput as error:
         return _error("INPUT_INVALID", f"body.{error.where}", error.cause, _INPUT_HINT)
+    sources = {r.requirement_id: r.source for r in body.requirements}
     verdicts = []
     for row in judged:
-        payload = verdict_to_json(row.verdict, row.bulk_exclude_reasons)
+        payload = {"source": sources.get(row.verdict.requirement_id)}
+        payload |= verdict_to_json(row.verdict, row.bulk_exclude_reasons)
         payload["candidates"] = [{"test_item_id": m.test_item_id, "confidence": m.confidence} for m in row.candidates]
         verdicts.append(payload)
     return JSONResponse({"case_kind": body.case_kind, "rule_version": RULE_VERSION, "verdicts": verdicts})

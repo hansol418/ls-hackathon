@@ -2,17 +2,24 @@
 
 from typing import Any
 
+from engine.domain.codes import STANDARD_KEY
 from engine.domain.models import Condition, MissingCondition, Requirement, TestItem, Verdict
 
 
 def condition_from_json(raw: dict[str, Any]) -> Condition:
+    value, edition, code = raw.get("value"), raw.get("edition"), raw.get("code")
+    if isinstance(value, dict):
+        # 규격은 정답셋 4.1절 모양 {"id", "edition", "code"}로도 온다.
+        value, edition, code = value.get("id"), value.get("edition", edition), value.get("code", code)
     return Condition(
         key=raw["key"],
         min=_number(raw.get("min")),
         max=_number(raw.get("max")),
         unit=raw.get("unit"),
         items=tuple(raw.get("items") or ()),
-        value=raw.get("value"),
+        value=value,
+        edition=_text(edition),
+        code=_text(code),
     )
 
 
@@ -64,12 +71,19 @@ def _number(value: Any) -> float | None:
     return None if value is None else float(value)
 
 
+def _text(value: Any) -> str | None:
+    return None if value in (None, "") else str(value)
+
+
 def condition_to_json(condition: Condition) -> dict[str, Any]:
+    value: Any = condition.value
+    if condition.key == STANDARD_KEY:
+        value = {"id": condition.value, "edition": condition.edition, "code": condition.code}
     return {
         "key": condition.key,
         "min": condition.min,
         "max": condition.max,
         "unit": condition.unit,
         "items": list(condition.items),
-        "value": condition.value,
+        "value": value,
     }

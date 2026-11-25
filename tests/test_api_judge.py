@@ -110,3 +110,26 @@ def test_confidence_out_of_range_is_400():
 
 def test_health_still_ok():
     assert client.get("/api/py/health").json() == {"status": "ok"}
+
+
+# 요청의 원문 위치를 응답에 돌려준다(2026-11-25 결정, 정현 제안 가)
+def test_source_in_request_is_echoed_in_verdicts():
+    body = ev_body()
+    verdicts = {v["requirement_id"]: v for v in client.post("/api/py/judge", json=body).json()["verdicts"]}
+    expected = {r["requirement_id"]: r["source"] for r in body["requirements"]}
+    assert all(verdicts[rid]["source"] == source for rid, source in expected.items())
+
+
+def test_source_is_null_when_not_given():
+    body = ev_body()
+    for requirement in body["requirements"]:
+        requirement.pop("source", None)
+    assert all(v["source"] is None for v in client.post("/api/py/judge", json=body).json()["verdicts"])
+
+
+def test_standard_object_condition_is_accepted():
+    body = ev_body()
+    body["requirements"][0]["conditions"].append({"key": "standard", "value": {"id": "ISO 16750-4", "edition": "2023"}})
+    body["test_items"][0]["conditions"].append({"key": "standard", "value": {"id": "ISO 16750-4", "edition": "2010"}})
+    verdicts = {v["requirement_id"]: v for v in client.post("/api/py/judge", json=body).json()["verdicts"]}
+    assert (verdicts["REQ_A_ENV_010"]["verdict"], verdicts["REQ_A_ENV_010"]["reasons"]) == ("needs_review", ["edition_incomparable"])

@@ -1,6 +1,7 @@
 """요구사항 하나의 판정(Spec FR-020~037). 위에서 아래로 먼저 맞는 규칙이 판정을 정한다."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 
 from engine.domain.codes import (
     EDITION_INCOMPARABLE,
@@ -17,14 +18,15 @@ from engine.domain.codes import (
     RESULT_FAIL,
     RESULT_PASS,
     SATISFIED,
-    STANDARD_EDITION_KEY,
+    STANDARD_KEY,
     VALUE_MISSING,
     VERIFICATION_METHOD_KEY,
 )
 from engine.domain.coverage import COVERED, SHORTFALL, UNDECIDABLE, ConditionOutcome, compare_condition
+from engine.domain.editions import split_by_edition
 from engine.domain.models import Condition, Match, Requirement, TestItem, Verdict
 
-_CATEGORY_KEYS = (VERIFICATION_METHOD_KEY, STANDARD_EDITION_KEY)
+_CATEGORY_KEYS = (VERIFICATION_METHOD_KEY, STANDARD_KEY)
 
 
 def judge_requirement(requirement: Requirement, matches: Sequence[Match], test_items: Mapping[str, TestItem]) -> Verdict:
@@ -45,13 +47,32 @@ def judge_requirement(requirement: Requirement, matches: Sequence[Match], test_i
 
 
 def _judge_against_passing(requirement: Requirement, passing: list[TestItem], confidence: float) -> Verdict:
+    same_edition, other_edition = split_by_edition(requirement, passing)
+    if not other_edition:
+        return _judge_rows(requirement, passing, confidence)
+    if same_edition:
+        # 요구와 같은 판의 행만으로 덮이면 다른 판 행은 보지 않는다(S7 규칙 4).
+        alone = _judge_rows(requirement, same_edition, confidence)
+        if alone.verdict == SATISFIED:
+            return alone
+    return _with_edition_doubt(_judge_rows(requirement, passing, confidence))
+
+
+def _with_edition_doubt(verdict: Verdict) -> Verdict:
+    """판이 다른 행이 판정에 쓰였다: 부족이 있으면 부분 검증(판 차이는 메모), 아니면 확인 필요(S7 규칙 2·3)."""
+    if verdict.verdict == PARTIAL:
+        return replace(verdict, notes=_ordered(set(verdict.notes) | {EDITION_INCOMPARABLE}, NEEDS_REVIEW_REASON_ORDER))
+    kept = set(verdict.reasons) - {VALUE_MISSING} if verdict.verdict == NEEDS_REVIEW else set()
+    reasons = _ordered(kept | {EDITION_INCOMPARABLE}, NEEDS_REVIEW_REASON_ORDER)
+    return replace(verdict, verdict=NEEDS_REVIEW, reasons=reasons, missing_conditions=(), combined_rows=False)
+
+
+def _judge_rows(requirement: Requirement, passing: list[TestItem], confidence: float) -> Verdict:
     rid = requirement.requirement_id
     measured = [c for c in requirement.conditions if c.key not in _CATEGORY_KEYS]
-    editions_differ = _editions_differ(requirement, passing)
     base = {"used_test_ids": _ids(passing), "min_used_confidence": confidence}
     if not measured:
-        reason = EDITION_INCOMPARABLE if editions_differ else VALUE_MISSING
-        return Verdict(rid, NEEDS_REVIEW, (reason,), **base)
+        return Verdict(rid, NEEDS_REVIEW, (VALUE_MISSING,), **base)
     required_method = _value_of(requirement.conditions, VERIFICATION_METHOD_KEY)
     really_tested = any(_method_of(t) == METHOD_TEST for t in passing)
     if required_method is None and not really_tested:
@@ -77,7 +98,6 @@ def _judge_against_passing(requirement: Requirement, passing: list[TestItem], co
         rid,
         SATISFIED,
         combined_rows=not _one_test_covers_all(measured, passing, outcomes),
-        edition_value_compared=editions_differ,
         **base,
     )
 
@@ -90,14 +110,6 @@ def _one_test_covers_all(measured: list[Condition], passing: list[TestItem], out
         if all(compare_condition(c, alone).status == COVERED for c in measured):
             return True
     return False
-
-
-def _editions_differ(requirement: Requirement, passing: list[TestItem]) -> bool:
-    required = _value_of(requirement.conditions, STANDARD_EDITION_KEY)
-    if required is None:
-        return False
-    tested = {_value_of(t.conditions, STANDARD_EDITION_KEY) for t in passing} - {None}
-    return bool(tested) and tested != {required}
 
 
 def _method_of(test: TestItem) -> str:

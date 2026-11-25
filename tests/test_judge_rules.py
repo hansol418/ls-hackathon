@@ -10,6 +10,10 @@ def c(key, lo=None, hi=None, unit=None, items=(), value=None):
     return Condition(key=key, min=lo, max=hi, unit=unit, items=tuple(items), value=value)
 
 
+def std(standard_id, edition=None, code=None):
+    return Condition(key="standard", value=standard_id, edition=edition, code=code)
+
+
 def req(*conditions, rid="R-001", origin="ai"):
     return Requirement(requirement_id=rid, conditions=tuple(conditions), origin=origin)
 
@@ -144,7 +148,7 @@ def test_s3_plan_without_result_is_value_missing():
 
 
 def test_s6_requirement_without_numbers_is_value_missing():
-    result = run(req(c("standard_edition", value="ISO 16750-4:2023")), [make_test("T1", c("cycles", 30), c("standard_edition", value="ISO 16750-4:2023"))])
+    result = run(req(std("ISO 16750-4", "2023")), [make_test("T1", c("cycles", 30), std("ISO 16750-4", "2023"))])
     assert (result.verdict, result.reasons) == ("needs_review", ("value_missing",))
 
 
@@ -158,17 +162,54 @@ def test_unspecified_method_with_real_test_compares_normally():
     assert run(req(c("cycles", 30)), [make_test("T1", c("cycles", 30))]).verdict == "satisfied"
 
 
-# ---- 규격판 (FR-027, S7) ----
-def test_s7_different_edition_same_values_is_satisfied_and_flagged():
-    requirement = req(c("cycles", 30), c("standard_edition", value="ISO 16750-4:2023"))
-    result = run(requirement, [make_test("T1", c("cycles", 30), c("standard_edition", value="ISO 16750-4:2010"))])
+# ---- 규격판 (FR-027, S7: 2026-11-25 변경, 정현·원준 제안 한솔 동의) ----
+ISO_2023, ISO_2010 = std("ISO 16750-4", "2023"), std("ISO 16750-4", "2010")
+
+
+def test_s7_different_edition_same_values_is_needs_review():
+    result = run(req(c("cycles", 30), ISO_2023), [make_test("T1", c("cycles", 30), ISO_2010)])
+    assert (result.verdict, result.reasons) == ("needs_review", ("edition_incomparable",))
+
+
+def test_s7_different_edition_stronger_values_is_still_needs_review():
+    result = run(req(c("cycles", 30), ISO_2023), [make_test("T1", c("cycles", 60), ISO_2010)])
+    assert (result.verdict, result.reasons) == ("needs_review", ("edition_incomparable",))
+
+
+def test_s7_different_edition_weaker_values_is_partial_with_edition_note():
+    result = run(req(c("cycles", 30), ISO_2023), [make_test("T1", c("cycles", 15), ISO_2010)])
+    assert (result.verdict, result.reasons) == ("partial", ("below_criteria",))
+    assert "edition_incomparable" in result.notes
+
+
+def test_s7_same_edition_rows_alone_cover_so_other_edition_row_is_ignored():
+    tests = [make_test("T1", c("cycles", 30), ISO_2023), make_test("T2", c("cycles", 30), ISO_2010)]
+    result = run(req(c("cycles", 30), ISO_2023), tests)
     assert result.verdict == "satisfied"
-    assert result.edition_value_compared is True
+    assert result.used_test_ids == ("T1",)
+
+
+def test_s7_requirement_without_edition_compares_values_only():
+    result = run(req(c("cycles", 30), std("ISO 16750-4")), [make_test("T1", c("cycles", 30), ISO_2010)])
+    assert result.verdict == "satisfied"
+
+
+def test_s7_test_row_without_edition_compares_values_only():
+    assert run(req(c("cycles", 30), ISO_2023), [make_test("T1", c("cycles", 30))]).verdict == "satisfied"
+
+
+def test_s7_different_standard_is_not_an_edition_question():
+    result = run(req(c("cycles", 30), ISO_2023), [make_test("T1", c("cycles", 30), std("IEC 60068-2-14", "2009"))])
+    assert result.verdict == "satisfied"
+
+
+def test_s7_edition_compare_ignores_spacing_and_case():
+    result = run(req(c("cycles", 30), std("ISO 16750-4", "2023")), [make_test("T1", c("cycles", 30), std("iso  16750-4", "2023"))])
+    assert result.verdict == "satisfied"
 
 
 def test_different_edition_without_values_is_edition_incomparable():
-    requirement = req(c("standard_edition", value="ISO 16750-4:2023"))
-    result = run(requirement, [make_test("T1", c("cycles", 30), c("standard_edition", value="ISO 16750-4:2010"))])
+    result = run(req(ISO_2023), [make_test("T1", c("cycles", 30), ISO_2010)])
     assert (result.verdict, result.reasons) == ("needs_review", ("edition_incomparable",))
 
 

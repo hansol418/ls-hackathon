@@ -39,10 +39,13 @@ def test_two_rows_combined_is_excluded():
     assert bulk_exclude_reasons(judged(requirement, tests), requirement) == ("combined_rows",)
 
 
-def test_edition_value_compared_is_excluded():
-    requirement = Requirement("R-003", (c("cycles", 30), c("standard_edition", value="ISO 16750-4:2023")))
-    tests = [TestItem("T1", (c("cycles", 30), c("standard_edition", value="ISO 16750-4:2010")))]
-    assert bulk_exclude_reasons(judged(requirement, tests), requirement) == ("edition_value_compared",)
+def test_edition_difference_never_reaches_bulk_confirmation():
+    """S7 변경(2026-11-25) 뒤로 판이 다르면 충족이 나오지 않으므로 '규격판 달라 값 비교로 충족' 제외 사유도 나오지 않는다."""
+    edition = lambda year: Condition(key="standard", value="ISO 16750-4", edition=year)
+    requirement = Requirement("R-003", (c("cycles", 30), edition("2023")))
+    verdict = judged(requirement, [TestItem("T1", (c("cycles", 30), edition("2010")))])
+    assert verdict.verdict == "needs_review"
+    assert bulk_exclude_reasons(verdict, requirement) == ()
 
 
 def test_manual_requirement_is_excluded():
@@ -51,15 +54,11 @@ def test_manual_requirement_is_excluded():
 
 
 def test_all_exclusion_reasons_in_fixed_order():
-    requirement = Requirement("M-002", (c("temperature", -40, 85, "degC"), c("standard_edition", value="A:2023")), origin="manual")
-    tests = [
-        TestItem("T1", (c("temperature", -40, 20, "degC"), c("standard_edition", value="A:2010"))),
-        TestItem("T2", (c("temperature", 20, 85, "degC"), c("standard_edition", value="A:2010"))),
-    ]
+    requirement = Requirement("M-002", (c("temperature", -40, 85, "degC"),), origin="manual")
+    tests = [TestItem("T1", (c("temperature", -40, 20, "degC"),)), TestItem("T2", (c("temperature", 20, 85, "degC"),))]
     assert bulk_exclude_reasons(judged(requirement, tests, confidence=0.6), requirement) == (
         "confidence_below_threshold",
         "combined_rows",
-        "edition_value_compared",
         "manual_requirement",
     )
 

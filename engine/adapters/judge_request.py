@@ -18,7 +18,9 @@ class ConditionIn(BaseModel):
     max: float | None = None
     unit: str | None = None
     items: list[str] = []
-    value: str | None = None
+    value: str | dict | None = None  # 규격은 {"id", "edition", "code"}
+    edition: str | None = None
+    code: str | None = None
 
 
 class RequirementIn(BaseModel):
@@ -26,6 +28,7 @@ class RequirementIn(BaseModel):
     origin: Literal["ai", "manual"] = "ai"
     text_original: str = ""
     conditions: list[ConditionIn] = []
+    source: dict | None = None  # 원문 위치. 응답에 그대로 돌려줘 채점이 정답과 잇게 한다
 
 
 class TestItemIn(BaseModel):
