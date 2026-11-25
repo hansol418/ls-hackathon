@@ -100,6 +100,24 @@ erDiagram
         text explanation
         text risk
         jsonb supplementary_test
+        jsonb bulk_exclude_reasons
+    }
+    judgement_criteria {
+        uuid id PK
+        text part_family "ev_relay or wiper_motor"
+        text standard "ISO 16750-4:2023"
+        text clause "code G or section"
+        text condition_key "temperature"
+        numeric min
+        bool min_inclusive
+        numeric max
+        bool max_inclusive
+        numeric value
+        text unit
+        text source_url
+        text evidence_level "confirmed researched assumed"
+        text version_label
+        timestamptz created_at
     }
     confirmations {
         uuid id PK
@@ -125,7 +143,8 @@ erDiagram
 | documents | 요구 문서 / 시험 문서. (나)의 기존 시험 결과도 검토 건마다 시험 문서로 올린다 | 문제정의 결과물, adoption A1·A3 | 아니요. 새 버전은 새 행 |
 | requirements | 요구사항과 조건(① 조건 뽑기). AI 원본 + 연구원 추가·수정본 | 판정결과-모양 3절 | AI 원본은 아니요. 연구원은 추가, 제외 표시, 수정본(새 행) |
 | test_items | 시험 항목과 조건(① 조건 뽑기) | 판정결과-모양 3절 | 아니요 |
-| analysis_runs | 분석 실행 한 번(규칙 버전, 단계 기록) | 같은 입력 같은 결과, 흐름 화면(how-we-build 7장) | 서버만 상태를 갱신 |
+| analysis_runs | 분석 실행 한 번(규칙 버전, 단계 기록). 다시 분석은 연구원이 눌러 새 행을 만든다 | 같은 입력 같은 결과, 흐름 화면(how-we-build 7장) | 서버만 상태를 갱신 |
+| judgement_criteria | 판정 기준표: 규격 조항·코드별 조건 기준값(엔진이 숫자를 조회하는 곳). 검토 건과 무관한 공용 자료 | adoption A5·B2(숫자는 조회), 라벨링 지침서 S9(규격 코드 풀기), 2026-11-25 D-1 결정 | 아니요. 서버(시드)만 넣고, 바뀌면 새 `version_label`로 추가 |
 | matches | 요구사항 ↔ 시험 항목 짝(② 짝짓기) | 판정결과-모양 4절 | 아니요 |
 | verdicts | AI·규칙이 낸 판정 원본(③ 판정·이유) | 판정결과-모양 5절, "AI 원본은 지우지 않는다" | 아니요 |
 | confirmations | 확정 이력(판정 확정, 재사용 인정, 다시 검토 열기) | 판정결과-모양 6절, adoption D1·D3 | 아니요. 추가만 한다 |
@@ -151,6 +170,9 @@ erDiagram
     - `reuse_recorded`: `reuse_acceptance IN ('accepted','rejected','negotiating')` NOT NULL, 판정 칸은 NULL
     - `reopened`: `note` NOT NULL(다시 연 이유), 판정·재사용 칸은 NULL
   - `matches.confidence BETWEEN 0 AND 1`
+  - `verdicts.bulk_exclude_reasons`: 코드 목록(`confidence_below_threshold`, `combined_rows`, `edition_value_compared`, `manual_requirement`). 비어 있으면 일괄 확정 대상
+  - `judgement_criteria.evidence_level IN ('confirmed','researched','assumed')`(용어집의 확인 / 조사 / 추정). 범위(`min`·`max`)나 단일 값(`value`) 중 하나는 있어야 함
+  - `judgement_criteria (part_family, standard, clause, condition_key, version_label)` 유일
 - 여러 행을 봐야 하는 규칙은 CHECK로 못 쓰므로 **insert 전 트리거**로 막는다.
   - `reuse_recorded`: 검토 건이 `carry_over`이고, 그 요구사항의 가장 최근 기록이 `verdict_confirmed`이며 그 값이 `satisfied`·`partial`일 때만 허용
   - `verdict_confirmed`: 제외 표시된 요구사항에는 허용하지 않음
@@ -167,7 +189,8 @@ erDiagram
 
 | 테이블 | 읽기 | 쓰기 | 수정 | 삭제 |
 |---|---|---|---|---|
-| profiles | 본인. 관리자는 전체 | 가입 시 본인 | 본인은 이름만, 관리자는 역할·`is_active` | 없음(비활성화로 대신) |
+| profiles | 본인. 관리자는 전체(구성원 관리용) | 가입 시 본인 | 본인은 이름만, 관리자는 역할·`is_active` | 없음(비활성화로 대신) |
+| judgement_criteria | **로그인한 모두**(읽기 전용) | 서버만(시드) | 서버만 | 서버만 |
 | review_cases | owner | owner | owner(제목만) | owner, 확정 이력이 없을 때만 |
 | documents | 검토 건 owner | 검토 건 owner | 없음 | 검토 건 owner |
 | requirements | 검토 건 owner | 서버(`ai`) / 검토 건 owner(`manual`, `created_by = auth.uid()`) | 검토 건 owner는 **제외 표시만**(`excluded_at`, `excluded_by`) | 없음 |
@@ -176,7 +199,7 @@ erDiagram
 
 - "검토 건 owner" 검사는 `exists (select 1 from review_cases c where c.id = <case_id> and c.owner_id = auth.uid())`로 쓴다.
 - RLS는 열 단위로 막지 못하므로 "제외 표시만", "제목만", "이름만" 같은 열 제한은 **update 전 트리거**로 검사한다.
-- 관리자 판별은 `profiles.role = 'admin' and is_active`. 관리자가 남의 검토 건을 볼 수 있는지, 초대 상태·역할 변경 이력은 원준의 IA PR과 함께 정한다.
+- 관리자 판별은 `profiles.role = 'admin' and is_active`. **관리자는 시스템 관리자**(구성원 초대·역할 변경·비활성화)이며 의사결정권자가 아니다. 관리자도 **남의 검토 건·문서·판정·확정 이력은 볼 수 없다**(2026-11-25 D-1 결정, 의논 기록 17번 "내 데이터만 보기"). 의사결정권자(임원)의 전체 현황 읽기 역할은 다음 단계에서 정한다. 초대 상태·역할 변경 이력은 원준의 IA PR과 함께 맞춘다.
 - 뷰를 만들면 `security_invoker = true`로 둔다.
 - 서비스(secret) 키는 서버 환경변수에만 둔다(how-we-build 8장).
 
@@ -196,7 +219,7 @@ erDiagram
 | 순서 | 파일 | 내용 | 되돌리기 |
 |---|---|---|---|
 | 1 | `supabase/migrations/0001_profiles_cases_documents.sql` | profiles, review_cases, documents + RLS, 열 제한 트리거 | 세 테이블 drop |
-| 2 | `supabase/migrations/0002_extraction.sql` | requirements, test_items, analysis_runs + RLS, 제외 표시 트리거 | 세 테이블 drop |
+| 2 | `supabase/migrations/0002_extraction.sql` | requirements, test_items, analysis_runs, judgement_criteria + RLS, 제외 표시 트리거 | 네 테이블 drop |
 | 3 | `supabase/migrations/0003_judgement.sql` | matches, verdicts, confirmations + RLS, 확정 이력 트리거, `case_progress` 뷰, 인덱스 | 뷰와 세 테이블 drop |
 
 - 브랜치 DB나 개발용 프로젝트에서 먼저 돌려 보고, 실제 프로젝트 적용은 따로 묻는다.
@@ -213,8 +236,9 @@ erDiagram
 ## 10. 변경 이력과 열린 질문
 - 2026-11-25 초안
 - 2026-11-25 원준 리뷰(PR #6) 반영: 요구사항 연구원 편집(`origin`, `supersedes_id`, 제외 표시), 확정 이력 종류·확정 이유·빠진 조건 칸, 확정 판정 3종, 빠진 범위 경계 표기, 근거 강조 구간, 계산 값(상태·도넛), `profiles.is_active`와 관리자 최소 권한, (가) 검토 건 재사용 인정 차단, 기존 시험 결과는 검토 건마다 올림
+- 2026-11-25 D 결정 반영: 판정 기준표 테이블(`judgement_criteria`, 로그인 사용자 공용 읽기·서버 시드), 관리자는 구성원 관리만(남의 검토 건 못 봄), 일괄 확정 제외 이유(`verdicts.bulk_exclude_reasons`), 다시 분석은 연구원이 눌러 새 실행
 - 열린 질문
-  - 관리자가 남의 검토 건을 볼 수 있는지, 판정 기준표를 DB에 둘지(IA·PRD)
+  - 의사결정권자(임원) 읽기 역할을 언제 넣을지
   - 분석을 다시 돌릴 때 요구사항 ID를 이어 갈 방법
   - 문서 원본을 Supabase Storage에 둘지, 해시만 둘지(보안 결정 17번과 함께)
   - 챗봇용 문서 조각·임베딩 테이블(pgvector) 설계 시점
