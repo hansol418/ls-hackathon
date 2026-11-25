@@ -14,14 +14,14 @@ from engine.adapters import analysis_json as out
 from engine.adapters.ai_factory import build_asker, build_test_cache, cache_tag
 from engine.adapters.ai_fallback import FallbackAsker
 from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
-from engine.adapters.analyze_request import BadDocumentInput, ExtractRequest
+from engine.adapters.analyze_request import BadDocumentInput, ExtractRequest, RequirementsExtractRequest, TestsExtractRequest
 from engine.adapters.contract_json import verdict_to_json
 from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
 from engine.domain.codes import RULE_VERSION
 from engine.usecases.analyze import AnalysisFailed, VerdictRecord, explain_records, match_items
-from engine.usecases.extraction import extract_all
+from engine.usecases.extraction import extract_all, extract_requirements_only, extract_tests_only
 from engine.usecases.judge_only import InvalidJudgeInput, judge_extracted
 from engine.usecases.ports import EnginePorts
 
@@ -71,7 +71,7 @@ def engine_ports() -> tuple[EnginePorts, FallbackAsker]:
     asker = build_asker()
     ports = EnginePorts(
         FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
-        build_test_cache(), cache_tag(asker),
+        build_test_cache(), cache_tag(asker), providers=asker,
     )
     return ports, asker
 
@@ -88,6 +88,32 @@ def analyze_extract(body: ExtractRequest, engine: tuple = Depends(engine_ports))
     return JSONResponse({
         "case_kind": body.case_kind,
         "requirements": [out.requirement_to_json(r) for r in requirements],
+        "test_items": [out.test_item_to_json(t) for t in test_items],
+        "document_errors": [out.document_error_to_json(e) for e in errors],
+        "ai": out.ai_to_json(asker),
+    })
+
+
+@app.post("/api/py/analyze/extract/requirements")
+def analyze_extract_requirements(body: RequirementsExtractRequest, engine: tuple = Depends(engine_ports)) -> JSONResponse:
+    """요구 문서만 읽기(엔진 속도 2차 FR-110). 화면은 아래 시험 문서 읽기와 동시에 보내고 요구사항부터 띄운다."""
+    ports, asker = engine
+    requirements, errors = extract_requirements_only(body.to_domain(), ports)
+    return JSONResponse({
+        "case_kind": body.case_kind,
+        "requirements": [out.requirement_to_json(r) for r in requirements],
+        "document_errors": [out.document_error_to_json(e) for e in errors],
+        "ai": out.ai_to_json(asker),
+    })
+
+
+@app.post("/api/py/analyze/extract/tests")
+def analyze_extract_tests(body: TestsExtractRequest, engine: tuple = Depends(engine_ports)) -> JSONResponse:
+    """시험 문서만 읽기(FR-111). 처음 보는 성적서는 오래 걸리고, 저장된 성적서는 AI를 부르지 않는다."""
+    ports, asker = engine
+    test_items, errors = extract_tests_only(body.to_domain(), ports)
+    return JSONResponse({
+        "case_kind": body.case_kind,
         "test_items": [out.test_item_to_json(t) for t in test_items],
         "document_errors": [out.document_error_to_json(e) for e in errors],
         "ai": out.ai_to_json(asker),
