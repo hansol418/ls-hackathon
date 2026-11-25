@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { browserSupabase } from "@/lib/supabase-browser";
 
 // AUTH-01: 이메일+비밀번호 기본 로그인. 소셜 로그인은 없다. 실패 이유는 구별해서 알린다(PRD F-01).
 // 레퍼런스(LogRocket·UXPin·Descope): 입력은 두 칸, 비밀번호 보이기 버튼, 어느 칸이 문제인지와 다음 행동을 알리는 오류 문구.
@@ -8,6 +10,8 @@ const ERROR_TEXT = {
   wrong: "이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.",
   inactive: "비활성화된 계정이에요. 관리자에게 문의해 주세요.",
   empty: "이메일과 비밀번호를 모두 입력해 주세요.",
+  settings: "로그인 설정이 없어요(NEXT_PUBLIC_SUPABASE_URL·PUBLISHABLE_KEY). 관리자에게 알려 주세요.",
+  network: "로그인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
 } as const;
 
 type ErrorKey = keyof typeof ERROR_TEXT;
@@ -17,15 +21,20 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(null);
-  const [preview, setPreview] = useState<"" | ErrorKey>("");
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    if (preview) {
-      setError(preview);
-      return;
-    }
-    setError(!email.trim() || !password ? "empty" : null);
+    if (!email.trim() || !password) return setError("empty");
+    const supabase = browserSupabase();
+    if (!supabase) return setError("settings");
+    setPending(true);
+    setError(null);
+    const result = await signIn(supabase, email.trim(), password);
+    setPending(false);
+    if (result) return setError(result);
+    router.replace("/");
   }
 
   const fieldClass =
@@ -73,26 +82,32 @@ export function LoginForm() {
       )}
       <button
         type="submit"
-        className="h-11 w-full rounded-lg bg-accent text-[14px] font-semibold text-on-accent transition-opacity hover:opacity-90"
+        disabled={pending}
+        className="h-11 w-full rounded-lg bg-accent text-[14px] font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        로그인
+        {pending ? "로그인하는 중…" : "로그인"}
       </button>
       <p className="rounded-lg bg-accent-soft p-3 text-xs leading-relaxed text-muted">
         초대를 받은 분만 쓸 수 있어요. 비밀번호를 잊었다면 관리자에게 다시 초대해 달라고 해 주세요.
       </p>
-      <details className="border-t border-line pt-3 text-xs text-muted">
-        <summary className="cursor-pointer select-none">예시 화면 전용: 오류 모양 미리 보기</summary>
-        <select
-          value={preview}
-          onChange={(event) => setPreview(event.target.value as "" | ErrorKey)}
-          aria-label="오류 모양 미리 보기"
-          className="mt-2 h-10 w-full rounded-md border border-line bg-surface px-2 text-fg"
-        >
-          <option value="">보지 않음</option>
-          <option value="wrong">비밀번호가 틀렸을 때</option>
-          <option value="inactive">비활성화된 계정</option>
-        </select>
-      </details>
     </form>
   );
+}
+
+type Client = NonNullable<ReturnType<typeof browserSupabase>>;
+
+// 실패 이유를 구별한다(PRD F-01): 틀린 비밀번호, 비활성 계정(로그인 뒤 profiles.is_active로 확인), 연결 실패.
+async function signIn(supabase: Client, email: string, password: string): Promise<ErrorKey | null> {
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !data.user) return error?.status && error.status >= 500 ? "network" : "wrong";
+    const { data: profile } = await supabase.from("profiles").select("is_active").eq("id", data.user.id).maybeSingle();
+    if (profile && profile.is_active === false) {
+      await supabase.auth.signOut();
+      return "inactive";
+    }
+    return null;
+  } catch {
+    return "network";
+  }
 }

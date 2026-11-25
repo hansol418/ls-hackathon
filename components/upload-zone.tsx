@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 // 끌어다 놓기와 "파일 선택" 둘 다 되고, 파일마다 상태와 구체적인 이유를 보인다. 예시 화면이라 실제로 올리지는 않고
 // 형식과 용량만 이 자리에서 검사한다.
 const SUPPORTED = [".xlsx", ".docx", ".pdf"];
-const TOTAL_LIMIT_MB = 3.3; // 서버 요청 한도(4.5 MB) 안에서 base64로 보낼 수 있는 파일 합계
+const TOTAL_LIMIT_MB = 20; // 파일은 보관함에 올리고 서버가 읽는다(보관함 한도는 파일 하나 50 MB). 분석 함수 메모리·시간을 생각해 합계를 20 MB로 둔다
 
 export type FileState = "ok" | "warn" | "error";
 
@@ -58,19 +58,25 @@ export function UploadZone({
   hint,
   initial = [],
   onReady,
+  onFiles,
 }: {
   title: string;
   hint: string;
   initial?: UploadedFile[];
   onReady?: (ready: boolean) => void; // 읽을 수 있는 파일이 있고 오류가 없을 때 true
+  onFiles?: (files: File[]) => void; // 실제로 올릴 파일(읽을 수 있을 때만, 아니면 빈 목록)
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<UploadedFile[]>(initial);
+  const [raw, setRaw] = useState<File[]>([]); // files와 같은 순서의 실제 파일(예시 initial에는 없다)
   const [dragging, setDragging] = useState(false);
 
   function add(list: FileList | null) {
     if (!list || list.length === 0) return;
-    setFiles((prev) => [...prev, ...Array.from(list).map(inspect)]);
+    // FileList는 입력 칸을 비우면 같이 비므로(onChange에서 value = "") 바로 배열로 복사해 둔다
+    const added = Array.from(list);
+    setFiles((prev) => [...prev, ...added.map(inspect)]);
+    setRaw((prev) => [...prev, ...added]);
   }
 
   function onDrop(event: DragEvent) {
@@ -86,6 +92,9 @@ export function UploadZone({
   useEffect(() => {
     onReady?.(ready);
   }, [ready, onReady]);
+  useEffect(() => {
+    onFiles?.(ready ? raw : []);
+  }, [ready, raw, onFiles]);
 
   return (
     <section className="card p-4">
@@ -146,7 +155,10 @@ export function UploadZone({
                 <span className="num shrink-0 text-xs text-muted">{file.sizeMb} MB</span>
                 <button
                   type="button"
-                  onClick={() => setFiles((prev) => prev.filter((_, i) => i !== index))}
+                  onClick={() => {
+                    setFiles((prev) => prev.filter((_, i) => i !== index));
+                    setRaw((prev) => prev.filter((_, i) => i !== index - (files.length - prev.length)));
+                  }}
                   aria-label={`${file.name} 빼기`}
                   className="shrink-0 rounded px-1.5 text-xs text-muted hover:bg-bg hover:text-fg"
                 >
