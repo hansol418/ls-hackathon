@@ -157,3 +157,25 @@ def test_unknown_case_kind_is_rejected():
 
 def test_same_input_same_result():
     assert asdict(run()) == asdict(run())
+
+
+# ---- 시험 항목 번호: 문서의 시험 번호(DV-01 등)를 그대로 쓴다(정현 정답과 화면이 같은 번호를 보게, 2026-11-25) ----
+from engine.usecases.analyze import assign_test_item_ids  # noqa: E402
+
+
+def labelled(label):
+    return ExtractedTestItem(SourceLocation("D-T", sheet="DVP&R", row=7), "x", (cycles(30),), "pass", label)
+
+
+def test_document_test_numbers_become_ids():
+    assert assign_test_item_ids([labelled("DV-01"), labelled("DV-02")]) == ["DV-01", "DV-02"]
+
+
+def test_missing_or_duplicate_numbers_fall_back_to_engine_numbers():
+    assert assign_test_item_ids([labelled("DV-01"), labelled(""), labelled("DV-01"), labelled(" T-03 ")]) == [
+        "DV-01", "T-002", "T-003", "T-03",
+    ]
+
+
+def test_engine_number_never_collides_with_a_document_number():
+    assert assign_test_item_ids([labelled(""), labelled("T-001")]) == ["T-001#2", "T-001"]

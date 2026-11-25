@@ -3,8 +3,8 @@
     .venv/Scripts/python -m engine.devtools.run_case --case tests/fixtures/dev/ev-relay --out <결과.json>
     python -m eval.report --gold <같은 검토 건 폴더> --pred <결과.json> --out report.md   (정현 채점)
 
-문서 읽기(단계 D) 전이라 requirements.json·test_items.json의 원문 문장을 조각으로 넣는다. 정답(gold.json)이나
-요구 ID 대응 칸은 넣지 않는다. AI 호출은 돈이 든다.
+기본은 case.json이 가리키는 문서 파일(Word·Excel·PDF)을 직접 읽는다. --from-text는 문서 파일이 없는 시험 데이터용으로
+requirements.json·test_items.json의 원문 문장을 조각으로 넣는다. 정답(gold.json)은 읽지 않는다. AI 호출은 돈이 든다.
 """
 
 import argparse
@@ -24,8 +24,9 @@ from engine.adapters.claude_call import ClaudeAsker, ClaudeSettings
 from engine.adapters.contract_json import condition_to_json, verdict_to_json
 from engine.adapters.env_settings import SettingMissing, required_env
 from engine.adapters.gemini_call import GeminiAsker, GeminiSettings
-from engine.usecases.analyze import AnalysisFailed, AnalysisRequest, AnalysisResult, analyze
-from engine.usecases.ports import DocumentInput, EnginePorts, ReadResult, SourceLocation, TextChunk
+from engine.devtools.case_inputs import CaseInputMissing, file_inputs, text_inputs
+from engine.usecases.analyze import AnalysisFailed, AnalysisResult, analyze
+from engine.usecases.ports import EnginePorts, SourceLocation
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -43,24 +44,6 @@ def load_dotenv(path: Path) -> None:
             os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 
-class PreparedReader:
-    """문서 ID → 미리 만든 조각. 단계 D의 진짜 읽기 어댑터 대신 쓴다."""
-
-    def __init__(self, chunks_by_document: dict[str, tuple[TextChunk, ...]]) -> None:
-        self.chunks_by_document = chunks_by_document
-
-    def read(self, document: DocumentInput) -> ReadResult:
-        return ReadResult(self.chunks_by_document.get(document.document_id, ()))
-
-
-def _chunks(rows: list[dict]) -> dict[str, tuple[TextChunk, ...]]:
-    grouped: dict[str, list[TextChunk]] = {}
-    for row in rows:
-        location = SourceLocation(**row["source"])
-        grouped.setdefault(location.document_id, []).append(TextChunk(location, row["text_original"]))
-    return {doc: tuple(chunks) for doc, chunks in grouped.items()}
-
-
 def build_asker() -> FallbackAsker:
     claude = ClaudeAsker(anthropic.Anthropic(), ClaudeSettings.from_env())
     try:
@@ -70,16 +53,9 @@ def build_asker() -> FallbackAsker:
     return FallbackAsker(claude, gemini)
 
 
-def run_case(case_dir: Path, asker: FallbackAsker) -> AnalysisResult:
+def run_case(case_dir: Path, asker: FallbackAsker, from_text: bool = False) -> AnalysisResult:
     case = json.loads((case_dir / "case.json").read_text(encoding="utf-8"))
-    requirements = json.loads((case_dir / "requirements.json").read_text(encoding="utf-8"))
-    test_items = json.loads((case_dir / "test_items.json").read_text(encoding="utf-8"))
-    reader = PreparedReader({**_chunks(requirements), **_chunks(test_items)})
-    request = AnalysisRequest(
-        case_kind=case["case_type"],
-        requirement_document=DocumentInput(case["requirement_docs"][0], "requirements", b""),
-        test_documents=tuple(DocumentInput(doc, "tests", b"") for doc in case["test_docs"]),
-    )
+    request, reader = (text_inputs if from_text else file_inputs)(case_dir, case)
     ports = EnginePorts(reader, AiExtractor(asker), AiMatcher(asker), AiExplainer(asker))
     return analyze(request, ports)
 
@@ -121,13 +97,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="개발용 세트를 실제 AI로 분석해 엔진 결과 JSON을 만든다")
     parser.add_argument("--case", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--from-text", action="store_true", help="문서 파일 대신 requirements.json·test_items.json의 원문 문장을 조각으로(시험 데이터용)")
     args = parser.parse_args(argv)
     load_dotenv(ROOT / ".env")
     try:
         asker = build_asker()
         started = time.perf_counter()
-        result = run_case(args.case, asker)
-    except (SettingMissing, AnalysisFailed) as error:
+        result = run_case(args.case, asker, args.from_text)
+    except (SettingMissing, AnalysisFailed, CaseInputMissing) as error:
         print(f"분석 실패: {error}", file=sys.stderr)
         return 1
     case_id = json.loads((args.case / "case.json").read_text(encoding="utf-8"))["case_id"]

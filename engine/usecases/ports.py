@@ -24,6 +24,7 @@ class SourceLocation:
     sheet: str | None = None
     row: int | None = None
     cell: str | None = None
+    version: str | None = None  # 문서 판(Rev.B 등). 문서 번호와 나눠 적는다(정답셋 4절)
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class DocumentInput:
     document_id: str
     filename: str
     content: bytes
+    version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,7 @@ class ExtractedTestItem:
     text_original: str
     conditions: tuple[Condition, ...]
     result: str
+    label: str = ""  # 문서에 적힌 시험 번호(예: DV-01). 있으면 시험 항목 번호로 쓴다
 
 
 @dataclass(frozen=True)

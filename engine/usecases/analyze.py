@@ -12,6 +12,7 @@ from engine.usecases.ports import (
     AiCallFailed,
     DocumentInput,
     EnginePorts,
+    ExtractedTestItem,
     MatchResult,
     SourceLocation,
     TextChunk,
@@ -116,10 +117,31 @@ def _extract_test_items(ports: EnginePorts, chunks: list[TextChunk]) -> tuple[Te
     if not chunks:
         return ()
     extracted = _call_ai("extract", lambda: ports.extractor.extract_test_items(chunks))
+    ids = assign_test_item_ids(extracted)
     return tuple(
-        TestItemRecord(TestItem(f"T-{n:03d}", item.conditions, item.result, item.text_original), item.source)
-        for n, item in enumerate(extracted, start=1)
+        TestItemRecord(TestItem(test_id, item.conditions, item.result, item.text_original), item.source)
+        for test_id, item in zip(ids, extracted)
     )
+
+
+def assign_test_item_ids(extracted: Sequence[ExtractedTestItem]) -> list[str]:
+    """문서의 시험 번호를 그대로 쓴다(정답·화면과 같은 번호). 번호가 없거나 겹치면 엔진 번호 T-nnn을 붙인다."""
+    labels = [item.label.strip() for item in extracted]
+    taken = {label for label in labels if label}
+    used: set[str] = set()
+    ids = []
+    for n, label in enumerate(labels, start=1):
+        test_id = label if label and label not in used else _fresh(f"T-{n:03d}", taken | used)
+        used.add(test_id)
+        ids.append(test_id)
+    return ids
+
+
+def _fresh(candidate: str, taken: set[str]) -> str:
+    suffix, test_id = 2, candidate
+    while test_id in taken:
+        test_id, suffix = f"{candidate}#{suffix}", suffix + 1
+    return test_id
 
 
 def _match(ports: EnginePorts, requirements: tuple, test_items: tuple) -> dict[str, MatchResult]:

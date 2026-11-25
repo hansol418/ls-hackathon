@@ -41,7 +41,7 @@ class FixtureAsker:
 
 def test_results_have_case_id_sources_and_one_verdict_per_requirement():
     asker = FallbackAsker(FixtureAsker(), None)
-    result = run_case(EV_DIR, asker)
+    result = run_case(EV_DIR, asker, from_text=True)
     payload = to_results_json("C-DEV-EVR-01", result, asker, 1.0)
     assert payload["case_id"] == "C-DEV-EVR-01"
     assert [r["source"] for r in payload["requirements"]] == [r["source"] for r in _read("requirements.json")]
@@ -53,5 +53,6 @@ def test_results_have_case_id_sources_and_one_verdict_per_requirement():
 
 def test_results_never_read_answers():
     """실행 명령은 gold.json을 열지 않는다(정답이 엔진에 새어 들어가면 점수가 의미 없어진다)."""
-    source = (Path(__file__).parents[1] / "engine" / "devtools" / "run_case.py").read_text(encoding="utf-8")
-    assert "gold.json" not in source.replace("정답(gold.json)이나", "")
+    for name in ("run_case.py", "case_inputs.py"):
+        source = (Path(__file__).parents[1] / "engine" / "devtools" / name).read_text(encoding="utf-8")
+        assert '"gold.json"' not in source and "'gold.json'" not in source

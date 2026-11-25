@@ -2,7 +2,7 @@
 
 from engine.domain.units import known_condition_keys
 
-PROMPT_VERSION = "0.2.0"  # 0.2.0: 규격을 standard{id, edition, code}로(2026-11-25)
+PROMPT_VERSION = "0.3.0"  # 0.2.0: 규격 standard{id, edition, code}, 0.3.0: 시험 번호 label(2026-11-25)
 CATEGORIES = ["electrical", "performance", "durability_env", "mechanical", "certification"]
 
 
@@ -43,7 +43,9 @@ EXTRACT_REQUIREMENTS_SYSTEM = (
 EXTRACT_TESTS_SYSTEM = (
     "너는 시험 문서(DVP&R·성적서)에서 시험 항목을 뽑는 도구다. 시험 행 하나가 시험 항목 하나다. "
     "text_original은 조각 원문에서 그대로 잘라 온다. result는 합격이면 pass, 불합격이면 fail, 결과가 비었으면 not_recorded. "
-    "해석·시뮬레이션·계산으로 확인한 행은 verification_method=analysis로 적는다. " + _CONDITION_RULES
+    "해석·시뮬레이션·계산으로 확인한 행은 verification_method=analysis로 적는다. "
+    "label에는 그 행의 시험 번호 칸 값(예: DV-01, T-03)을 그대로 적고, 없으면 빈 문자열로 둔다. 제목·머리글 행은 시험 항목이 아니다. "
+    + _CONDITION_RULES
 )
 
 MATCH_SYSTEM = (
@@ -73,7 +75,7 @@ def extraction_schema(list_name: str, extra: dict) -> dict:
 
 
 REQUIREMENT_EXTRA = {"category": {"type": "string", "enum": CATEGORIES}, "language": {"type": "string", "enum": ["en", "ko"]}}
-TEST_ITEM_EXTRA = {"result": {"type": "string", "enum": ["pass", "fail", "not_recorded"]}}
+TEST_ITEM_EXTRA = {"result": {"type": "string", "enum": ["pass", "fail", "not_recorded"]}, "label": {"type": "string"}}
 
 MATCH_SCHEMA = {
     "type": "object",

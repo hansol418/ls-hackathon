@@ -39,7 +39,10 @@ class AiExtractor:
 
     def extract_test_items(self, chunks: Sequence[TextChunk]) -> list[ExtractedTestItem]:
         rows = self._extract(chunks, (prompts.EXTRACT_TESTS_SYSTEM, "test_items", prompts.TEST_ITEM_EXTRA))
-        return [ExtractedTestItem(chunk.location, _quote(raw, chunk), _conditions(raw), raw["result"]) for raw, chunk in rows]
+        return [
+            ExtractedTestItem(chunk.location, _quote(raw, chunk), _conditions(raw), raw["result"], (raw.get("label") or "").strip())
+            for raw, chunk in rows
+        ]
 
     def _extract(self, chunks: Sequence[TextChunk], spec: tuple[str, str, dict]) -> list[tuple[dict, TextChunk]]:
         """spec = (지시문, 응답 목록 이름, 목록 항목에 더할 칸)."""
