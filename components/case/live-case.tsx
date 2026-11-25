@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { confirmationRows } from "@/lib/store/confirmation-rows";
 import { downloadOutputs } from "@/lib/store/supabase-analysis";
-import { loadCase, saveConfirmations, type CaseDetail } from "@/lib/store/supabase-cases";
-import type { CaseAction } from "@/lib/case-state";
+import { requirementChange } from "@/lib/store/requirement-rows";
+import { loadCase, saveConfirmations, saveRequirementChange, type CaseDetail } from "@/lib/store/supabase-cases";
+import type { CaseAction, CaseState } from "@/lib/case-state";
 import { PageHeader } from "../card";
 import { useMe } from "../me-context";
 import { KindBadge } from "../verdict";
@@ -52,7 +53,11 @@ export function LiveCase({ id }: { id: string }) {
 
   const live = {
     initialConfirmations: detail.confirmations,
-    persist: (action: CaseAction) => saveConfirmations(confirmationRows(action, detail.refs, me.id)),
+    persist: async (action: CaseAction, state: CaseState) => {
+      const change = requirementChange(action, state, detail.refs, { userId: me.id, caseId: id, now: new Date().toISOString() });
+      if (change) return saveRequirementChange(change, detail.refs);
+      return saveConfirmations(confirmationRows(action, detail.refs, me.id));
+    },
     download: () => downloadOutputs(id, detail.item.title),
   };
   return <CaseWorkspace item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />;

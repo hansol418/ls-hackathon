@@ -6,6 +6,7 @@ import { browserSupabase } from "../supabase-browser";
 import type { CaseKind, Confirmation, Requirement, ReviewCase, WeeklyConfirmed } from "../types";
 import { caseSummary, toConfirmations, toRequirements, weeklyConfirmed, type CaseRow, type ConfirmationRow, type DetailRows } from "./case-mapping";
 import type { RowRefs } from "./confirmation-rows";
+import type { RequirementChange } from "./requirement-rows";
 
 export interface Me { id: string; displayName: string; role: "researcher" | "admin" }
 export interface RunState { status: "running" | "succeeded" | "failed"; stepLog: { step: string; status: string; count?: number; seconds?: number }[] }
@@ -77,7 +78,7 @@ export async function loadCase(caseId: string): Promise<CaseDetail | null> {
     latestRun(caseId),
     rows<{ side: string; file_name: string }>(client.from("documents").select("side, file_name").eq("case_id", caseId), "문서 목록 읽기"),
     rows<DetailRows["requirements"][number]>(client.from("requirements")
-      .select("id, req_code, text_original, origin, excluded_at, source_location").eq("case_id", caseId), "요구사항 읽기"),
+      .select("id, req_code, text_original, origin, excluded_at, supersedes_id, source_location").eq("case_id", caseId), "요구사항 읽기"),
     rows<DetailRows["tests"][number]>(client.from("test_items")
       .select("id, test_code, text_original, result, source_location").eq("case_id", caseId), "시험 항목 읽기"),
   ]);
@@ -101,4 +102,17 @@ export async function saveConfirmations(newRows: Record<string, unknown>[]): Pro
   if (newRows.length === 0) return;
   const { error } = await db().from("confirmations").insert(newRows);
   if (error) fail("확정 저장", error);
+}
+
+// 요구사항 추가·고치기(새 행)·제외 표시. 새 행의 id는 refs에 넣어 이어지는 제외·확정이 같은 행을 가리키게 한다.
+export async function saveRequirementChange(change: RequirementChange, refs: RowRefs): Promise<void> {
+  if (!change) return;
+  if (change.kind === "insert") {
+    const { data, error } = await db().from("requirements").insert(change.row).select("id").single();
+    if (error) fail(`요구사항 ${change.code} 저장`, error);
+    refs[change.code] = { requirementId: data.id as string, verdictId: null };
+    return;
+  }
+  const { error } = await db().from("requirements").update(change.patch).eq("id", change.id);
+  if (error) fail("요구사항 제외 표시 저장", error);
 }

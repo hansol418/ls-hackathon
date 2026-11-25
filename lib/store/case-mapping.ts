@@ -62,7 +62,10 @@ export function sourceText(source: Source): string {
 }
 
 export interface DetailRows {
-  requirements: { id: string; req_code: string; text_original: string; origin: string; excluded_at: string | null; source_location: Source }[];
+  requirements: {
+    id: string; req_code: string; text_original: string; origin: string; excluded_at: string | null; supersedes_id?: string | null;
+    source_location: Source;
+  }[];
   tests: { id: string; test_code: string; text_original: string; result: string; source_location: Source }[];
   verdicts: {
     id: string; requirement_id: string; verdict: string; reasons: unknown; missing_conditions: unknown;
@@ -87,18 +90,25 @@ function testEvidence(rows: DetailRows, requirementId: string): TestEvidence[] |
   return evidence.length ? evidence : undefined;
 }
 
+// 수정본(supersedes_id)이 가리키는 원본은 제외로 보인다(ERD: 원본은 남기고 새 행이 대신한다). 연구원이 넣은 행은 출처 문서가 없다.
 export function toRequirements(rows: DetailRows): Requirement[] {
   const verdictOf = new Map(rows.verdicts.map((v) => [v.requirement_id, v]));
+  const codeOf = new Map(rows.requirements.map((r) => [r.id, r.req_code]));
+  const superseded = new Set(rows.requirements.map((r) => r.supersedes_id).filter(Boolean));
   return [...rows.requirements].sort((a, b) => a.req_code.localeCompare(b.req_code)).map((row) => {
     const verdict = verdictOf.get(row.id);
     const confidences = rows.matches.filter((m) => m.requirement_id === row.id).map((m) => m.confidence);
+    const manual = row.origin === "manual";
     return {
-      id: row.req_code, text: row.text_original, origin: row.origin === "manual" ? "manual" : "ai", excluded: Boolean(row.excluded_at),
+      id: row.req_code, text: row.text_original, origin: manual ? "manual" : "ai", excluded: Boolean(row.excluded_at) || superseded.has(row.id),
+      supersedes: row.supersedes_id ? codeOf.get(row.supersedes_id) : undefined,
       verdict: (verdict?.verdict ?? "needs_review") as Verdict, reasons: list<Reason>(verdict?.reasons),
       missing: list<MissingCondition>(verdict?.missing_conditions), matchConfidence: confidences.length ? Math.max(...confidences) : 0,
       bulkExclude: list<BulkExcludeReason>(verdict?.bulk_exclude_reasons), usedTestItemIds: verdict?.evidence?.used_test_item_ids ?? [],
       engineNotes: verdict?.evidence?.notes ?? [],
-      requirementEvidence: { doc: String(row.source_location?.document_id ?? ""), where: where(row.source_location), quote: row.text_original, marks: [] },
+      requirementEvidence: manual && !row.source_location
+        ? { doc: "연구원이 직접 추가", where: "-", quote: row.text_original, marks: [] }
+        : { doc: String(row.source_location?.document_id ?? ""), where: where(row.source_location), quote: row.text_original, marks: [] },
       testEvidence: testEvidence(rows, row.id), explanation: verdict?.explanation ?? undefined, risk: verdict?.risk ?? undefined,
     };
   });

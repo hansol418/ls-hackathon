@@ -11,6 +11,7 @@ import {
   currentVerdictOf,
   isBulkEligible,
   type CaseAction,
+  type CaseState,
 } from "@/lib/case-state";
 import { BaseProductTab } from "./base-product-tab";
 import { ConfirmDialog, type ConfirmInput } from "./confirm-dialog";
@@ -33,11 +34,10 @@ function stamp(): string {
 // 실제 검토 건(DB)일 때: 확정 이력을 DB에서 받아 시작하고, 확정·재사용 인정·다시 열기는 DB에 저장한 뒤에 화면에 반영한다.
 export interface LiveCase {
   initialConfirmations: Confirmation[];
-  persist: (action: CaseAction) => Promise<void>;
+  persist: (action: CaseAction, state: CaseState) => Promise<void>;
   download: () => Promise<void>;
 }
 
-const NOT_SAVED_EDIT = "요구사항 추가·고치기·제외는 아직 저장하지 않아요(시연판). 판정 확정은 저장돼요.";
 const NO_REANALYZE = "다시 분석은 아직 안 돼요. 문서를 바꿨다면 검토 건을 새로 만들어 올려 주세요.";
 
 // 검토 건 상세: 탭 6개와 오른쪽 근거 패널. 확정은 3 대조 결과에서 한다(IA.md 5절).
@@ -70,7 +70,7 @@ export function CaseWorkspace({
   // 실제 검토 건이면 먼저 저장하고, 저장이 되면 화면에 반영한다(저장 실패면 반영하지 않고 이유를 보인다).
   async function apply(action: CaseAction, message: string): Promise<boolean> {
     try {
-      await live?.persist(action);
+      await live?.persist(action, state);
     } catch (reason) {
       setNotice("");
       setFailure(reason instanceof Error ? reason.message : String(reason));
@@ -191,9 +191,9 @@ export function CaseWorkspace({
           {tab === "requirements" && (
             <RequirementsTab
               requirements={state.requirements}
-              onAdd={() => liveOnly(NOT_SAVED_EDIT) || setReqDialog({ mode: "add" })}
-              onEdit={(id) => liveOnly(NOT_SAVED_EDIT) || setReqDialog({ mode: "edit", id })}
-              onToggleExclude={(id) => liveOnly(NOT_SAVED_EDIT) || dispatch({ type: "toggle_exclude", requirementId: id })}
+              onAdd={() => setReqDialog({ mode: "add" })}
+              onEdit={(id) => setReqDialog({ mode: "edit", id })}
+              onToggleExclude={(id) => void apply({ type: "toggle_exclude", requirementId: id }, `${id}의 제외 표시를 바꿨어요.`)}
             />
           )}
           {tab === "base" && <BaseProductTab baseProduct={item.baseProduct} />}
@@ -234,13 +234,14 @@ export function CaseWorkspace({
         mode={reqDialog?.mode ?? null}
         initial={reqDialog?.mode === "edit" ? (find(reqDialog.id)?.text ?? "") : ""}
         onClose={() => setReqDialog(null)}
-        onSubmit={(text) => {
-          if (reqDialog?.mode === "edit" && reqDialog.id) {
-            dispatch({ type: "edit_requirement", requirementId: reqDialog.id, text });
-          } else {
-            dispatch({ type: "add_requirement", text });
-          }
-          setReqDialog(null);
+        onSubmit={async (text) => {
+          const action: CaseAction = reqDialog?.mode === "edit" && reqDialog.id
+            ? { type: "edit_requirement", requirementId: reqDialog.id, text }
+            : { type: "add_requirement", text };
+          const message = action.type === "edit_requirement"
+            ? `${action.requirementId}의 수정본을 만들었어요. 원본은 제외로 남아요.`
+            : "요구사항을 추가했어요. 다시 분석하면 이 요구도 대조해요.";
+          if (await apply(action, message)) setReqDialog(null);
         }}
       />
     </>
