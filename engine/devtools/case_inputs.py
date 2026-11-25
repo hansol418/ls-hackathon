@@ -5,24 +5,16 @@
 """
 
 import json
-import re
 from pathlib import Path
 
-from engine.adapters.readers import SUPPORTED, FileDocumentReader
+from engine.adapters.document_names import split_document_name
+from engine.adapters.readers import FileDocumentReader
 from engine.usecases.analyze import AnalysisRequest
 from engine.usecases.ports import DocumentInput, DocumentReader, ReadResult, SourceLocation, TextChunk
-
-_VERSIONED = re.compile(r"^(?P<id>.+?)\s+(?P<version>(?:Rev\.?|Issue|Ver\.?|v)\s*\S+)$", re.IGNORECASE)
 
 
 class CaseInputMissing(FileNotFoundError):
     """검토 건 폴더에 case.json이 가리키는 문서 파일이 없다."""
-
-
-def split_document_name(name: str) -> tuple[str, str | None]:
-    stem = name[: -len(Path(name).suffix)] if Path(name).suffix.lower() in SUPPORTED else name
-    match = _VERSIONED.match(stem.strip())
-    return (match.group("id"), match.group("version")) if match else (stem.strip(), None)
 
 
 def file_inputs(case_dir: Path, case: dict) -> tuple[AnalysisRequest, DocumentReader]:
