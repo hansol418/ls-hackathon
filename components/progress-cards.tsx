@@ -1,4 +1,4 @@
-import type { ReviewCase, WeeklyConfirmed } from "@/lib/types";
+import type { ReviewCase } from "@/lib/types";
 import { totalOf } from "@/lib/mock-data";
 
 // 확정 진행: 제외되지 않은 요구사항 중 확정 이력이 있는 수(저장하지 않고 계산하는 값, ERD 6절).
@@ -51,24 +51,5 @@ export function ConfirmProgress({ cases, compact = false }: { cases: ReviewCase[
         <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
       </div>
     </div>
-  );
-}
-
-// 주간 확정 추이: 막대 몇 개로 충분하다. 그래프 라이브러리를 들이지 않는다.
-export function WeeklyTrend({ weeks }: { weeks: WeeklyConfirmed[] }) {
-  const max = Math.max(1, ...weeks.map((week) => week.confirmed));
-  return (
-    <ul className="flex h-28 items-end gap-3" aria-label="주간 확정 건수">
-      {weeks.map((week) => (
-        <li key={week.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-          <span className="num text-xs text-muted">{week.confirmed}</span>
-          <div
-            className="w-full max-w-8 rounded-t bg-accent"
-            style={{ height: `${(week.confirmed / max) * 100}%`, minHeight: 4 }}
-          />
-          <span className="num text-[11px] text-muted">{week.label}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

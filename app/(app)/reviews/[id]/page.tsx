@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CaseWorkspace } from "@/components/case/case-workspace";
+import { ResearcherOnly } from "@/components/researcher-only";
 import { PageHeader } from "@/components/card";
 import { exampleRequirements } from "@/lib/requirements-data";
 import { NewCaseFlow } from "@/components/case/new-case-flow";
@@ -54,7 +55,9 @@ export default function CaseDetailPage({
 }) {
   return (
     <Suspense fallback={<p className="text-muted">불러오는 중…</p>}>
-      <CaseDetail params={params} searchParams={searchParams} />
+      <ResearcherOnly>
+        <CaseDetail params={params} searchParams={searchParams} />
+      </ResearcherOnly>
     </Suspense>
   );
 }

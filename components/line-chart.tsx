@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { WeeklyConfirmed } from "@/lib/types";
 
 // 부드러운 곡선 + 연한 면 + 가장 높은 지점의 말풍선(레퍼런스 "Market Value Trends" 모양). 그래프 라이브러리 없이 SVG로 그린다.
-const PAD = { left: 34, right: 16, top: 30, bottom: 30 };
+const PAD = { left: 34, right: 16, top: 38, bottom: 30 };
 
 function smoothPath(points: Array<[number, number]>): string {
   if (points.length < 2) return "";
@@ -52,6 +52,8 @@ export function LineChart({ weeks }: { weeks: WeeklyConfirmed[] }) {
   const area = points.length > 1 ? `${line} L ${points[points.length - 1][0]} ${PAD.top + innerH} L ${points[0][0]} ${PAD.top + innerH} Z` : "";
   const peakIndex = data.reduce((best, item, index) => (item.confirmed > data[best].confirmed ? index : best), 0);
   const peak = points[peakIndex];
+  // 말풍선이 그래프 가장자리에서 잘리지 않게 안쪽으로 밀어 넣는다.
+  const tipX = peak ? Math.min(Math.max(peak[0] - 24, 4), W - 4 - 48) : 0;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => ({ ratio, value: Math.round(top * ratio) }));
 
   return (
@@ -103,8 +105,8 @@ export function LineChart({ weeks }: { weeks: WeeklyConfirmed[] }) {
         {peak && (
           <g>
             <line x1={peak[0]} x2={peak[0]} y1={peak[1] + 8} y2={PAD.top + innerH} stroke="var(--accent)" strokeOpacity="0.35" strokeDasharray="3 4" />
-            <rect x={peak[0] - 24} y={peak[1] - 33} width="48" height="22" rx="7" fill="var(--fg)" />
-            <text x={peak[0]} y={peak[1] - 18} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--surface)" className="num">
+            <rect x={tipX} y={peak[1] - 33} width="48" height="22" rx="7" fill="var(--fg)" />
+            <text x={tipX + 24} y={peak[1] - 18} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--surface)" className="num">
               {data[peakIndex].confirmed}건
             </text>
           </g>

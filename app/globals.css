@@ -13,7 +13,7 @@
   --danger: #dc2626;
   --shadow-card: 0 1px 2px rgba(16, 26, 31, 0.04), 0 10px 24px -16px rgba(16, 26, 31, 0.16);
 
-  /* 왼쪽 메뉴: 스마트팩토리 화면과 같은 파란 바탕, 둥근 선택 줄 */
+  /* 왼쪽 메뉴: 흰 바탕, 연한 청록 선택 줄 */
   --side-bg: #ffffff;
   --side-text: #22313a;
   --side-muted: #8795a0;

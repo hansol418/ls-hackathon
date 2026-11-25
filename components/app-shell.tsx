@@ -251,12 +251,14 @@ function TopBar({ role, onRole }: { role: Role; onRole: (next: Role) => void }) 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [role, setRole] = useState<Role>("researcher");
+  const [loaded, setLoaded] = useState(false); // 저장된 역할을 읽기 전에는 본문을 그리지 않는다(역할이 바뀔 때 깜빡이지 않게)
 
   // 저장된 접힘·역할은 화면이 뜬 뒤에 읽는다(서버와 처음 모양을 같게 맞추려는 것).
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     setCollapsed(readStored(COLLAPSE_KEY) === "1");
     setRole(readStored(ROLE_KEY) === "admin" ? "admin" : "researcher");
+    setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -275,12 +277,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar role={role} collapsed={collapsed} onCollapse={applyCollapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <main id="main" className="mx-auto w-full max-w-[1180px] flex-1 px-5 pb-24 pt-5 md:px-8 md:pb-8">
-          <TopBar role={role} onRole={changeRole} />
-          <RoleProvider value={role}>{children}</RoleProvider>
+          {loaded && (
+            <>
+              <TopBar role={role} onRole={changeRole} />
+              <RoleProvider value={role}>{children}</RoleProvider>
+            </>
+          )}
         </main>
       </div>
       <TabBar role={role} />
-      <ChatWidget />
+      {/* 챗봇은 검토 건 내용을 인용하므로 연구원에게만 보인다. */}
+      {role === "researcher" && <ChatWidget />}
     </div>
   );
 }

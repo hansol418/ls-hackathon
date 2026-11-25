@@ -46,15 +46,24 @@ export function ChatWidget() {
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      // 한글 조합 중 Esc나 다른 창이 이미 처리한 Esc에는 닫지 않는다.
+      if (event.key === "Escape" && !event.isComposing && !event.defaultPrevented) setOpen(false);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // 창이 닫히면 포커스를 버튼으로 돌려준다(키보드 사용자가 길을 잃지 않게).
+  useEffect(() => {
+    if (!open && wasOpen.current) triggerRef.current?.focus();
+    wasOpen.current = open;
   }, [open]);
 
   useEffect(() => {
@@ -84,12 +93,13 @@ export function ChatWidget() {
       }`}
     >
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-label="챗봇 열기"
         tabIndex={open ? -1 : 0}
-        className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-200 ${
+        className={`absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-200 focus-visible:outline-offset-[-4px] ${
           open ? "pointer-events-none opacity-0" : "opacity-100 delay-100"
         }`}
       >

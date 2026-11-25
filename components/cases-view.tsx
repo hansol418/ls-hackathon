@@ -12,6 +12,9 @@ import { NewCaseDialog, type NewCaseInput } from "./new-case-dialog";
 import { addNewCase, loadNewCases, newCaseId } from "@/lib/new-cases";
 
 type Filter = "all" | CaseKind | "pending";
+// 홈의 "빠진 곳" 카드에서 넘어오면 부분 검증 또는 누락이 있는 건만 보인다.
+type VerdictFilter = Verdict | "gap";
+const GAP_LABEL = "부분 검증·누락";
 
 const FILTERS: Array<[Filter, string]> = [
   ["all", "전체"],
@@ -21,7 +24,13 @@ const FILTERS: Array<[Filter, string]> = [
 ];
 
 // REV-01: 검토 건 목록. 종류·확정 상태로 거르고 이름으로 찾는다. 새로 만든 건은 이 화면에서만 보인다(예시).
+// 주소의 조건이 바뀌면(상단 검색 등) 화면을 새로 만들어 다시 읽는다.
 export function CasesView() {
+  const searchParams = useSearchParams();
+  return <CasesList key={searchParams.toString()} />;
+}
+
+function CasesList() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [cases, setCases] = useState<ReviewCase[]>(mockCases);
@@ -34,8 +43,8 @@ export function CasesView() {
   const [filter, setFilter] = useState<Filter>(searchParams.get("status") === "pending" ? "pending" : "all");
   // 홈 숫자 카드에서 넘어오면 그 판정이 있는 검토 건만 보인다(IA HOME-01).
   const verdictParam = searchParams.get("verdict");
-  const [verdict, setVerdict] = useState<Verdict | null>(
-    verdictParam && verdictParam in VERDICT_META ? (verdictParam as Verdict) : null,
+  const [verdict, setVerdict] = useState<VerdictFilter | null>(
+    verdictParam === "gap" || (verdictParam && verdictParam in VERDICT_META) ? (verdictParam as VerdictFilter) : null,
   );
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [dialogOpen, setDialogOpen] = useState(searchParams.get("new") === "1");
@@ -58,7 +67,8 @@ export function CasesView() {
 
   const visible = cases.filter((item) => {
     if (query && !item.title.includes(query.trim())) return false;
-    if (verdict && item.counts[verdict] === 0) return false;
+    if (verdict === "gap" && item.counts.partial + item.counts.missing === 0) return false;
+    if (verdict && verdict !== "gap" && item.counts[verdict] === 0) return false;
     if (filter === "pending") return item.confirmed < totalOf(item.counts);
     return filter === "all" || item.kind === filter;
   });
@@ -100,12 +110,12 @@ export function CasesView() {
           <button
             type="button"
             onClick={() => setVerdict(null)}
-            aria-label={`${VERDICT_META[verdict].label} 필터 해제`}
+            aria-label={`${verdict === "gap" ? GAP_LABEL : VERDICT_META[verdict].label} 필터 해제`}
             className="inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-[13px]"
-            style={{ color: VERDICT_META[verdict].fg }}
+            style={{ color: verdict === "gap" ? undefined : VERDICT_META[verdict].fg }}
           >
-            {VERDICT_META[verdict].icon}
-            {VERDICT_META[verdict].label}이 있는 건 ✕
+            {verdict === "gap" ? null : VERDICT_META[verdict].icon}
+            {verdict === "gap" ? GAP_LABEL : VERDICT_META[verdict].label}이 있는 건 ✕
           </button>
         )}
         <input

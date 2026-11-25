@@ -69,7 +69,7 @@ export function HomeKpis({ counts, pending, lastWeekConfirmed }: { counts: Verdi
         value={gaps}
         hint={`전체 요구의 ${gapShare}%`}
         icon={<HalfIcon width={18} height={18} />}
-        href="/reviews?verdict=partial"
+        href="/reviews?verdict=gap"
       />
       <KpiCard
         label="확인 필요"

@@ -54,7 +54,7 @@ export function EvidencePanel({
   return (
     <aside
       aria-label="근거"
-      className="fixed inset-x-0 bottom-0 z-20 flex max-h-[75vh] flex-col overflow-hidden rounded-t-xl border border-line bg-surface shadow-lg lg:static lg:max-h-none lg:w-[26rem] lg:shrink-0 lg:rounded-lg lg:shadow-none"
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex max-h-[70vh] md:bottom-0 md:max-h-[75vh] flex-col overflow-hidden rounded-t-xl border border-line bg-surface shadow-lg lg:static lg:max-h-none lg:w-[26rem] lg:shrink-0 lg:rounded-lg lg:shadow-none"
     >
       <div className="flex items-center justify-between border-b border-line px-4">
         <h2 className="h-11 content-center text-[13px] font-medium text-accent">근거</h2>
