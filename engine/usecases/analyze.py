@@ -4,8 +4,10 @@ explain=False면 판정까지만 하고 설명은 비워 둔다. 화면은 판�
 """
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 from engine.domain.bulk import bulk_exclude_reasons
+from engine.domain.criteria import CriterionRange, expand_standard_codes
 from engine.domain.judge import judge_requirement
 from engine.domain.models import Requirement, TestItem
 from engine.usecases.explaining import explain_records, explain_verdicts
@@ -44,7 +46,7 @@ def analyze(request: AnalysisRequest, ports: EnginePorts, explain: bool = True) 
         raise ValueError(f"검토 건 종류는 {CASE_KINDS} 중 하나여야 한다: {request.case_kind!r}")
     requirements, test_items, errors = extract_all(request, ports)
     matches = match_items(ports, [r.requirement for r in requirements], [t.test_item for t in test_items])
-    verdicts = judge_all(requirements, test_items, matches)
+    verdicts = judge_all(requirements, test_items, matches, ports.criteria)
     result = AnalysisResult(request.case_kind, requirements, test_items, verdicts, errors)
     return explain_verdicts(result, ports) if explain else result
 
@@ -57,15 +59,20 @@ def match_items(ports: EnginePorts, requirements: Sequence[Requirement], test_it
 
 
 def judge_all(
-    requirements: Sequence[RequirementRecord], test_items: Sequence[TestItemRecord], matches: dict[str, MatchResult]
+    requirements: Sequence[RequirementRecord], test_items: Sequence[TestItemRecord], matches: dict[str, MatchResult],
+    criteria: Sequence[CriterionRange] = (),
 ) -> tuple[VerdictRecord, ...]:
-    """판정(규칙, AI 없음). 분석 응답과 분석 결과 저장이 같은 판정을 쓴다."""
+    """판정(규칙, AI 없음). 분석 응답과 분석 결과 저장이 같은 판정을 쓴다.
+    criteria(판정 기준표)가 있으면 규격 코드만 적은 요구를 그 값으로 풀어 판정한다(S9)."""
     tests_by_id = {record.test_item.test_item_id: record.test_item for record in test_items}
-    return tuple(_judge_one(record.requirement, matches, tests_by_id) for record in requirements)
+    return tuple(_judge_one(record.requirement, matches, tests_by_id, criteria) for record in requirements)
 
 
-def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict) -> VerdictRecord:
+def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict, criteria: Sequence[CriterionRange]) -> VerdictRecord:
     found = matches.get(requirement.requirement_id, MatchResult((), ()))
     known = tuple(m for m in found.matches if m.test_item_id in tests_by_id)
-    verdict = judge_requirement(requirement, known, tests_by_id)
+    expanded, note = expand_standard_codes(requirement, criteria)
+    verdict = judge_requirement(expanded, known, tests_by_id)
+    if note:
+        verdict = replace(verdict, notes=verdict.notes + (note,))
     return VerdictRecord(verdict, bulk_exclude_reasons(verdict, requirement), found.candidates[:3], None)

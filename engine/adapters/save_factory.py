@@ -4,6 +4,7 @@ import os
 import time
 from datetime import datetime, timezone
 
+from engine.adapters.criteria_rows import criteria_from_supabase
 from engine.adapters.ai_factory import build_asker, build_test_cache, cache_tag
 from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
 from engine.adapters.ai_prompts import PROMPT_VERSION
@@ -44,7 +45,7 @@ def build_save_deps() -> SaveDeps:
     rest = supabase_rest()
     asker = build_asker()
     engine = EnginePorts(FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
-                         build_test_cache(), cache_tag(asker), providers=asker)
+                         build_test_cache(), cache_tag(asker), providers=asker, criteria=criteria_from_supabase(rest))
     model_name = cache_tag(asker).split("|")[0]
     return SaveDeps(
         engine=engine,

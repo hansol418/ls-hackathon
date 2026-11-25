@@ -100,6 +100,7 @@ type Client = NonNullable<ReturnType<typeof browserSupabase>>;
 async function signIn(supabase: Client, email: string, password: string): Promise<ErrorKey | null> {
   try {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error?.code === "user_banned") return "inactive"; // 관리자가 비활성화하면 Auth에서 로그인을 막는다
     if (error || !data.user) return error?.status && error.status >= 500 ? "network" : "wrong";
     const { data: profile } = await supabase.from("profiles").select("is_active").eq("id", data.user.id).maybeSingle();
     if (profile && profile.is_active === false) {

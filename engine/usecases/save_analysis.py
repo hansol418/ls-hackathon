@@ -4,22 +4,24 @@
 서버가 읽기 → 짝 → 판정 → 설명을 직접 잇는다. 도중에 실패하면 반쪽 결과를 지우고 실패 기록만 남긴다(FR-209).
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from engine.usecases.analyze import judge_all, match_items
 from engine.usecases.case_ports import (
+    AnalysisExists,
     CaseAccess,
     CaseDocument,
     CaseToAnalyze,
     DocumentsInvalid,
     ResultStore,
     RunInfo,
+    SavedRows,
 )
 from engine.usecases.explaining import explain_records
 from engine.usecases.extraction import extract_all
 from engine.usecases.ports import DocumentInput, EnginePorts
-from engine.usecases.records import AnalysisFailed, AnalysisRequest, DocumentError
+from engine.usecases.records import AnalysisFailed, AnalysisRequest, DocumentError, RequirementRecord, TestItemRecord
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,8 @@ def analyze_and_save(case_id: str, token: str | None, deps: SaveDeps) -> SaveOut
     """주인 확인 → 문서 확인 → 실행 기록 → 단계마다 저장. 주인·문서·중복 문제는 실행 기록을 만들기 전에 거절한다."""
     case = deps.access.case_for(case_id, deps.access.user_of(token))
     requirement_doc, test_docs = _documents_of(case)
+    if deps.store.has_succeeded_run(case.case_id):
+        raise AnalysisExists("succeeded")
     run_id = deps.store.start_run(case.case_id, deps.run_info())
     log = StepLog(deps.clock)
     try:
@@ -83,13 +87,18 @@ def _run(case: CaseToAnalyze, documents: tuple, run_id: str, deps: SaveDeps, log
     _require_readable(requirement_doc, errors)
     rows = deps.store.save_extraction(case, requirements, test_items)
     deps.store.log_steps(run_id, log.done({"requirements": len(requirements), "test_items": len(test_items)}))
+    return match_judge_explain(requirements, test_items, rows, run_id, deps, log)
 
+
+def match_judge_explain(requirements: Sequence[RequirementRecord], test_items: Sequence[TestItemRecord], rows: SavedRows,
+                        run_id: str, deps: SaveDeps, log: StepLog) -> dict[str, int]:
+    """짝 → 판정 → 설명을 단계마다 저장한다. 첫 분석과 다시 분석(reanalyze)이 같이 쓴다."""
     log.begin("match")
     matches = match_items(deps.engine, [r.requirement for r in requirements], [t.test_item for t in test_items])
     deps.store.log_steps(run_id, log.done(sum(len(m.matches) for m in matches.values())))
 
     log.begin("judge")
-    verdicts = judge_all(requirements, test_items, matches)
+    verdicts = judge_all(requirements, test_items, matches, deps.engine.criteria)
     verdict_rows = deps.store.save_judgement(run_id, verdicts, matches, rows)
     deps.store.log_steps(run_id, log.done(len(verdicts)))
 
