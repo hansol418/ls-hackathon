@@ -35,7 +35,7 @@ class ClaudeAsker:
 
     def __init__(self, client: Any, settings: ClaudeSettings) -> None:
         self.client, self.settings = client, settings
-        self.label = f"claude:{settings.model}"
+        self.label = f"claude:{settings.model}@{settings.effort}"
 
     def __call__(self, prompt: tuple[str, str], schema: dict) -> dict:
         system, user = prompt

@@ -309,3 +309,9 @@ def test_missing_or_blank_effort_stops_with_hint(monkeypatch, value):
     with pytest.raises(SettingMissing) as raised:
         ClaudeSettings.from_env()
     assert "CLAUDE_EFFORT" in str(raised.value)
+
+
+def test_claude_label_carries_model_and_effort():
+    """결과 기록과 성적서 저장소 열쇠가 생각 깊이까지 구분하도록(effort가 바뀌면 뽑힌 결과도 달라질 수 있다)."""
+    asker, _ = claude()
+    assert asker.label == "claude:claude-opus-5-5@medium"
