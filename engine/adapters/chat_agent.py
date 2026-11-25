@@ -45,6 +45,9 @@ class LangGraphChatAgent:
             state = graph.invoke({"messages": messages}, config={"recursion_limit": 2 * MAX_LOOPS + 1})
         except GraphRecursionError as error:
             raise AnalysisFailed("chat", f"도구를 {MAX_LOOPS}번 넘게 불러 멈춤", "질문을 더 좁혀서 다시 물어 주세요.") from error
+        except Exception as error:  # Claude 연결·키·형식 오류: 위치·원인·힌트가 있는 오류로 알린다
+            raise AnalysisFailed("chat", f"챗봇 AI 호출 실패({type(error).__name__})",
+                                 "잠시 뒤 다시 물어 주세요. 계속되면 서버의 Claude 설정을 확인해 주세요.") from error
         new = state["messages"][len(messages):]
         return ChatAnswer(_final_text(new), _sources(new), _steps(new))
 
