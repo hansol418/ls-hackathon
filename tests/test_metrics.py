@@ -145,3 +145,19 @@ def test_score_command_prints_table(tmp_path, capsys):
     assert exit_code == 0
     assert "검출률" in out and "과검률" in out and "유출" in out
     assert "5/5" in out
+
+
+def test_engine_test_item_ids_are_joined_to_gold_by_source_location():
+    """엔진은 시험 항목에 T-001처럼 새 번호를 붙이므로, 짝 채점도 원문 위치로 정답 번호(DV-01)에 잇는다."""
+    gold_tests = [{"test_item_id": "DV-01", "source": {"document_id": "D-T", "sheet": "DVP&R", "row": 7}},
+                  {"test_item_id": "DV-02", "source": {"document_id": "D-T", "sheet": "DVP&R", "row": 8}}]
+    result = engine_result()
+    result["test_items"] = [{"test_item_id": "T-001", "source": {"document_id": "D-T", "sheet": "DVP&R", "row": 7}},
+                            {"test_item_id": "T-002", "source": {"document_id": "D-T", "sheet": "DVP&R", "row": 8}}]
+    result["verdicts"][0]["candidates"] = [{"test_item_id": "T-001", "confidence": 0.9}]
+    labels = [dict(label) for label in GOLD_LABELS]
+    labels[0] = {**labels[0], "match": {"test_item_ids": ["DV-01"]}}
+    without_join = score_case(GOLD_REQUIREMENTS, labels, result)
+    with_join = score_case(GOLD_REQUIREMENTS, labels, result, gold_tests)
+    # R1의 짝(T-001 = DV-01)이 이어지면서 1개 더 맞는다. R4(T4)는 원래부터 맞다.
+    assert (without_join["match_at_1"].numerator, with_join["match_at_1"].numerator) == (1, 2)

@@ -37,7 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         results = build_results(args.case) if args.rules_baseline else _read(args.results)
-        scores = score_case(_read(args.case / "requirements.json"), _read(args.case / "gold.json")["labels"], results)
+        gold_tests = _read(args.case / "test_items.json") if (args.case / "test_items.json").exists() else []
+        scores = score_case(_read(args.case / "requirements.json"), _read(args.case / "gold.json")["labels"], results, gold_tests)
     except (OSError, KeyError, ValueError) as error:
         print(f"채점 실패: {error}\n힌트: --case 폴더에 case.json·requirements.json·gold.json이 있는지, 결과 JSON 모양이 판정결과-모양.md와 같은지 확인하세요.", file=sys.stderr)
         return 1

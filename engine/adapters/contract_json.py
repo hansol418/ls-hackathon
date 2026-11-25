@@ -62,3 +62,14 @@ def verdict_to_json(verdict: Verdict, bulk_exclude_reasons: tuple[str, ...]) -> 
 
 def _number(value: Any) -> float | None:
     return None if value is None else float(value)
+
+
+def condition_to_json(condition: Condition) -> dict[str, Any]:
+    return {
+        "key": condition.key,
+        "min": condition.min,
+        "max": condition.max,
+        "unit": condition.unit,
+        "items": list(condition.items),
+        "value": condition.value,
+    }

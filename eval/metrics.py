@@ -41,10 +41,12 @@ def ratio(numerator: int, denominator: int) -> Ratio:
     return Ratio(numerator, denominator, value, *wilson(numerator, denominator))
 
 
-def score_case(gold_requirements: Sequence[dict], gold_labels: Sequence[dict], engine: dict) -> dict[str, Any]:
+def score_case(
+    gold_requirements: Sequence[dict], gold_labels: Sequence[dict], engine: dict, gold_test_items: Sequence[dict] = ()
+) -> dict[str, Any]:
     joined = _join(gold_requirements, gold_labels, engine)
     scores = _extraction_scores(joined, engine)
-    scores.update(_match_scores(joined))
+    scores.update(_match_scores(joined, _test_id_map(gold_test_items, engine)))
     scores.update(_verdict_scores(joined))
     return scores
 
@@ -106,7 +108,17 @@ def _condition_key(condition: dict) -> tuple:
             tuple(condition.get("items") or ()), condition.get("value"))
 
 
-def _match_scores(joined: list[dict]) -> dict[str, Ratio]:
+def _test_id_map(gold_test_items: Sequence[dict], engine: dict) -> dict[str, str]:
+    """엔진 시험 항목 번호 → 정답 번호. 엔진이 번호를 새로 붙이므로 원문 위치로 잇는다(정답셋-모양 6절과 같은 원칙)."""
+    gold_by_source = {_source_key(t["source"]): t["test_item_id"] for t in gold_test_items}
+    return {
+        t["test_item_id"]: gold_by_source[_source_key(t["source"])]
+        for t in engine.get("test_items", [])
+        if _source_key(t["source"]) in gold_by_source
+    }
+
+
+def _match_scores(joined: list[dict], test_id_map: dict[str, str]) -> dict[str, Ratio]:
     hits_1 = hits_3 = total = 0
     for row in joined:
         expected = set(row["label"].get("match", {}).get("test_item_ids", []))
@@ -117,7 +129,7 @@ def _match_scores(joined: list[dict]) -> dict[str, Ratio]:
             (c for _, v in row["engine"] if v for c in v.get("candidates", [])),
             key=lambda c: (-c["confidence"], c["test_item_id"]),
         )
-        ranked = [c["test_item_id"] for c in candidates]
+        ranked = [test_id_map.get(c["test_item_id"], c["test_item_id"]) for c in candidates]
         hits_1 += bool(ranked[:1] and ranked[0] in expected)
         hits_3 += bool(expected & set(ranked[:3]))
     return {"match_at_1": ratio(hits_1, total), "match_at_3": ratio(hits_3, total)}
