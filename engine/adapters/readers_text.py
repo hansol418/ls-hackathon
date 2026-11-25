@@ -1,4 +1,8 @@
-"""Word·텍스트 PDF 읽기. 절 번호("4.1.1")로 시작하는 줄이 새 조각을 열고, 번호 없는 뒤 줄은 앞 절에 붙는다."""
+"""Word·텍스트 PDF 읽기. 절 번호("4.1.1")로 시작하는 줄이 새 조각을 열고, 번호 없는 뒤 줄은 앞 절에 붙는다.
+
+위치에 절 번호가 있으면 cell(문단·표 번호)은 비운다. 정현 채점은 절과 cell을 함께 비교하므로(cell = 한 절 안의
+몇 번째 요구), 문단 번호를 넣으면 정답의 "4.1.1"과 이어지지 않는다(2026-11-25 실제 실행에서 확인).
+"""
 
 import io
 import re
@@ -31,7 +35,8 @@ def read_word(document: DocumentInput) -> list[TextChunk]:
         if not text:
             continue
         current = section_of(text) or current
-        location = SourceLocation(document.document_id, section=current, cell=f"P{paragraph_no}", version=document.version)
+        cell = None if current else f"P{paragraph_no}"
+        location = SourceLocation(document.document_id, section=current, cell=cell, version=document.version)
         chunks.append(TextChunk(location, text))
     return chunks
 
@@ -42,9 +47,9 @@ def _table_chunks(document: DocumentInput, table: Table, table_no: int) -> list[
         cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
         if not cells:
             continue
-        location = SourceLocation(
-            document.document_id, section=section_of(cells[0]), cell=f"T{table_no}R{row_no}", version=document.version
-        )
+        section = section_of(cells[0])
+        cell = None if section else f"T{table_no}R{row_no}"
+        location = SourceLocation(document.document_id, section=section, cell=cell, version=document.version)
         chunks.append(TextChunk(location, " | ".join(cells)))
     return chunks
 

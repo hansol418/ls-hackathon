@@ -94,6 +94,7 @@ def test_word_numbered_paragraph_sets_section_and_following_lines_inherit():
         (None, "Custom"), ("4.1.1", "4.1.1 "), ("4.1.1", "Note: "), ("4.1.2", "4.1.2 "),
     ]
     assert chunks[0].location.cell == "P1"
+    assert {c.location.cell for c in chunks[1:]} == {None}  # 절 번호가 있으면 cell은 비운다(정현 채점의 위치 키와 같게)
 
 
 def test_word_table_rows_keep_order_and_take_section_from_first_cell():
@@ -101,7 +102,7 @@ def test_word_table_rows_keep_order_and_take_section_from_first_cell():
                          table=[["Req.", "Title", "Method"], ["3.2.1", "Coil", "Test"]])
     chunks = read("srs.docx", content).chunks
     assert [(c.location.section, c.location.cell, c.text) for c in chunks[1:]] == [
-        (None, "T1R1", "Req. | Title | Method"), ("3.2.1", "T1R2", "3.2.1 | Coil | Test"),
+        (None, "T1R1", "Req. | Title | Method"), ("3.2.1", None, "3.2.1 | Coil | Test"),
     ]
 
 
