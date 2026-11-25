@@ -10,9 +10,11 @@ from engine.adapters.ai_prompts import PROMPT_VERSION
 from engine.adapters.env_settings import SettingMissing
 from engine.adapters.readers import FileDocumentReader
 from engine.adapters.supabase_cases import SupabaseCaseAccess
+from engine.adapters.supabase_outputs import SupabaseOutputSource
 from engine.adapters.supabase_rest import SupabaseRest
 from engine.adapters.supabase_results import SupabaseResultStore
 from engine.domain.codes import RULE_VERSION
+from engine.usecases.case_outputs import OutputDeps
 from engine.usecases.case_ports import RunInfo
 from engine.usecases.ports import EnginePorts
 from engine.usecases.save_analysis import SaveDeps
@@ -22,17 +24,27 @@ class StoreSettingsMissing(SettingMissing):
     """Supabase 서버 설정(SUPABASE_URL, SUPABASE_SECRET_KEY)이 없음. 저장하려면 반드시 있어야 한다."""
 
 
-def build_save_deps() -> SaveDeps:
+def _supabase() -> SupabaseRest:
     url = os.environ.get("SUPABASE_URL", "").strip()
     secret = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
     if not url or not secret:
         raise StoreSettingsMissing(
             "환경변수 SUPABASE_URL·SUPABASE_SECRET_KEY가 비어 있음. 로컬은 .env, 배포는 Vercel 환경변수에 넣어 주세요"
         )
+    return SupabaseRest(url, secret)
+
+
+def build_output_deps() -> OutputDeps:
+    """결과물은 AI를 쓰지 않으므로 AI 설정 없이 Supabase만 있으면 된다."""
+    rest = _supabase()
+    return OutputDeps(SupabaseCaseAccess(rest), SupabaseOutputSource(rest))
+
+
+def build_save_deps() -> SaveDeps:
+    rest = _supabase()
     asker = build_asker()
     engine = EnginePorts(FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
                          build_test_cache(), cache_tag(asker), providers=asker)
-    rest = SupabaseRest(url, secret)
     model_name = cache_tag(asker).split("|")[0]
     return SaveDeps(
         engine=engine,

@@ -3,7 +3,9 @@
   "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
-      "docs/**": false
+      "docs/**": false,
+      "feat/**": false,
+      "fix/**": false
     }
   },
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
