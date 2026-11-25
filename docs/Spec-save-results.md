@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **초안** (2026-11-25, 승인 대기) |
+| 상태 | **승인** (2026-11-25 한솔) |
 | 날짜 | 2026-11-25 |
 | 입력 | [Intent.md](Intent.md) 현재 작업 "분석 결과 저장" |
 | 관련 문서 | [ERD.md](ERD.md)(적용됨, 3~5절), IA REV-01-M1·REV-02a·REV-02b·REV-02c·REV-02e·REV-02f·HOME-01([IA.md](IA.md)), UJ CUJ-1([UJ.md](UJ.md)), [Spec-engine-speed.md](Spec-engine-speed.md)(분석 단계·시간), [docs/engine-api.md](engine-api.md). PRD는 아직 없다(엔진 1차 Q-2) |
@@ -93,7 +93,7 @@
 ## 6. 확인 필요 사항
 | 번호 | 질문 | 추천안 | 영향 | 누가 | 근거 |
 |---|---|---|---|---|---|
-| Q-1 | **문서·코드 어긋남:** 엔진 판정에는 "판정에 쓴 시험 항목"과 "메모"(예: 규격판 차이)가 있는데 ERD `verdicts`에 칸이 없다 | `evidence`(jsonb)에 `{used_test_item_ids, notes}`로 담는다. ERD 설명에 한 줄 추가, 새 열은 만들지 않는다 | FR-204, 화면 근거 패널 | 한솔(원준과 공유) | ERD 1·4절, contract_json |
+| ~~Q-1~~ | **결정됨(2026-11-25 한솔): `evidence`에 `{used_test_item_ids, notes}`로 담는다.** 문서·코드 어긋남: 엔진 판정에는 "판정에 쓴 시험 항목"과 "메모"(예: 규격판 차이)가 있는데 ERD `verdicts`에 칸이 없다 | `evidence`(jsonb)에 `{used_test_item_ids, notes}`로 담는다. ERD 설명에 한 줄 추가, 새 열은 만들지 않는다 | FR-204, 화면 근거 패널 | 한솔(원준과 공유) | ERD 1·4절, contract_json |
 | Q-2 | 짝 후보(상위 3개, 확신도)를 저장할지 | 저장 안 함(1차). 화면이 "다른 후보 보기"를 원하면 `matches`에 후보 표시 칸을 추가 | 제외 범위 | 원준 | IA REV-02c |
 | Q-3 | 원준이 분담안에 동의하는지 | Slack 답 대기 | 범위 | 원준 | Intent 열린 질문 1 |
 

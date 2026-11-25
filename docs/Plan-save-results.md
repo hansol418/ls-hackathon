@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **초안** (2026-11-25, 승인 대기) |
+| 상태 | **승인** (2026-11-25 한솔) |
 | 날짜 | 2026-11-25 |
 | 입력 | [Spec-save-results.md](Spec-save-results.md), [Intent.md](Intent.md) |
 | 참고 | [ERD.md](ERD.md), `supabase/migrations/0001~0005`, [Plan-engine-speed.md](Plan-engine-speed.md), `.claude/rules/code.md` |
