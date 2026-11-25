@@ -8,8 +8,9 @@ from collections.abc import Sequence
 from engine.domain.bulk import bulk_exclude_reasons
 from engine.domain.judge import judge_requirement
 from engine.domain.models import Requirement, TestItem
+from engine.usecases.batching import run_stage
 from engine.usecases.explaining import explain_records, explain_verdicts
-from engine.usecases.extraction import assign_test_item_ids, extract_all
+from engine.usecases.extraction import MAX_PARALLEL_AI, assign_test_item_ids, extract_all
 from engine.usecases.ports import EnginePorts, MatchResult
 from engine.usecases.records import (
     CASE_KINDS,
@@ -22,6 +23,10 @@ from engine.usecases.records import (
     VerdictRecord,
     call_ai,
 )
+
+# 짝 맞추기 한 번에 넣는 요구사항 수(엔진 속도 2차 FR-107). 2026-11-25 로컬 실측에서 2·4는 짝 맞추기 약 3초로 비슷했고
+# 4가 호출 수(시험 항목 목록 반복)가 적다.
+MATCH_BATCH_SIZE = 4
 
 __all__ = [
     "AnalysisFailed",
@@ -51,10 +56,15 @@ def analyze(request: AnalysisRequest, ports: EnginePorts, explain: bool = True) 
 
 
 def match_items(ports: EnginePorts, requirements: Sequence[Requirement], test_items: Sequence[TestItem]) -> dict[str, MatchResult]:
-    """짝짓기(AI). 요구나 시험 항목이 없으면 AI를 부르지 않는다."""
+    """짝짓기(AI). 요구사항을 묶음으로 나눠 동시에 부르고, 묶음마다 시험 항목 전체를 준다(엔진 속도 2차 FR-107).
+    요구나 시험 항목이 없으면 AI를 부르지 않는다."""
     if not requirements or not test_items:
         return {}
-    return call_ai("match", lambda: ports.matcher.match(list(requirements), list(test_items)))
+    tests = list(test_items)
+    batches = [list(requirements[i:i + MATCH_BATCH_SIZE]) for i in range(0, len(requirements), MATCH_BATCH_SIZE)]
+    per_batch = call_ai("match", lambda: run_stage(batches, lambda batch: ports.matcher.match(batch, tests),
+                                                   ports.providers, MAX_PARALLEL_AI))
+    return {rid: result for results in per_batch for rid, result in results.items()}
 
 
 def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict) -> VerdictRecord:
