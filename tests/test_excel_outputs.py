@@ -68,3 +68,14 @@ def test_plan_sheet_has_dvpr_like_rows_marked_draft():
     first = dict(zip(columns, [c.value for c in sheet[start + 1]]))
     assert (first["시험 번호(초안)"], first["요구 번호"], first["상태"]) == ("ST-001", "R-002", "초안")
     assert "온도" in first["시험 조건"] and "유지 시간" in first["시험 조건"]
+
+
+def test_condition_text_uses_comparison_direction_of_the_key():
+    from engine.adapters.output_labels import condition_text, time_text
+
+    assert condition_text({"key": "applied_voltage", "min": None, "max": 1000, "unit": "VDC"}) == "인가 전압 1000 VDC"
+    assert condition_text({"key": "leakage_current", "min": None, "max": 1, "unit": "mA"}) == "누설전류 1 mA 이하"
+    assert condition_text({"key": "insulation_resistance", "min": 100, "max": None, "unit": "MOhm"}) == "절연저항 100 MΩ 이상"
+    assert condition_text({"key": "circuits", "missing_items": ["HV-LV"]}) == "회로 쌍 HV-LV"
+    assert time_text("2026-11-25T13:34:39.113857+00:00") == "2026-11-25 22:34"
+    assert time_text(None) is None

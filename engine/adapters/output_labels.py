@@ -1,5 +1,11 @@
 """결과물에 쓰는 한국어 표기(용어집·IA 이유 칩과 같은 말). 판정·이유·재사용 인정·조건을 사람이 읽는 글로 바꾼다."""
 
+from datetime import datetime, timedelta, timezone
+
+from engine.domain.units import AT_LEAST, AT_MOST, comparison_mode
+
+_KST = timezone(timedelta(hours=9))
+
 VERDICT = {"satisfied": "충족", "partial": "부분 검증", "missing": "누락", "needs_review": "확인 필요", "not_judged": "판정 없음"}
 REASON = {
     "condition_subset": "조건 일부", "below_criteria": "기준값 미달", "method_mismatch": "검증 방법 불일치",
@@ -33,7 +39,9 @@ def condition_text(condition: dict) -> str:
         return f"{label} {condition.get('value')}" if condition.get("value") else label
     if low is None or high is None or low == high:
         value = low if low is not None else high
-        sign = "이상" if high is None else "이하" if low is None else ""
+        # "이상·이하"는 비교 방향이 그런 키(합격 기준·최소 요구)에만 붙인다. 시험에 거는 값(인가 전압 등)은 값만 적는다.
+        mode = comparison_mode(condition.get("key") or "")
+        sign = "이상" if high is None and mode == AT_LEAST else "이하" if low is None and mode == AT_MOST else ""
         return f"{label} {_number(value)} {unit} {sign}".strip()
     left = "[" if condition.get("min_inclusive", True) else "("
     right = "]" if condition.get("max_inclusive", True) else ")"
@@ -55,3 +63,10 @@ def source_text(source: dict) -> str:
 
 def _number(value) -> str:
     return f"{value:g}" if isinstance(value, (int, float)) else str(value)
+
+
+def time_text(value: str | None) -> str | None:
+    """DB 시각(ISO, UTC) → 한국 시간 "YYYY-MM-DD HH:MM"."""
+    if not value:
+        return None
+    return datetime.fromisoformat(value).astimezone(_KST).strftime("%Y-%m-%d %H:%M")

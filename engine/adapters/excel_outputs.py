@@ -9,7 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from engine.adapters.output_labels import CATEGORY, REASON, REUSE, VERDICT, condition_text, source_text
+from engine.adapters.output_labels import CATEGORY, REASON, REUSE, VERDICT, condition_text, source_text, time_text
 from engine.usecases.outputs import CaseOutputs, MatrixRow
 
 _HEADER_FILL = PatternFill("solid", fgColor="E8E8E8")
@@ -32,14 +32,14 @@ def _matrix_sheet(sheet, outputs: CaseOutputs) -> None:
     columns = ["번호", "요구 원문", "분류", "출처", "근거 시험", "판정", "이유", "빠진 조건"]
     if outputs.kind == "carry_over":
         columns.append("재사용 인정")
-    columns += ["확정", "확정자", "확정 시각"]
+    columns += ["확정", "확정자", "확정 시각(KST)"]
     rows = []
     for row in outputs.matrix:
         values = [row.code, row.text, CATEGORY.get(row.category or "", row.category), source_text(row.source),
                   ", ".join(row.tests), VERDICT.get(row.verdict, row.verdict), _reasons(row), _conditions(row.missing)]
         if outputs.kind == "carry_over":
             values.append(REUSE.get(row.reuse or "", row.reuse))
-        values += ["확정" if row.confirmed else "확정 전", row.confirmed_by, row.confirmed_at]
+        values += ["확정" if row.confirmed else "확정 전", row.confirmed_by, time_text(row.confirmed_at)]
         rows.append(values)
     _table(sheet, outputs, columns, rows, start=3)
 
