@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **초안** (2026-11-25, 승인 대기) |
+| 상태 | **승인** (2026-11-25 한솔) |
 | 날짜 | 2026-11-25 |
 | 입력 | [Spec-engine-speed.md](Spec-engine-speed.md), [Intent.md](Intent.md) |
 | 참고 | [Plan.md](Plan.md)(엔진 1차, 구조·계약), [ERD.md](ERD.md)(변경 없음), `.claude/rules/code.md` |
