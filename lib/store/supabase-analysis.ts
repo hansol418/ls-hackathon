@@ -23,7 +23,8 @@ export async function uploadDocument(input: { caseId: string; file: File; side: 
   if (error) fail(`"${input.file.name}" 문서 기록`, error);
 }
 
-async function engine(path: string, init: RequestInit = {}): Promise<Response> {
+// 엔진 API에 로그인 토큰을 붙여 부른다. 토큰은 브라우저 세션에서 읽고 저장하지 않는다.
+export async function engine(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await currentAccessToken();
   if (!token.ok) throw new Error(token.message);
   return fetch(path, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token.token}` } });

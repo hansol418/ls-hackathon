@@ -24,6 +24,7 @@ from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
 from engine.adapters.excel_outputs import outputs_to_xlsx
+from engine.adapters.members_api import register_members
 from engine.adapters.chat_factory import build_chat_deps
 from engine.adapters.save_factory import StoreSettingsMissing, build_output_deps, build_save_deps
 from engine.domain.codes import RULE_VERSION
@@ -40,6 +41,7 @@ from engine.usecases.save_analysis import SaveDeps, analyze_and_save
 # 경로에 /api/py 접두어를 붙이는 이유: Vercel에서 rewrite된 요청이 원래 경로를 그대로 가지고 들어오고,
 # Next.js 자체의 /api 경로와 겹치지 않게 하기 위해서다.
 app = FastAPI(docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
+register_members(app)
 ROOT = Path(__file__).resolve().parents[1]
 _XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
