@@ -53,6 +53,8 @@ export const CONFIRMED_LABEL: Record<ConfirmedVerdict, string> = {
 export interface CaseState {
   requirements: Requirement[];
   confirmations: Confirmation[];
+  // 다시 분석한 시점의 확정 이력 개수. 이 번호 앞의 재사용 인정 기록은 현재 값으로 치지 않는다(이력은 남는다).
+  reuseResetAt?: number;
 }
 
 export type CaseAction =
@@ -70,7 +72,8 @@ export type CaseAction =
   | { type: "reopen"; requirementId: string; note: string; at: string }
   | { type: "add_requirement"; text: string }
   | { type: "edit_requirement"; requirementId: string; text: string }
-  | { type: "toggle_exclude"; requirementId: string };
+  | { type: "toggle_exclude"; requirementId: string }
+  | { type: "reanalyze" };
 
 function append(state: CaseState, entry: Omit<Confirmation, "id">): CaseState {
   return {
@@ -120,6 +123,8 @@ export function caseReducer(state: CaseState, action: CaseAction): CaseState {
         reuse: action.reuse,
         at: action.at,
       });
+    case "reanalyze":
+      return { ...state, reuseResetAt: state.confirmations.length };
     case "reopen":
       return append(state, {
         requirementId: action.requirementId,
@@ -189,9 +194,10 @@ export function confirmedVerdictOf(state: CaseState, requirementId: string): Con
 
 export function reuseOf(state: CaseState, requirementId: string): ReuseAcceptance | undefined {
   let result: ReuseAcceptance | undefined;
-  for (const entry of state.confirmations) {
-    if (entry.requirementId === requirementId && entry.kind === "reuse_recorded") result = entry.reuse;
-  }
+  const from = state.reuseResetAt ?? 0;
+  state.confirmations.forEach((entry, index) => {
+    if (index >= from && entry.requirementId === requirementId && entry.kind === "reuse_recorded") result = entry.reuse;
+  });
   return result;
 }
 

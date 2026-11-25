@@ -17,7 +17,7 @@ export default function HomePage() {
         description="내 검토 건의 판정 현황과 확정 진행을 한눈에 봅니다."
         action={
           <Link
-            href="/cases?new=1"
+            href="/reviews?new=1"
             className="inline-flex h-10 items-center gap-1.5 rounded-md bg-accent px-4 font-medium text-on-accent hover:opacity-90"
           >
             <PlusIcon width={16} height={16} />새 검토 건
@@ -47,7 +47,7 @@ export default function HomePage() {
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold">검토 건</h2>
-          <Link href="/cases" className="text-sm text-accent hover:underline">
+          <Link href="/reviews" className="text-sm text-accent hover:underline">
             전체 보기
           </Link>
         </div>

@@ -52,6 +52,11 @@ export function CaseWorkspace({
   const isCarryOver = item.kind === "carry_over";
   const rows = activeRequirements(state);
   const confirmedCount = rows.filter((req) => confirmedVerdictOf(state, req.id)).length;
+  // 다시 분석은 새 실행을 만든다. 예시 화면은 판정을 다시 내지 않고, 규칙대로 재사용 인정만 미입력으로 돌린다.
+  function reanalyze() {
+    dispatch({ type: "reanalyze" });
+    setNotice("다시 분석했어요. 재사용 인정 값은 미입력으로 돌아갔어요(이전 값은 확정 이력에 남아요).");
+  }
   const find = (id?: string) => state.requirements.find((req) => req.id === id);
   const selected = find(selectedId);
 
@@ -151,6 +156,7 @@ export function CaseWorkspace({
               onBulk={() => setBulkOpen(true)}
               onReuse={(id, value) => dispatch({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() })}
               onNotice={setNotice}
+              onReanalyze={reanalyze}
             />
           )}
           {tab === "outputs" && <OutputsTab state={state} />}

@@ -28,12 +28,13 @@ interface MatrixTabProps {
   onBulk: () => void;
   onReuse: (id: string, value: ReuseAcceptance) => void;
   onNotice: (message: string) => void;
+  onReanalyze: () => void;
 }
 
 const REUSE_OPTIONS: ReuseAcceptance[] = ["accepted", "rejected", "negotiating"];
 
 // REV-02c 3 대조 결과(= Compliance Matrix). 판정 칸과 재사용 인정 칸은 따로 둔다.
-export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice }: MatrixTabProps) {
+export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice, onReanalyze }: MatrixTabProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [exportPrompt, setExportPrompt] = useState<number | null>(null);
   const isCarryOver = kind === "carry_over";
@@ -87,7 +88,7 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
           </button>
           <button
             type="button"
-            onClick={() => onNotice("다시 분석은 새 문서가 있을 때 새 실행을 만들어요. 다시 분석하면 재사용 인정 값은 미입력으로 돌아가요(이전 값은 확정 이력에 남아요). 예시 화면에서는 동작하지 않아요.")}
+            onClick={onReanalyze}
             className="h-9 rounded-md border border-line px-3 text-[13px] hover:bg-bg"
           >
             다시 분석

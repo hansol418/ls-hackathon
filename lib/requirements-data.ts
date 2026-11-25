@@ -4,26 +4,42 @@ import type { Requirement } from "./types";
 export const exampleRequirements: Requirement[] = [
   {
     id: "R-1",
-    text: "절연저항 100 MΩ 이상 (1,000 VDC)",
+    text: "HV-LV 간·HV-HV 간 절연저항 100 MΩ 이상 (1,000 VDC)",
     origin: "ai",
     excluded: false,
     verdict: "satisfied",
     reasons: [],
     missing: [],
     matchConfidence: 0.96,
-    bulkExclude: [],
+    // 회로 쌍을 행마다 나눠 시험한 경우라 행을 합쳐 충족으로 본다. 합친 충족은 일괄 확정에서 뺀다.
+    bulkExclude: ["combined_rows"],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "4.2절",
-      quote: "Insulation resistance between HV and LV circuits shall be at least 100 MΩ at 1,000 V DC.",
-      marks: ["100 MΩ", "1,000 V DC"],
+      quote:
+        "Insulation resistance between HV and LV circuits and between HV circuits shall be at least 100 MΩ at 1,000 V DC.",
+      marks: ["between HV and LV circuits", "between HV circuits", "100 MΩ", "1,000 V DC"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 3",
-      quote: "절연저항 시험: 최소 610 MΩ (DC 1,000 V) 합격",
-      marks: ["610 MΩ", "1,000 V"],
-    },
+    testEvidence: [
+      {
+        testId: "T-03",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 3",
+        quote: "절연저항 시험 HV-LV 간: 최소 610 MΩ (DC 1,000 V) 합격",
+        marks: ["HV-LV 간", "610 MΩ", "1,000 V"],
+        covers: "HV-LV 회로 쌍, 1,000 V DC, 100 MΩ 이상",
+      },
+      {
+        testId: "T-18",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 18",
+        quote: "절연저항 시험 HV-HV 간: 최소 640 MΩ (DC 1,000 V) 합격",
+        marks: ["HV-HV 간", "640 MΩ", "1,000 V"],
+        covers: "HV-HV 회로 쌍, 1,000 V DC, 100 MΩ 이상",
+      },
+    ],
   },
   {
     id: "R-2",
@@ -41,12 +57,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "The relay shall withstand a dielectric test voltage of 3,000 Vrms for 1 minute without breakdown.",
       marks: ["3,000 Vrms", "1 minute"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 4",
-      quote: "내전압 시험 3,000 Vrms, 60 s 합격",
-      marks: ["3,000 Vrms", "60 s"],
-    },
+    testEvidence: [
+      {
+        testId: "T-04",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 4",
+        quote: "내전압 시험 3,000 Vrms, 60 s 합격",
+        marks: ["3,000 Vrms", "60 s"],
+      },
+    ],
   },
   {
     id: "R-3",
@@ -64,12 +84,17 @@ export const exampleRequirements: Requirement[] = [
       quote: "The unit shall operate within -40 to +85 °C.",
       marks: ["-40 to +85 °C"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 7",
-      quote: "고온 동작 시험 +85 ℃, 72 h, 시료 3개 — 합격",
-      marks: ["+85 ℃"],
-    },
+    testEvidence: [
+      {
+        testId: "T-07",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 7",
+        quote: "고온 동작 시험 +85 ℃, 72 h, 시료 3개 — 합격",
+        marks: ["+85 ℃"],
+        covers: "+85 ℃ 구간(요구 -40~+85 ℃ 중 저온 쪽은 시험 없음)",
+      },
+    ],
   },
   {
     id: "R-4",
@@ -79,7 +104,7 @@ export const exampleRequirements: Requirement[] = [
     verdict: "partial",
     reasons: ["below_criteria"],
     missing: [
-      { key: "voltage", min: 16, min_inclusive: false, max: 18, max_inclusive: true, unit: "V" },
+      { key: "applied_voltage", min: 16, min_inclusive: false, max: 18, max_inclusive: true, unit: "V" },
       { key: "duration", min: 30, min_inclusive: false, max: 60, max_inclusive: true, unit: "min" },
     ],
     matchConfidence: 0.9,
@@ -90,12 +115,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "Overvoltage: 18 V for 60 minutes shall not cause damage.",
       marks: ["18 V", "60 minutes"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 9",
-      quote: "과전압 시험 16 V, 30분 합격",
-      marks: ["16 V", "30분"],
-    },
+    testEvidence: [
+      {
+        testId: "T-09",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 9",
+        quote: "과전압 시험 16 V, 30분 합격",
+        marks: ["16 V", "30분"],
+      },
+    ],
   },
   {
     id: "R-5",
@@ -115,35 +144,46 @@ export const exampleRequirements: Requirement[] = [
       quote: "Vibration 10 to 1,000 Hz, 1.0 G, 8 h per axis (X, Y, Z).",
       marks: ["10 to 1,000 Hz", "1.0 G", "8 h per axis (X, Y, Z)"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 11",
-      quote: "진동 10~1,000 Hz, 1.0 G, Z축 8 h 합격",
-      marks: ["10~1,000 Hz", "1.0 G", "Z축 8 h"],
-    },
+    testEvidence: [
+      {
+        testId: "T-11",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 11",
+        quote: "진동 10~1,000 Hz, 1.0 G, Z축 8 h 합격",
+        marks: ["10~1,000 Hz", "1.0 G", "Z축 8 h"],
+      },
+    ],
   },
   {
     id: "R-6",
     text: "기계 수명 200,000회",
     origin: "ai",
     excluded: false,
-    verdict: "satisfied",
-    reasons: [],
-    missing: [],
+    verdict: "partial",
+    reasons: ["below_criteria"],
+    missing: [{ key: "operations", min: 100000, min_inclusive: false, max: 200000, max_inclusive: true, unit: "count" }],
+    explanation: "한 시험에 같이 걸리는 횟수 조건은 한 행이 다 덮어야 해요. 100,000회 행에 다른 행의 횟수를 더하지 않았어요.",
+    risk: "100,000회 초과 구간이 시험되지 않았는데 합쳐서 통과로 오해할 수 있어요.",
     matchConfidence: 0.91,
-    bulkExclude: ["combined_rows"],
+    bulkExclude: [],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "6.1절",
       quote: "Mechanical endurance: 200,000 operations minimum.",
       marks: ["200,000 operations"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 14~15 (두 행을 합침)",
-      quote: "기계 수명 100,000회 합격 / 기계 수명 추가 100,000회 합격",
-      marks: ["100,000회", "추가 100,000회"],
-    },
+    testEvidence: [
+      {
+        testId: "T-14",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 14",
+        quote: "기계 수명 100,000회 합격",
+        marks: ["100,000회"],
+        covers: "100,000회까지(요구 200,000회의 절반)",
+      },
+    ],
   },
   {
     id: "R-7",
@@ -161,12 +201,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "Breaking capacity: 400 A at 450 VDC, one operation.",
       marks: ["400 A", "450 VDC"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 17",
-      quote: "차단 시험 400 A, 450 Vdc, 1회 합격",
-      marks: ["400 A", "450 Vdc"],
-    },
+    testEvidence: [
+      {
+        testId: "T-17",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 17",
+        quote: "차단 시험 400 A, 450 Vdc, 1회 합격",
+        marks: ["400 A", "450 Vdc"],
+      },
+    ],
   },
   {
     id: "R-8",
@@ -202,12 +246,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "Contact resistance shall not exceed 100 mΩ.",
       marks: ["100 mΩ"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 5, 결과 칸",
-      quote: "접점 저항 시험 (결과 칸이 비어 있음)",
-      marks: [],
-    },
+    testEvidence: [
+      {
+        testId: "T-05",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 5, 결과 칸",
+        quote: "접점 저항 시험 (결과 칸이 비어 있음)",
+        marks: [],
+      },
+    ],
   },
   {
     id: "R-10",
@@ -225,12 +273,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "Environmental conditions per ISO 16750-4:2023, code G.",
       marks: ["ISO 16750-4:2023"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 머리글",
-      quote: "환경 조건: ISO 16750-4:2010 코드 G 적용",
-      marks: ["ISO 16750-4:2010"],
-    },
+    testEvidence: [
+      {
+        testId: "시트 DVP&R 머리글",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 머리글",
+        quote: "환경 조건: ISO 16750-4:2010 코드 G 적용",
+        marks: ["ISO 16750-4:2010"],
+      },
+    ],
   },
   {
     id: "R-11",
@@ -248,12 +300,17 @@ export const exampleRequirements: Requirement[] = [
       quote: "At least 6 samples shall be tested.",
       marks: ["6 samples"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 7",
-      quote: "시료 3개 — 합격",
-      marks: ["시료 3개"],
-    },
+    testEvidence: [
+      {
+        testId: "T-07",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 12",
+        quote: "내구 시험군 시료 3개 — 합격",
+        marks: ["시료 3개"],
+        covers: "시료 3개(요구 6개 이상)",
+      },
+    ],
   },
   {
     id: "R-12",
@@ -271,12 +328,16 @@ export const exampleRequirements: Requirement[] = [
       quote: "단자 체결 토크 3.5 N·m",
       marks: ["3.5 N·m"],
     },
-    testEvidence: {
-      doc: "기존 시험 결과(DVP&R)",
-      where: "시트 DVP&R 행 20",
-      quote: "단자 체결 토크 3.5 N·m 확인 합격",
-      marks: ["3.5 N·m"],
-    },
+    testEvidence: [
+      {
+        testId: "T-20",
+        result: "pass",
+        doc: "기존 시험 결과(DVP&R)",
+        where: "시트 DVP&R 행 20",
+        quote: "단자 체결 토크 3.5 N·m 확인 합격",
+        marks: ["3.5 N·m"],
+      },
+    ],
   },
 ];
 

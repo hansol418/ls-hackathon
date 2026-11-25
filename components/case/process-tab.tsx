@@ -1,37 +1,84 @@
 import { CheckIcon } from "../icons";
 import { exampleRun } from "@/lib/mock-run";
 
-const STEPS = [
-  "문서 읽기",
-  "요구·시험 항목 자르기",
-  "짝짓기(요구 ↔ 시험 항목)",
-  "규칙 판정",
-  "확인 필요 가리기",
+// 엔진 API는 단계별로 나뉜다(읽기 → 짝짓기 → 판정 → 설명). 요청마다 1분 안쪽이라 화면은 단계마다 진행을 보여 준다.
+type StepState = "done" | "running" | "waiting" | "failed";
+
+interface Step {
+  name: string;
+  doing: string;
+  state: StepState;
+  detail: string;
+}
+
+const EXAMPLE_STEPS: Step[] = [
+  { name: "문서 읽기", doing: "읽는 중", state: "done", detail: "요구 12개, 시험 항목 20개" },
+  { name: "짝 맞추기", doing: "짝 맞추는 중", state: "done", detail: "요구 12개 중 11개에 짝" },
+  { name: "판정", doing: "판정 중", state: "done", detail: "충족 4 · 부분 검증 5 · 누락 1 · 확인 필요 2" },
+  { name: "설명", doing: "설명 쓰는 중", state: "done", detail: "설명 7개 (규칙 결과에 없는 말은 버림)" },
 ];
 
-// REV-02f 처리 과정: 도구 내부 처리 단계와 연구원 확정 진행을 한 줄로 보여 준다.
-export function ProcessTab({ confirmed, total }: { confirmed: number; total: number }) {
+// 진행 중과 실패일 때의 모양을 보여 주는 예시. 실패하면 단계, 원인, 다시 시도 방법을 함께 알린다(Spec FR-052).
+const RUNNING_PREVIEW: Step[] = [
+  { ...EXAMPLE_STEPS[0], state: "done" },
+  { ...EXAMPLE_STEPS[1], state: "running", detail: "요구 7 / 12" },
+  { ...EXAMPLE_STEPS[2], state: "waiting", detail: "기다리는 중" },
+  { ...EXAMPLE_STEPS[3], state: "waiting", detail: "기다리는 중" },
+];
+const FAILED_PREVIEW: Step[] = [
+  { ...EXAMPLE_STEPS[0], state: "done" },
+  { ...EXAMPLE_STEPS[1], state: "failed", detail: "AI 호출이 시간 안에 끝나지 않았어요. 읽은 결과는 저장돼 있으니 짝 맞추기만 다시 시도해 주세요." },
+  { ...EXAMPLE_STEPS[2], state: "waiting", detail: "기다리는 중" },
+  { ...EXAMPLE_STEPS[3], state: "waiting", detail: "기다리는 중" },
+];
+
+const STATE_LABEL: Record<StepState, string> = { done: "완료", running: "진행 중", waiting: "대기", failed: "실패" };
+
+function StepMark({ step, index }: { step: Step; index: number }) {
+  const base = "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs";
+  if (step.state === "done") {
+    return (
+      <span className={`${base} bg-[var(--ok-bg)] text-[var(--ok-fg)]`}>
+        <CheckIcon width={14} height={14} />
+      </span>
+    );
+  }
+  if (step.state === "failed") return <span className={`${base} bg-[var(--missing-bg)] text-[var(--missing-fg)]`}>✕</span>;
+  if (step.state === "running") return <span className={`${base} num bg-accent-soft text-accent`}>{index + 1}</span>;
+  return <span className={`${base} num border border-line text-muted`}>{index + 1}</span>;
+}
+
+function StepList({ steps }: { steps: Step[] }) {
   return (
     <ol className="space-y-2">
-      {STEPS.map((step) => (
-        <li key={step} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--ok-bg)] text-[var(--ok-fg)]">
-            <CheckIcon width={14} height={14} />
-          </span>
-          <span className="flex-1">{step}</span>
-          <span className="text-xs text-muted">완료 (예시)</span>
+      {steps.map((step, index) => (
+        <li key={step.name} className="flex items-start gap-3 rounded-lg border border-line bg-surface p-3">
+          <StepMark step={step} index={index} />
+          <div className="min-w-0 flex-1">
+            <p>{step.state === "running" ? step.doing : step.name}</p>
+            <p className={`text-xs ${step.state === "failed" ? "text-[var(--missing-fg)]" : "text-muted"}`}>{step.detail}</p>
+          </div>
+          <span className="shrink-0 text-xs text-muted">{STATE_LABEL[step.state]}</span>
         </li>
       ))}
-      <li className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
-        <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs text-accent">
-          6
-        </span>
+    </ol>
+  );
+}
+
+// REV-02f 처리 과정: 엔진 4단계의 진행과 연구원 확정 진행을 한 화면에 보여 준다.
+export function ProcessTab({ confirmed, total }: { confirmed: number; total: number }) {
+  return (
+    <div className="space-y-4">
+      <StepList steps={EXAMPLE_STEPS} />
+      <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3">
+        <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs text-accent">5</span>
         <span className="flex-1">연구원 확정</span>
         <span className="num text-xs text-muted">
           {confirmed} / {total}건 확정
         </span>
-      </li>
-      <li className="rounded-lg border border-line bg-surface p-3 text-[13px]">
+      </div>
+
+      <section className="rounded-lg border border-line bg-surface p-3 text-[13px]">
         <p className="mb-2 font-medium">분석 실행 정보 (예시)</p>
         <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-muted">
           <dt>실행 시각</dt>
@@ -47,8 +94,18 @@ export function ProcessTab({ confirmed, total }: { confirmed: number; total: num
           <dt>AI 호출 시간</dt>
           <dd className="num">{exampleRun.calls.map((call) => `${call.step} ${call.seconds}초`).join(" · ")}</dd>
         </dl>
-        <p className="mt-2 text-xs text-muted">같은 규칙·지시문 버전이면 같은 입력에서 같은 판정이 나와요. 다시 분석하면 새 실행이 생겨요.</p>
-      </li>
-    </ol>
+        <p className="mt-2 text-xs text-muted">
+          같은 규칙·지시문 버전이면 같은 입력에서 같은 판정이 나와요. 다시 분석하면 새 실행이 생겨요.
+        </p>
+      </section>
+
+      <details className="rounded-lg border border-line bg-surface p-3 text-[13px]">
+        <summary className="cursor-pointer font-medium">진행 중·실패일 때 이렇게 보여요 (예시)</summary>
+        <p className="mb-2 mt-3 text-xs text-muted">분석 중 (요청마다 1분 안쪽)</p>
+        <StepList steps={RUNNING_PREVIEW} />
+        <p className="mb-2 mt-4 text-xs text-muted">실패했을 때</p>
+        <StepList steps={FAILED_PREVIEW} />
+      </details>
+    </div>
   );
 }

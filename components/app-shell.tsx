@@ -26,7 +26,7 @@ interface NavItem {
 // 메뉴는 docs/IA.md 3절 메뉴구조도와 같다. 관리는 관리자에게만 보인다.
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "홈", icon: <HomeIcon /> },
-  { href: "/cases", label: "검토 건", icon: <CasesIcon /> },
+  { href: "/reviews", label: "검토 건", icon: <CasesIcon /> },
   { href: "/history", label: "확정 이력", icon: <HistoryIcon /> },
   { href: "/criteria", label: "판정 기준표", icon: <CriteriaIcon /> },
   { href: "/admin/members", label: "관리", icon: <AdminIcon />, adminOnly: true },

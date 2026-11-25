@@ -75,6 +75,13 @@ export interface MatchCandidate {
   confidence: number;
 }
 
+// 시험 근거는 짝 시험 행마다 하나씩이다. 행마다 시험 번호, 합·불, 덮은 조건을 따로 보인다(엔진 matches 순서와 같게).
+export interface TestEvidence extends Evidence {
+  testId: string;
+  result: "pass" | "fail" | "not_recorded";
+  covers?: string; // 이 행이 덮은 조건 한 줄(예: "+85 ℃ 구간")
+}
+
 export interface Requirement {
   id: string;
   text: string;
@@ -89,7 +96,7 @@ export interface Requirement {
   engineNotes?: string[]; // 엔진 notes: 판단하지 못한 조건 메모(예: unit_unconvertible)
   candidates?: MatchCandidate[]; // 엔진 candidates: 채점용, 화면에 그리지 않는다
   requirementEvidence: Evidence;
-  testEvidence?: Evidence;
+  testEvidence?: TestEvidence[];
   note?: string;
   explanation?: string; // ERD verdicts.explanation: 판정 설명 한두 문장(분석 단계에서 붙음)
   risk?: string; // ERD verdicts.risk: 이대로 두면 생기는 위험 한 줄

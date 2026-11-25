@@ -31,7 +31,7 @@ export function CaseTable({ cases }: { cases: ReviewCase[] }) {
             return (
               <tr key={item.id} className="border-b border-line last:border-b-0 hover:bg-accent-soft">
                 <td className="h-10 px-4">
-                  <Link href={`/cases/${item.id}`} className="font-medium text-accent hover:underline">
+                  <Link href={`/reviews/${item.id}`} className="font-medium text-accent hover:underline">
                     {item.title}
                   </Link>
                 </td>

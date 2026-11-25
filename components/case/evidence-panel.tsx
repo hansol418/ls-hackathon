@@ -6,6 +6,7 @@ import { formatMissingCondition } from "@/lib/missing-condition";
 import { VerdictBadge } from "../verdict";
 import { ChatPanel } from "../chat-panel";
 import { BulkExcludeNote, HighlightedQuote, ReasonChips } from "./evidence-parts";
+import { TestEvidenceList } from "./test-evidence-list";
 
 type PanelTab = "evidence" | "chat";
 
@@ -96,16 +97,9 @@ export function EvidencePanel({
 
             <section>
               <h3 className="mb-1 text-xs text-muted">
-                시험 원문 ·{" "}
-                {requirement.testEvidence
-                  ? `${requirement.testEvidence.doc} ${requirement.testEvidence.where}`
-                  : "대응하는 시험 항목 없음"}
+                시험 원문 · {requirement.testEvidence?.length ? "짝 시험 행" : "대응하는 시험 항목 없음"}
               </h3>
-              {requirement.testEvidence ? (
-                <HighlightedQuote quote={requirement.testEvidence.quote} marks={requirement.testEvidence.marks} />
-              ) : (
-                <p className="rounded-md bg-bg p-3 text-muted">{requirement.note ?? "시험 원문이 없어요."}</p>
-              )}
+              <TestEvidenceList rows={requirement.testEvidence} note={requirement.note} />
             </section>
 
             {requirement.missing.length > 0 && (
