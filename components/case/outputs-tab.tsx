@@ -1,3 +1,4 @@
+import { formatMissingCondition } from "@/lib/missing-condition";
 import { REASON_LABEL, activeRequirements, currentVerdictOf, type CaseState } from "@/lib/case-state";
 import { VerdictBadge } from "../verdict";
 
@@ -30,8 +31,8 @@ export function OutputsTab({ state }: { state: CaseState }) {
                   <p className="text-xs text-muted">이유: {req.reasons.map((reason) => REASON_LABEL[reason]).join(", ")}</p>
                 )}
                 {req.missing.map((item) => (
-                  <p key={item.label} className="text-[13px]">
-                    빠진 조건: {item.label}
+                  <p key={formatMissingCondition(item)} className="text-[13px]">
+                    빠진 조건: {formatMissingCondition(item)}
                   </p>
                 ))}
                 <p className="text-[13px] text-muted">
@@ -52,7 +53,7 @@ export function OutputsTab({ state }: { state: CaseState }) {
           <ul className="list-disc space-y-1 pl-5">
             {gaps.map((req) => (
               <li key={req.id}>
-                {req.id}: {req.missing.length > 0 ? req.missing.map((item) => item.label).join(" / ") : "시험 항목 추가"}를
+                {req.id}: {req.missing.length > 0 ? req.missing.map(formatMissingCondition).join(" / ") : "시험 항목 추가"}를
                 채우는 시험 후보
               </li>
             ))}

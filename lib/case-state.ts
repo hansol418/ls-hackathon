@@ -30,9 +30,9 @@ export const PARTIAL_REASONS: Reason[] = [
 ];
 
 export const BULK_EXCLUDE_LABEL: Record<BulkExcludeReason, string> = {
-  low_match_confidence: "짝 확신도 0.8 미만",
-  multi_row_merge: "시험 여러 행을 합쳐 충족",
-  edition_value_compare: "규격판이 달라 값 비교로 충족",
+  confidence_below_threshold: "짝 확신도 0.8 미만",
+  combined_rows: "시험 여러 행을 합쳐 충족",
+  edition_value_compared: "규격판이 달라 값 비교로 충족",
   manual_requirement: "연구원이 추가한 요구",
 };
 

@@ -4,9 +4,9 @@ import type { ReviewCase, Verdict, VerdictCounts, WeeklyConfirmed } from "./type
 export const mockCases: ReviewCase[] = [
   {
     id: "rc-001",
-    title: "고객 A 신규 요구 (정격 200 A)",
+    title: "고객 A 신규 요구 (1,000 V급)",
     kind: "carry_over",
-    baseProduct: "예시 릴레이 100 A",
+    baseProduct: "EVR-M100 (1,000 V / 100 A급, 가상)",
     counts: { satisfied: 6, partial: 4, missing: 1, needs_review: 1 },
     confirmed: 0,
     updatedAt: "2026-11-25",
@@ -15,7 +15,7 @@ export const mockCases: ReviewCase[] = [
     id: "rc-002",
     title: "고객 B 전류 차단 요구",
     kind: "carry_over",
-    baseProduct: "예시 릴레이 100 A",
+    baseProduct: "EVR-M100 (1,000 V / 100 A급, 가상)",
     counts: { satisfied: 14, partial: 4, missing: 2, needs_review: 3 },
     confirmed: 23,
     updatedAt: "2026-11-24",

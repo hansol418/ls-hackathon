@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Requirement, Verdict } from "@/lib/types";
+import { formatMissingCondition } from "@/lib/missing-condition";
 import { VerdictBadge } from "../verdict";
 import { ChatPanel } from "../chat-panel";
 import { BulkExcludeNote, HighlightedQuote, ReasonChips } from "./evidence-parts";
@@ -98,7 +99,7 @@ export function EvidencePanel({
                 <h3 className="mb-1 text-xs text-muted">빠진 조건</h3>
                 <ul className="list-disc space-y-1 pl-5">
                   {requirement.missing.map((item) => (
-                    <li key={item.label}>{item.label}</li>
+                    <li key={formatMissingCondition(item)}>{formatMissingCondition(item)}</li>
                   ))}
                 </ul>
               </section>

@@ -18,14 +18,22 @@ export const mockMembers: Member[] = [
 
 export type EvidenceLevel = "confirmed" | "researched" | "assumed";
 
+// 판정 기준표 화면용 행. 값은 정현의 시드(PR #13, judgement_criteria_seed_v0.1.csv, GER-M100ST 열)를 그대로 옮겼다.
+export type PartFamily = "ev_relay" | "common" | "wiper_motor";
+
 export interface CriteriaRow {
   id: string;
-  partGroup: string;
+  partFamily: PartFamily;
   standard: string;
-  conditionKey: string;
-  range: string;
-  unit: string;
-  source: string;
+  clause: string; // 같은 시험의 조건들은 같은 조항으로 묶인다
+  conditionKey: string; // 조건 키 코드(temperature, voltage 등)
+  min?: number;
+  minInclusive?: boolean;
+  max?: number;
+  maxInclusive?: boolean;
+  value?: number;
+  unit: string; // 시드 단위 코드(degC, V, MOhm 등)
+  sourceUrl: string;
   level: EvidenceLevel;
   version: string;
 }
@@ -36,17 +44,45 @@ export const LEVEL_LABEL: Record<EvidenceLevel, string> = {
   assumed: "가정",
 };
 
-// 판정 기준표 1차 초안과는 별개의 예시 값이다. 실제 값은 정현이 시드로 넣는다.
+const LS_CATALOG = "LS e-Mobility HV DC Relay Catalog 2024-11";
+const LS_URL = "https://www.lsems.com/ko/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_241105.pdf";
+const SEED_VERSION = "v0.1-2026-11-25";
+
+type Range = Pick<CriteriaRow, "min" | "minInclusive" | "max" | "maxInclusive" | "value">;
+
+function relay(id: string, clause: string, conditionKey: string, unit: string, range: Range): CriteriaRow {
+  return {
+    id,
+    partFamily: "ev_relay",
+    standard: LS_CATALOG,
+    clause: `GER-M100ST: ${clause}`,
+    conditionKey,
+    unit,
+    sourceUrl: LS_URL,
+    level: "confirmed",
+    version: SEED_VERSION,
+    ...range,
+  };
+}
+
+const INSULATION = "Insulation resistance (HV-LV, HV-HV)";
+const DIELECTRIC = "Dielectric strength (HV-LV, HV-HV)";
+const VIBRATION = "Vibration functional";
+const LIFE = "Electrical life 50 A @800 VDC";
+
 export const mockCriteria: CriteriaRow[] = [
-  { id: "c1", partGroup: "EV 릴레이", standard: "제조사 카탈로그", conditionKey: "절연저항", range: "≥ 1,000", unit: "MΩ (500 VDC)", source: "카탈로그(예시)", level: "confirmed", version: "v0.1" },
-  { id: "c2", partGroup: "EV 릴레이", standard: "제조사 카탈로그", conditionKey: "내전압", range: "2,500", unit: "Vrms, 1분", source: "카탈로그(예시)", level: "confirmed", version: "v0.1" },
-  { id: "c3", partGroup: "EV 릴레이", standard: "ISO 16750-4", conditionKey: "동작 온도", range: "-40 ~ +85", unit: "℃", source: "규격 미리보기(예시)", level: "confirmed", version: "v0.1" },
-  { id: "c4", partGroup: "전장 공통", standard: "ISO 16750-2", conditionKey: "과전압", range: "18", unit: "V, 60분", source: "규격 미리보기(예시)", level: "confirmed", version: "v0.1" },
-  { id: "c5", partGroup: "EV 릴레이", standard: "ISO 16750-3", conditionKey: "진동", range: "10 ~ 1,000", unit: "Hz, 1.0 G, 축당 8 h", source: "검색 요약(예시)", level: "researched", version: "v0.1" },
-  { id: "c6", partGroup: "EV 릴레이", standard: "IEC 61810-1", conditionKey: "기계 수명", range: "≥ 200,000", unit: "회", source: "목록만 확인(예시)", level: "researched", version: "v0.1" },
-  { id: "c7", partGroup: "EV 릴레이", standard: "제조사 카탈로그", conditionKey: "차단 용량", range: "400 / 450", unit: "A / VDC, 1회", source: "카탈로그(예시)", level: "confirmed", version: "v0.1" },
-  { id: "c8", partGroup: "전장 공통", standard: "ISO 16750-4", conditionKey: "염수 분무", range: "96", unit: "h", source: "가정", level: "assumed", version: "v0.1" },
-  { id: "c9", partGroup: "전장 공통", standard: "고객 요구", conditionKey: "시료 수", range: "≥ 6", unit: "개", source: "가정", level: "assumed", version: "v0.1" },
+  relay("c1", INSULATION, "insulation_resistance", "MOhm", { min: 100, minInclusive: true }),
+  relay("c2", INSULATION, "voltage", "V", { value: 1000 }),
+  relay("c3", DIELECTRIC, "dielectric_voltage", "Vrms", { min: 3000, minInclusive: true }),
+  relay("c4", DIELECTRIC, "duration", "min", { min: 1, minInclusive: true }),
+  relay("c5", DIELECTRIC, "leakage_current", "mA", { value: 10 }),
+  relay("c6", VIBRATION, "vibration_freq", "Hz", { min: 10, minInclusive: true, max: 1000, maxInclusive: true }),
+  relay("c7", VIBRATION, "vibration_accel", "g", { min: 1.0, minInclusive: true }),
+  relay("c8", VIBRATION, "duration", "h", { min: 8, minInclusive: true }),
+  relay("c9", LIFE, "current", "A", { value: 50 }),
+  relay("c10", LIFE, "voltage", "V", { value: 800 }),
+  relay("c11", LIFE, "operations", "count", { min: 3000, minInclusive: true }),
+  relay("c12", "Ambient operating conditions", "temperature", "degC", { min: -40, minInclusive: true, max: 85, maxInclusive: true }),
 ];
 
 export interface HistoryEntry {

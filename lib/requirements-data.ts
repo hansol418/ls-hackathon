@@ -4,7 +4,7 @@ import type { Requirement } from "./types";
 export const exampleRequirements: Requirement[] = [
   {
     id: "R-1",
-    text: "절연저항 1,000 MΩ 이상 (500 VDC)",
+    text: "절연저항 100 MΩ 이상 (1,000 VDC)",
     origin: "ai",
     excluded: false,
     verdict: "satisfied",
@@ -15,37 +15,37 @@ export const exampleRequirements: Requirement[] = [
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "4.2절",
-      quote: "Insulation resistance shall be at least 1,000 MΩ at 500 VDC.",
-      marks: ["1,000 MΩ", "500 VDC"],
+      quote: "Insulation resistance between HV and LV circuits shall be at least 100 MΩ at 1,000 V DC.",
+      marks: ["100 MΩ", "1,000 V DC"],
     },
     testEvidence: {
       doc: "기존 시험 결과(DVP&R)",
       where: "시트 DVP&R 행 3",
-      quote: "절연저항 시험: 1,050 MΩ (500 VDC) 합격",
-      marks: ["1,050 MΩ", "500 VDC"],
+      quote: "절연저항 시험: 최소 610 MΩ (DC 1,000 V) 합격",
+      marks: ["610 MΩ", "1,000 V"],
     },
   },
   {
     id: "R-2",
-    text: "내전압 2,500 Vrms, 1분",
+    text: "내전압 3,000 Vrms, 1분",
     origin: "ai",
     excluded: false,
     verdict: "satisfied",
     reasons: [],
     missing: [],
     matchConfidence: 0.74,
-    bulkExclude: ["low_match_confidence"],
+    bulkExclude: ["confidence_below_threshold"],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "4.3절",
-      quote: "Dielectric strength: 2,500 Vrms for 1 minute without breakdown.",
-      marks: ["2,500 Vrms", "1 minute"],
+      quote: "The relay shall withstand a dielectric test voltage of 3,000 Vrms for 1 minute without breakdown.",
+      marks: ["3,000 Vrms", "1 minute"],
     },
     testEvidence: {
       doc: "기존 시험 결과(DVP&R)",
       where: "시트 DVP&R 행 4",
-      quote: "내전압 시험 2,500 Vrms, 60 s 합격",
-      marks: ["2,500 Vrms", "60 s"],
+      quote: "내전압 시험 3,000 Vrms, 60 s 합격",
+      marks: ["3,000 Vrms", "60 s"],
     },
   },
   {
@@ -55,7 +55,7 @@ export const exampleRequirements: Requirement[] = [
     excluded: false,
     verdict: "partial",
     reasons: ["condition_subset"],
-    missing: [{ label: "저온 쪽 -40 ℃ 이상 85 ℃ 미만 구간이 시험되지 않았어요" }],
+    missing: [{ key: "temperature", min: -40, min_inclusive: true, max: 85, max_inclusive: false, unit: "degC" }],
     matchConfidence: 0.93,
     bulkExclude: [],
     requirementEvidence: {
@@ -79,8 +79,8 @@ export const exampleRequirements: Requirement[] = [
     verdict: "partial",
     reasons: ["below_criteria"],
     missing: [
-      { label: "전압 18 V 요구인데 16 V로 시험했어요" },
-      { label: "시간 60분 요구인데 30분 시험했어요" },
+      { key: "voltage", min: 16, min_inclusive: false, max: 18, max_inclusive: true, unit: "V" },
+      { key: "duration", min: 30, min_inclusive: false, max: 60, max_inclusive: true, unit: "min" },
     ],
     matchConfidence: 0.9,
     bulkExclude: [],
@@ -104,7 +104,7 @@ export const exampleRequirements: Requirement[] = [
     excluded: false,
     verdict: "partial",
     reasons: ["condition_subset"],
-    missing: [{ label: "X축, Y축 진동 시험이 없어요(Z축만 시험)" }],
+    missing: [{ key: "axes", missing_items: ["X", "Y"] }],
     matchConfidence: 0.88,
     bulkExclude: [],
     requirementEvidence: {
@@ -129,7 +129,7 @@ export const exampleRequirements: Requirement[] = [
     reasons: [],
     missing: [],
     matchConfidence: 0.91,
-    bulkExclude: ["multi_row_merge"],
+    bulkExclude: ["combined_rows"],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "6.1절",
@@ -216,7 +216,7 @@ export const exampleRequirements: Requirement[] = [
     reasons: [],
     missing: [],
     matchConfidence: 0.87,
-    bulkExclude: ["edition_value_compare"],
+    bulkExclude: ["edition_value_compared"],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "3.1절",
@@ -237,7 +237,7 @@ export const exampleRequirements: Requirement[] = [
     excluded: false,
     verdict: "partial",
     reasons: ["insufficient_samples"],
-    missing: [{ label: "시료 6개 요구인데 3개로 시험했어요" }],
+    missing: [{ key: "sample_size", min: 3, min_inclusive: false, max: 6, max_inclusive: true, unit: "count" }],
     matchConfidence: 0.92,
     bulkExclude: [],
     requirementEvidence: {
@@ -279,6 +279,6 @@ export const exampleRequirements: Requirement[] = [
 ];
 
 export const exampleBaseDocs = [
-  { name: "예시 릴레이 100 A 시험 결과(DVP&R).xlsx", version: "Rev.C", items: 20 },
-  { name: "예시 릴레이 100 A 성적서.pdf", version: "2025-08", items: 9 },
+  { name: "EVR-M100 시험 결과(DVP&R).xlsx", version: "Rev.C", items: 20 },
+  { name: "EVR-M100 성적서.pdf", version: "2025-08", items: 9 },
 ];

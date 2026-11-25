@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { ConfirmedVerdict, MissingCondition, Reason, Requirement } from "@/lib/types";
+import { customMissing, formatMissingCondition } from "@/lib/missing-condition";
 import { CONFIRMED_LABEL, PARTIAL_REASONS, REASON_LABEL } from "@/lib/case-state";
 import { DialogButtons, DialogFrame } from "../dialog-frame";
 import { VerdictBadge } from "../verdict";
@@ -30,7 +31,7 @@ function ConfirmForm({
   const [reasons, setReasons] = useState<Reason[]>(
     requirement.verdict === "partial" ? requirement.reasons : [],
   );
-  const [checkedMissing, setCheckedMissing] = useState<string[]>(requirement.missing.map((item) => item.label));
+  const [checkedMissing, setCheckedMissing] = useState<string[]>(requirement.missing.map(formatMissingCondition));
   const [extraMissing, setExtraMissing] = useState("");
   const [note, setNote] = useState("");
 
@@ -44,8 +45,10 @@ function ConfirmForm({
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!verdict) return;
-    const missing = verdict === "satisfied" ? [] : checkedMissing.map((label) => ({ label }));
-    if (extraMissing.trim() && verdict !== "satisfied") missing.push({ label: extraMissing.trim() });
+    // 고른 항목은 엔진이 낸 모양 그대로 저장하고, 직접 적은 것만 목록형 한 칸으로 저장한다.
+    const missing: MissingCondition[] =
+      verdict === "satisfied" ? [] : requirement.missing.filter((item) => checkedMissing.includes(formatMissingCondition(item)));
+    if (extraMissing.trim() && verdict !== "satisfied") missing.push(customMissing(extraMissing.trim()));
     onSubmit({ verdict, reasons: needsReasons ? reasons : [], missing, note: note.trim() });
   }
 
@@ -108,17 +111,20 @@ function ConfirmForm({
         <fieldset>
           <legend className="mb-1 text-xs text-muted">빠진 조건</legend>
           <div className="space-y-1">
-            {requirement.missing.map((item) => (
-              <label key={item.label} className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={checkedMissing.includes(item.label)}
-                  onChange={() => setCheckedMissing((prev) => toggle(prev, item.label))}
-                />
-                {item.label}
-              </label>
-            ))}
+            {requirement.missing.map((item) => {
+              const label = formatMissingCondition(item);
+              return (
+                <label key={label} className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={checkedMissing.includes(label)}
+                    onChange={() => setCheckedMissing((prev) => toggle(prev, label))}
+                  />
+                  {label}
+                </label>
+              );
+            })}
           </div>
           <input
             value={extraMissing}
