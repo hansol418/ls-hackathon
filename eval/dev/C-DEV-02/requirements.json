@@ -397,7 +397,7 @@
      "unit": "A"
     },
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 800,
      "max": 800,
      "unit": "V"
@@ -429,7 +429,7 @@
      "unit": "A"
     },
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 450,
      "max": 450,
      "unit": "V"
