@@ -8,7 +8,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from typing import TypeVar
 
-from engine.usecases.ports import TextChunk
+from engine.usecases.ports import ProviderLog, TextChunk
 
 In = TypeVar("In")
 Out = TypeVar("Out")
@@ -31,14 +31,21 @@ def make_batches(chunks: Sequence[TextChunk], batch_size: int) -> list[list[Text
 
 
 def _clause_units(chunks: Sequence[TextChunk]) -> list[list[TextChunk]]:
-    """이어진 조각의 절 번호가 같으면 한 덩어리. 절 번호가 없는 조각(머리말, 표 행)은 하나씩."""
+    """같은 절 번호의 조각은 문서 어디에 있든 한 덩어리(처음 나온 자리 순서). 절 번호가 없는 조각(머리말, 표 행)은 하나씩.
+
+    요구 문서 끝의 검증 방법 대조표가 본문 조항과 같은 번호로 떨어져 나오는 양식이 있다(C-DEV-03). 통째로 읽을 때처럼
+    AI가 둘을 한 요구사항으로 합치려면 같은 묶음에 있어야 한다."""
     units: list[list[TextChunk]] = []
+    by_section: dict[str, list[TextChunk]] = {}
     for chunk in chunks:
         section = chunk.location.section
-        if units and section is not None and units[-1][-1].location.section == section:
-            units[-1].append(chunk)
-        else:
+        if section is None:
             units.append([chunk])
+        elif section in by_section:
+            by_section[section].append(chunk)
+        else:
+            by_section[section] = [chunk]
+            units.append(by_section[section])
     return units
 
 
@@ -49,3 +56,13 @@ def run_in_order(items: Sequence[In], work: Callable[[In], Out], max_parallel: i
     with ThreadPoolExecutor(max_workers=min(max_parallel, len(items))) as pool:
         jobs = [pool.submit(work, item) for item in items]
         return [job.result() for job in jobs]
+
+
+def run_stage(items: Sequence[In], work: Callable[[In], Out], providers: ProviderLog | None, max_parallel: int) -> list[Out]:
+    """나눠 부른 한 단계. 도중에 제공사가 바뀌어 결과가 섞였으면 단계를 다시 돌린다(FR-113). 전환은 머무르므로
+    두 번째에는 모두 바뀐 제공사로 나온다."""
+    mark = providers.mark() if providers else 0
+    results = run_in_order(items, work, max_parallel)
+    if providers and providers.mixed_since(mark):
+        results = run_in_order(items, work, max_parallel)
+    return results

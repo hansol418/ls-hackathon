@@ -61,7 +61,8 @@ def run_case(
     request, reader = (text_inputs if from_text else file_inputs)(case_dir, case)
     timed = asker if isinstance(asker, TimedAsker) else TimedAsker(asker)
     cache = FileTestItemCache(cache_dir) if cache_dir else None
-    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, cache_tag(asker))
+    providers = asker if hasattr(asker, "mixed_since") else None
+    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, cache_tag(asker), providers)
     started = time.perf_counter()
     judged = analyze(request, ports, explain=False)
     to_verdicts = time.perf_counter() - started

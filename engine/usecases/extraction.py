@@ -10,10 +10,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from engine.domain.models import Requirement, TestItem
+from engine.usecases.batching import make_batches, run_stage
 from engine.usecases.ports import DocumentInput, EnginePorts, ExtractedTestItem, TextChunk
 from engine.usecases.records import AnalysisRequest, DocumentError, RequirementRecord, TestItemRecord, call_ai
 
 _Read = tuple[list[TextChunk], DocumentError | None]
+
+# 묶음 하나에 넣는 문서 조각 수와 동시에 부르는 AI 호출 수(엔진 속도 2차 FR-101, NFR-101).
+# 3은 2026-11-25 로컬 실측(2·3·4·6·8 비교)에서 정답을 지키며 가장 빨랐다. 2는 C-DEV-02에서 1건 틀렸다.
+READ_BATCH_SIZE = 3
+MAX_PARALLEL_AI = 8
 
 
 def extract_all(
@@ -46,7 +52,7 @@ def _requirements_of(ports: EnginePorts, document: DocumentInput) -> tuple[tuple
     chunks, error = _read(ports, document)
     if not chunks:
         return (), error
-    extracted = call_ai("extract", lambda: ports.extractor.extract_requirements(chunks))
+    extracted = _extract_in_batches(ports, chunks, ports.extractor.extract_requirements)
     records = tuple(
         RequirementRecord(Requirement(f"R-{n:03d}", item.conditions, "ai", item.text_original), item.source, item.category, item.language)
         for n, item in enumerate(extracted, start=1)
@@ -62,10 +68,17 @@ def _test_items_of(ports: EnginePorts, document: DocumentInput) -> tuple[list[Ex
     chunks, error = _read(ports, document)
     if not chunks:
         return [], error
-    extracted = call_ai("extract", lambda: ports.extractor.extract_test_items(chunks))
+    extracted = _extract_in_batches(ports, chunks, ports.extractor.extract_test_items)
     if ports.test_cache:
         ports.test_cache.put(key, extracted)
     return list(extracted), error
+
+
+def _extract_in_batches(ports: EnginePorts, chunks: Sequence[TextChunk], extract) -> list:
+    """조각을 묶음으로 나눠 동시에 뽑고 문서 순서대로 합친다. 묶음 하나라도 실패하면 읽기 전체가 실패한다(FR-106)."""
+    batches = make_batches(chunks, READ_BATCH_SIZE)
+    per_batch = call_ai("extract", lambda: run_stage(batches, extract, ports.providers, MAX_PARALLEL_AI))
+    return [item for items in per_batch for item in items]
 
 
 def _restamp(item: ExtractedTestItem, document: DocumentInput) -> ExtractedTestItem:

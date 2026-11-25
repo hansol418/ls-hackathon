@@ -60,10 +60,21 @@ def test_chunks_without_clause_number_are_separate_units():
     assert make_batches(chunks, 2) == [chunks[:2], chunks[2:]]
 
 
-def test_same_clause_only_groups_when_adjacent():
+def test_same_clause_far_apart_goes_to_the_same_batch():
+    """요구 문서 끝의 검증 방법 대조표(3.2.1 | Coil | Test)가 본문 조항과 떨어져 있다(C-DEV-03, 2026-11-25 실측).
+    다른 묶음에 들어가면 AI가 값 없는 요구사항을 하나 더 뽑아 확인 필요(값 없음)가 쏟아졌다."""
+    body = [chunk(0, "3.2.1"), chunk(1, "3.3.1"), chunk(2, "3.4.1")]
+    table = [chunk(3), chunk(4, "3.2.1"), chunk(5, "3.3.1"), chunk(6, "3.4.1")]
+    batches = make_batches(body + table, 2)
+    for clause in ("3.2.1", "3.3.1", "3.4.1"):
+        holding = [b for b in batches if any(c.location.section == clause for c in b)]
+        assert len(holding) == 1
+    assert sorted(id(c) for c in flat(batches)) == sorted(id(c) for c in body + table)
+
+
+def test_clause_order_follows_first_appearance():
     chunks = [chunk(0, "4.1"), chunk(1, "4.2"), chunk(2, "4.1")]
-    assert flat(make_batches(chunks, 1)) == chunks
-    assert len(make_batches(chunks, 1)) == 3
+    assert flat(make_batches(chunks, 1)) == [chunks[0], chunks[2], chunks[1]]
 
 
 def test_batch_size_below_one_is_rejected():

@@ -71,7 +71,7 @@ def engine_ports() -> tuple[EnginePorts, FallbackAsker]:
     asker = build_asker()
     ports = EnginePorts(
         FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
-        build_test_cache(), cache_tag(asker),
+        build_test_cache(), cache_tag(asker), providers=asker,
     )
     return ports, asker
 

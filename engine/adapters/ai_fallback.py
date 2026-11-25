@@ -4,6 +4,7 @@
 넘어간 뒤에는 돌아가지 않고 어느 제공사를 썼는지(providers_used)를 결과에 남긴다(정현 C1 요청).
 """
 
+import threading
 from collections.abc import Callable
 
 from engine.usecases.ports import AiCredentialFailed
@@ -15,7 +16,8 @@ class FallbackAsker:
     def __init__(self, primary: Asker, secondary: Asker | None) -> None:
         self.primary, self.secondary = primary, secondary
         self.switch_reason: str | None = None
-        self._used: list[str] = []
+        self._calls: list[str] = []  # 성공한 호출마다 쓴 제공사. 나눠 부르는 호출이 동시에 기록한다
+        self._lock = threading.Lock()
 
     def __call__(self, prompt: tuple[str, str], schema: dict) -> dict:
         if self.switch_reason is None:
@@ -28,11 +30,19 @@ class FallbackAsker:
         return self._record(self.secondary, prompt, schema)
 
     def providers_used(self) -> tuple[str, ...]:
-        return tuple(self._used)
+        with self._lock:
+            return tuple(dict.fromkeys(self._calls))
+
+    def mark(self) -> int:
+        with self._lock:
+            return len(self._calls)
+
+    def mixed_since(self, mark: int) -> bool:
+        with self._lock:
+            return len(set(self._calls[mark:])) > 1
 
     def _record(self, asker: Asker, prompt: tuple[str, str], schema: dict) -> dict:
         reply = asker(prompt, schema)
-        label = getattr(asker, "label", type(asker).__name__)
-        if label not in self._used:
-            self._used.append(label)
+        with self._lock:
+            self._calls.append(getattr(asker, "label", type(asker).__name__))
         return reply
