@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { HistoryEntry } from "@/lib/mock-admin";
-import { listHistory } from "@/lib/store/supabase-admin";
+import { mockHistory, type HistoryEntry } from "@/lib/mock-admin";
 import { DialogButtons, DialogFrame } from "./dialog-frame";
 import { PageHeader } from "./card";
-import { useLoaded } from "./use-loaded";
 
 const KIND_LABEL: Record<HistoryEntry["kind"], string> = {
   verdict_confirmed: "판정 확정",
@@ -20,8 +18,7 @@ export function HistoryView() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<HistoryEntry | undefined>();
 
-  const { data, error } = useLoaded(listHistory);
-  const rows = (data ?? []).filter((entry) => filter === "all" || entry.kind === filter);
+  const rows = mockHistory.filter((entry) => filter === "all" || entry.kind === filter);
   const filters: Array<[Filter, string]> = [
     ["all", "전체"],
     ["verdict_confirmed", "판정 확정"],
@@ -49,9 +46,6 @@ export function HistoryView() {
         ))}
       </div>
 
-      {error && (
-        <p role="alert" className="mb-3 rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">{error}</p>
-      )}
       <div className="overflow-x-auto card">
         <table className="w-full min-w-[720px] border-collapse text-[13px]">
           <thead>
@@ -67,7 +61,7 @@ export function HistoryView() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={5} className="h-24 text-center text-muted">
-                  {data === null && !error ? "확정 이력을 불러오는 중…" : "이 종류의 기록이 아직 없어요."}
+                  이 종류의 기록이 아직 없어요.
                 </td>
               </tr>
             )}

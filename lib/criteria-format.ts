@@ -7,15 +7,33 @@ export const PART_FAMILY_LABEL: Record<PartFamily, string> = {
 };
 
 // 시드 조건 키 코드 → 화면 글자(코드는 작게 함께 보여 준다)
+// 이름은 판정 기준서 4-1절 키 표·정답셋-모양 4.1절과 같게 쓴다. 아래 옛 이름(voltage 등)은 예전 시드·예시 데이터용으로 남겨 둔다.
 export const CONDITION_KEY_LABEL: Record<string, string> = {
   temperature: "온도",
-  voltage: "전압",
+  humidity: "습도",
+  supply_voltage: "공급 전압",
+  coil_voltage: "코일 전압",
+  applied_voltage: "인가 전압",
   current: "전류",
   duration: "시간",
-  operations: "횟수",
+  cycles: "사이클 수",
+  operations: "개폐 횟수",
+  sample_size: "시료 수",
+  acceleration: "가속도",
+  frequency: "주파수",
+  pulse_duration: "펄스 폭",
+  field_strength: "전계 강도",
   insulation_resistance: "절연저항",
-  dielectric_voltage: "내전압",
   leakage_current: "누설전류",
+  contact_voltage_drop: "접점 전압 강하",
+  pickup_voltage: "동작 전압",
+  operate_time: "동작 시간",
+  release_time: "복귀 시간",
+  noise: "소음",
+  axes_count: "축 수",
+  transient_emission_voltage: "과도 방출 전압",
+  voltage: "전압",
+  dielectric_voltage: "내전압",
   vibration_freq: "진동 주파수",
   vibration_accel: "진동 가속도",
 };
@@ -26,6 +44,15 @@ const UNIT_LABEL: Record<string, string> = {
   count: "회",
   min: "분",
   h: "시간",
+  V: "V",
+  A: "A",
+  ms: "ms",
+  s: "초",
+  mA: "mA",
+  pctRH: "%RH",
+  m_s2: "m/s²",
+  "V/m": "V/m",
+  dBA: "dB(A)",
 };
 
 export function unitLabel(unit: string): string {

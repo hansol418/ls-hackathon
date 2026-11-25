@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getAdminOverview, listCriteria } from "@/lib/store/supabase-admin";
 import { AdminIcon, CriteriaIcon, HistoryIcon } from "./icons";
 import { AdminDashboard } from "./admin-dashboard";
 import { useRole } from "./role-context";
-import { useLoaded } from "./use-loaded";
+import { useAdminOverview } from "./use-admin-overview";
 
 // 홈은 역할마다 다르다(IA: 관리자는 시스템 관리자라 남의 검토 건·문서·판정을 보지 않는다).
 // 연구원은 자기 검토 건의 현황을, 관리자는 구성원과 판정 기준표 현황을 본다.
@@ -26,8 +25,8 @@ function AdminStat({ label, value, hint, icon, href }: { label: string; value: s
 }
 
 function AdminHome() {
-  const { data: criteria } = useLoaded(listCriteria);
-  const { data: overview, error } = useLoaded(getAdminOverview);
+  const { overview, error } = useAdminOverview();
+  const criteria = overview?.criteria;
   const members = overview?.members;
   const shown = (value: number | undefined) => (value === undefined ? "-" : `${value}명`);
   return (
@@ -50,8 +49,8 @@ function AdminHome() {
         <AdminStat label="관리자" value={shown(members?.admin)} hint={members ? `비활성 ${members.inactive}명 · 확정 이력은 그대로 남아요` : "불러오는 중…"} icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
         <AdminStat
           label="판정 기준표"
-          value={criteria?.[0]?.version.split("-")[0] ?? "-"}
-          hint={criteria ? `${criteria.length}행 · 읽기 전용` : "불러오는 중…"}
+          value={criteria?.version ? criteria.version.split("-")[0] : "-"}
+          hint={criteria ? `${criteria.rows}행 · 읽기 전용` : "불러오는 중…"}
           icon={<CriteriaIcon width={18} height={18} />}
           href="/criteria"
         />

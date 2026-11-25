@@ -25,9 +25,10 @@ begin
     order by c.requirement_id, c.confirmed_at desc
   ),
   ai_verdict as (
+    -- 가장 최근 *성공한* 실행의 판정(다시 분석이 실패하거나 진행 중이어도 현재 판정이 흔들리지 않게)
     select distinct on (v.requirement_id) v.requirement_id, v.verdict
     from public.verdicts v
-    join public.analysis_runs r on r.id = v.run_id
+    join public.analysis_runs r on r.id = v.run_id and r.status = 'succeeded'
     order by v.requirement_id, r.started_at desc
   ),
   current_verdict as (
@@ -82,6 +83,12 @@ begin
       'partial',      (select count(*) from current_verdict where verdict = 'partial'),
       'missing',      (select count(*) from current_verdict where verdict = 'missing'),
       'needs_review', (select count(*) from current_verdict where verdict = 'needs_review')
+    ),
+    'criteria', jsonb_build_object(
+      -- 판정 기준표: 가장 새 판(이름이 v0.N-날짜 꼴이라 글자 순서가 새 순서)의 이름과 행 수
+      'version', (select max(version_label) from public.judgement_criteria),
+      'rows',    (select count(*) from public.judgement_criteria
+                  where version_label = (select max(version_label) from public.judgement_criteria))
     ),
     'weekly', (
       select coalesce(jsonb_agg(jsonb_build_object(
