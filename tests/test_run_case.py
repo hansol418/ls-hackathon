@@ -4,6 +4,7 @@
 """
 
 import json
+import re
 from pathlib import Path
 
 from engine.adapters.ai_fallback import FallbackAsker
@@ -24,13 +25,20 @@ class FixtureAsker:
     def __call__(self, prompt, schema):
         properties = schema["properties"]
         if "requirements" in properties and "chunk_index" in properties["requirements"]["items"]["properties"]:
-            return {"requirements": [self._row(i, r, {"category": r["category"], "language": "en"})
-                                     for i, r in enumerate(_read("requirements.json"))]}
+            return {"requirements": self._rows_for(prompt[1], _read("requirements.json"),
+                                                   lambda r: {"category": r["category"], "language": "en"})}
         if "test_items" in properties:
-            return {"test_items": [self._row(i, t, {"result": t["result"]}) for i, t in enumerate(_read("test_items.json"))]}
+            return {"test_items": self._rows_for(prompt[1], _read("test_items.json"), lambda t: {"result": t["result"]})}
         if "requirements" in properties:
             return {"requirements": [{"requirement_id": f"R-{n:03d}", "candidates": []} for n in range(1, 12)]}
         return {"text": "", "risk": "", "supplementary_test": []}
+
+    @classmethod
+    def _rows_for(cls, user_prompt, rows, extra):
+        """나눠 읽기(엔진 속도 2차)로 묶음마다 받은 조각에만 답한다. 조각 원문이 시험 데이터 문장과 같다."""
+        by_text = {row["text_original"]: row for row in rows}
+        blocks = re.findall(r"\[chunk_index (\d+)\]\n(.*?)(?=\n\n\[chunk_index |\Z)", user_prompt, re.S)
+        return [cls._row(int(i), by_text[text], extra(by_text[text])) for i, text in blocks if text in by_text]
 
     @staticmethod
     def _row(index, raw, extra):

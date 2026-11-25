@@ -2,7 +2,8 @@
 
 from engine.domain.units import known_condition_keys
 
-PROMPT_VERSION = "0.4.0"  # 0.2.0: 규격 {id, edition, code}, 0.3.0: 시험 번호 label, 0.4.0: 축 방향 부호 유지(2026-11-25)
+PROMPT_VERSION = "0.5.0"  # 0.2.0: 규격 {id, edition, code}, 0.3.0: 시험 번호 label, 0.4.0: 축 방향 부호 유지,
+# 0.5.0: 인가·공급 전압 구분, 검증 방법 대조표 행은 새 요구가 아님(나눠 읽기, 2026-11-25)
 CATEGORIES = ["electrical", "performance", "durability_env", "mechanical", "certification"]
 
 
@@ -29,6 +30,7 @@ CONDITION_SCHEMA = {
 _CONDITION_RULES = (
     "조건은 숫자와 단위로 적는다. 범위는 min·max, 값 하나는 min만(최대 이하 조건은 max만) 적는다. "
     "단위는 원문 기호 그대로(°C, h, min, V, VDC, Vrms, MΩ, A, mA, µA, G, Hz, ms). 교류 실효값은 Vrms, 직류는 VDC로 구분한다. "
+    "시험에서 걸어 주는 전압(차단·투입·내전압·과전압·절연 측정 전압)은 key=applied_voltage, 제품이 동작하는 전원 전압 범위만 key=supply_voltage. "
     "축·방향 목록은 key=axes. 원문의 부호를 지우지 말고 그대로 적는다: 축만 정하면 [\"X\",\"Y\",\"Z\"], "
     "방향을 정하면 [\"+X\",\"-X\"]나 [\"±X\",\"±Y\",\"±Z\"](6방향), 한쪽만 했으면 [\"+X\",\"+Y\",\"+Z\"]. 검증 방법은 key=verification_method, value=test/analysis/inspection. "
     "규격은 key=standard, value=규격 번호(\"ISO 16750-4\"), edition=판 연도(\"2023\", 원문에 없으면 null), code=규격 안의 코드(\"G\", 없으면 null). "
@@ -38,7 +40,10 @@ _CONDITION_RULES = (
 EXTRACT_REQUIREMENTS_SYSTEM = (
     "너는 자동차 부품 고객 요구 문서에서 요구사항을 뽑는 도구다. 각 문서 조각(chunk_index)에서 검증해야 할 요구를 하나씩 뽑는다. "
     "text_original은 조각 원문에서 그대로 잘라 온 문장이어야 한다(고치거나 번역하지 않는다). "
-    "category는 electrical/performance/durability_env/mechanical/certification 중 하나, language는 en 또는 ko. " + _CONDITION_RULES
+    "category는 electrical/performance/durability_env/mechanical/certification 중 하나, language는 en 또는 ko. "
+    "조항 번호·제목과 검증 방법(Test/Analysis/Inspection)만 적힌 행(검증 방법 대조표)은 새 요구사항이 아니다. "
+    "같은 입력에 같은 번호의 조항 본문이 있으면 그 요구사항의 conditions에 verification_method를 더하고, 대조표 행은 따로 뽑지 않는다. "
+    + _CONDITION_RULES
 )
 
 EXTRACT_TESTS_SYSTEM = (
