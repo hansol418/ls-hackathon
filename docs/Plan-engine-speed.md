@@ -67,8 +67,8 @@ DB 변경 없음. 성적서 저장소(`test_item_extractions`)는 열쇠에 지�
 시험 먼저: `test_batching.py`에 조각 0·1·기준과 같은 수·기준+1, 같은 절이 이어진 조각, 절 없는 조각, 모은 순서·`chunk_index` 되돌리기, 묶음 하나 실패 시 예외. 실패를 확인한 뒤 `batching.py`를 만든다.
 **끝 확인:** `pytest tests/test_batching.py` 통과, 아키텍처 시험 통과.
 
-### 단계 B: 문서 나눠 읽기 (FR-101·105·106 / SC-102, SC-104 일부)
-시험 먼저: `test_analyze_usecase.py`에 가짜 AI로 "묶음마다 한 번 호출, 결과 순서·번호 보존, 두 번째 묶음 실패면 AI_FAILED". `FallbackAsker`의 쓴 제공사 목록에 잠금을 더한다(동시 기록 시험 먼저). 로컬에서 묶음 기준 4·6·8로 C-DEV-02를 `run_case --no-cache`로 재서 기준을 고른다.
+### 단계 B: 문서 나눠 읽기 (FR-101·105·106·113 / SC-102, SC-109, SC-104 일부)
+시험 먼저: `test_analyze_usecase.py`에 가짜 AI로 "묶음마다 한 번 호출, 결과 순서·번호 보존, 두 번째 묶음 실패면 AI_FAILED". `FallbackAsker`의 쓴 제공사 목록에 잠금을 더한다(동시 기록 시험 먼저). **FR-113:** `FallbackAsker`가 호출마다 쓴 제공사를 기록하고, usecase는 단계 시작 때 기록 위치를 표시해 두었다가 단계가 끝난 뒤 그 사이에 두 제공사가 섞였으면 단계를 다시 돌린다(전환은 머무르므로 두 번째는 모두 대체 제공사). usecase는 이 기록을 `ports.py`의 작은 인터페이스로만 안다(제공사 이름·SDK를 모름). 로컬에서 묶음 기준 4·6·8로 C-DEV-02를 `run_case --no-cache`로 재서 기준을 고른다.
 **끝 확인:** 시험 통과, 로컬 측정표(묶음 기준별 읽기 시간).
 
 ### 단계 C: 짝 맞추기 나눠 동시에 (FR-107 / SC-103)
@@ -100,6 +100,7 @@ C-15는 이미 개발용 정답(C-DEV-02, 충족)에 있어 그것이 "먼저 �
 | SC-106 | 배포 주소 요구만 읽기 2회 | 단계 F 측정표 | 수작업 |
 | SC-107 | 따로 읽기 합침 = 한 번에 읽기, 기존 요청 | `test_api_analyze.py` | 자동 |
 | SC-108 | 회귀 | 전체 pytest, lint, build, health, `test_judge_determinism.py` | 자동 |
+| SC-109 | 가짜 AI 제공사 전환 중 섞임 | `test_analyze_usecase.py`, `test_ai_adapters.py` | 자동 |
 
 - **먼저 실패해야 하는 시험:** 단계 A·B·C·E의 새 시험(구현 전 실행해 실패 확인).
 - **AI 비용:** 실제 호출은 단계 B 측정, 단계 D(4회), 단계 F(배포 6회 안팎)에서만.
