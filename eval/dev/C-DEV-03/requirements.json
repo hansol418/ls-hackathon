@@ -353,6 +353,44 @@
    "evidence_source": "RS"
   },
   {
+   "requirement_id": "3.5.4",
+   "category": "electrical",
+   "text_original": "Electrical life at rated current. The relay shall perform 3,000 operations at 50 A, 1,000 V DC on 3 samples without failure.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.5.4",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "value": 50,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "value": 1000,
+     "unit": "V"
+    },
+    {
+     "key": "sample_size",
+     "min": 3,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
    "requirement_id": "3.6.1",
    "category": "durability_env",
    "text_original": "Humidity. The relay shall operate at a relative humidity of 5 % to 95 %.",
