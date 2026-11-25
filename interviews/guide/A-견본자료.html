@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>인터뷰 견본 자료</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm; }
+  @page wide { size: A4 landscape; margin: 10mm; }
+  body { font-family: "Malgun Gothic", sans-serif; color: #111; background: #fff; margin: 0; }
+  .page { page-break-after: always; padding: 4mm 0; }
+  .page:last-child { page-break-after: auto; }
+  .wide { page: wide; }
+  .label { font-size: 9pt; color: #666; border: 1px solid #aaa; display: inline-block; padding: 1px 6px; margin-bottom: 8px; }
+  .spec { font-family: "Times New Roman", serif; font-size: 11pt; line-height: 1.45; }
+  .spec h1 { font-size: 15pt; margin: 4px 0; }
+  .spec .meta { font-size: 10pt; border-top: 2px solid #111; border-bottom: 1px solid #111; padding: 4px 0; margin-bottom: 12px; }
+  .spec h2 { font-size: 12pt; margin: 14px 0 6px; }
+  .req { margin: 0 0 10px; }
+  .req b { font-family: Consolas, monospace; font-size: 10pt; }
+  .field { margin-left: 16px; }
+  .redact { background: #111; color: #111; padding: 0 3px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #555; padding: 3px 5px; vertical-align: top; }
+  th { background: #e8e8e8; }
+  .spec table { font-size: 10pt; width: 80%; }
+  .dvpr { font-size: 8.5pt; }
+  .dvpr .head td { border: none; padding: 1px 4px; font-size: 9.5pt; }
+  .dvpr h1 { font-size: 13pt; margin: 2px 0 6px; }
+  @media screen { body { max-width: 1100px; margin: 16px auto; padding: 0 16px; } .page { border-bottom: 2px dashed #bbb; margin-bottom: 24px; } }
+</style>
+</head>
+<body>
+
+<!-- 1장: 고객 A (요구 ID + 설명, 검증 칸 없음) -->
+<section class="page">
+  <div class="label">견본 1 · 인터뷰용 합성 자료 (실제 회사·제품 아님)</div>
+  <div class="spec">
+    <h1>OEM A — Component Technical Specification</h1>
+    <div class="meta">Document No. CTS-A-0001 &nbsp;&nbsp; Rev. B &nbsp;&nbsp; Part: <span class="redact">██████████████</span></div>
+
+    <h2>3 Requirements</h2>
+
+    <div class="req"><b>[REQ_A_ENV_010]</b> Operating temperature
+      <div class="field">Description: The component shall operate within specification over an ambient temperature range of −40 °C to +85 °C (ISO 16750-4 code G).</div>
+      <div class="field">Rationale: Installation in the instrument panel.</div>
+      <div class="field">Dependencies: REQ_A_ELE_001</div></div>
+
+    <div class="req"><b>[REQ_A_ENV_011]</b> Low-temperature storage
+      <div class="field">Description: The component shall survive storage at −40 °C for 24 h without damage.</div></div>
+
+    <div class="req"><b>[REQ_A_ENV_012]</b> Damp heat, steady state
+      <div class="field">Description: The component shall withstand constant damp heat of 65 °C / 93 %RH for 751 h.</div></div>
+
+    <div class="req"><b>[REQ_A_ELE_020]</b> Long-term overvoltage
+      <div class="field">Description: The component shall withstand 18 V for 60 min at Tmax − 20 °C without damage. Functional status after test: A.</div></div>
+
+    <div class="req"><b>[REQ_A_MECH_040]</b> Random vibration
+      <div class="field">Description: The component shall withstand body-mounted random vibration of 27.1 m/s² rms for 8 h in each of three mutually perpendicular axes.</div>
+      <div class="field">Rationale: Body-mounted location.</div></div>
+
+    <div class="req"><b>[REQ_A_CHEM_050]</b> Chemical resistance
+      <div class="field">Description: The component shall resist diesel fuel (22 h at Tmax), petrol (10 min at RT) and washer fluid (2 h at RT); minimum functional status C.</div></div>
+  </div>
+</section>
+
+<!-- 2장: 고객 B (3장 요구 + 4장 검증 대응표) -->
+<section class="page">
+  <div class="label">견본 2 · 인터뷰용 합성 자료 (실제 회사·제품 아님)</div>
+  <div class="spec">
+    <h1>OEM B — Supplier Requirement Specification</h1>
+    <div class="meta">Doc SRS-B-17 &nbsp;&nbsp; Issue 3 &nbsp;&nbsp; Item: <span class="redact">██████████████</span></div>
+
+    <h2>3. REQUIREMENTS</h2>
+    <p class="req">3.4.1 <i>Supply voltage.</i> The unit shall be functional (status A) from 9 V to 16 V (see 4.6.1).</p>
+    <p class="req">3.4.2 <i>Insulation resistance.</i> Insulation resistance shall be not less than 10 MΩ at 500 V DC (see 4.6.2).</p>
+    <p class="req">3.5.3 <i>Thermal shock.</i> The unit shall withstand 100 cycles between −40 °C and +85 °C (see 4.7.3).</p>
+    <p class="req">3.5.4 <i>High temperature endurance.</i> The unit shall operate for 1,536 h at 85 °C (see 4.7.4).</p>
+    <p class="req">3.5.6 <i>Salt spray.</i> The unit shall withstand salt spray for 144 h (see 4.7.6).</p>
+    <p class="req">3.6.1 <i>Noise.</i> Sound pressure level shall not exceed 60 dB(A) at high speed.</p>
+    <p class="req">3.7.1 <i>Radiated immunity.</i> The unit shall maintain functional status A at a field strength of 30 V/m (see 4.8.1).</p>
+
+    <h2>4. VERIFICATION</h2>
+    <p>Table I. Requirement / verification cross-reference</p>
+    <table>
+      <tr><th>Req.</th><th>Title</th><th>Method</th><th>Para.</th></tr>
+      <tr><td>3.4.1</td><td>Supply voltage</td><td>Test</td><td>4.6.1</td></tr>
+      <tr><td>3.4.2</td><td>Insulation resistance</td><td>Test</td><td>4.6.2</td></tr>
+      <tr><td>3.5.3</td><td>Thermal shock</td><td>Test</td><td>4.7.3</td></tr>
+      <tr><td>3.5.4</td><td>High temperature endurance</td><td>Test</td><td>4.7.4</td></tr>
+      <tr><td>3.5.6</td><td>Salt spray</td><td>Test</td><td>4.7.6</td></tr>
+      <tr><td>3.6.1</td><td>Noise</td><td>—</td><td>—</td></tr>
+      <tr><td>3.7.1</td><td>Radiated immunity</td><td>Test</td><td>4.8.1</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 3장: DVP&R (가로) -->
+<section class="page wide">
+  <div class="label">견본 3 · 인터뷰용 합성 자료 (실제 회사·제품·시험 결과 아님)</div>
+  <div class="dvpr">
+    <h1>DVP&amp;R (설계 검증 계획 및 결과)</h1>
+    <table class="head" style="width:auto;margin-bottom:6px">
+      <tr><td>고객</td><td>완성차 고객 A·B</td><td style="padding-left:24px">DVP&amp;R 번호</td><td>DVPR-2026-01</td></tr>
+      <tr><td>부품명</td><td><span class="redact">██████████</span></td><td style="padding-left:24px">시험 단계</td><td>DV (설계 검증)</td></tr>
+      <tr><td>작성</td><td>시험팀</td><td></td><td></td></tr>
+    </table>
+    <table>
+      <tr><th>시험 번호</th><th>요구사항 출처</th><th>시험 구분</th><th>시험명</th><th>시험 방법·규격</th><th>시험 조건</th><th>합격 기준</th><th>시료 수</th><th>성적서 번호</th><th>결과</th><th>합·불</th><th>비고</th></tr>
+      <tr><td>DV-01</td><td>REQ_A_ENV_010</td><td>내환경성시험</td><td>고온동작시험</td><td>ISO 16750-4:2010</td><td>85 ℃에서 4시간 방치 후 정격 전압 13.5 V로 30분 작동</td><td>시험 중·후 기능 상태 A, 외관 이상 없음</td><td>3</td><td>TR-2026-101</td><td>3개 모두 정상 작동</td><td>합</td><td></td></tr>
+      <tr><td>DV-02</td><td>REQ_A_ENV_011</td><td>내환경성시험</td><td>저온보존시험</td><td>ISO 16750-4:2010</td><td>−40 ℃에서 24시간 보관 후 상온 2시간 회복</td><td>시험 후 기능 상태 A, 균열·변형 없음</td><td>3</td><td>TR-2026-102</td><td>이상 없음</td><td>합</td><td></td></tr>
+      <tr><td>DV-03</td><td>REQ_A_ENV_012</td><td>내환경성시험</td><td>내습성시험(정상)</td><td>LV 124 K-14</td><td>65 ℃, 93 %RH에서 751시간</td><td>시험 후 절연저항 10 MΩ 이상, 기능 상태 A</td><td>3</td><td>TR-2026-103</td><td>절연저항 최소 48 MΩ, 정상 작동</td><td>합</td><td></td></tr>
+      <tr><td>DV-04</td><td>REQ_A_ELE_020</td><td>기본성능평가시험</td><td>과전압시험</td><td>ISO 16750-2:2012</td><td>Tmax − 20 ℃에서 16 V를 30분 인가</td><td>시험 후 기능 상태 A</td><td>3</td><td>TR-2026-104</td><td>이상 없음</td><td>합</td><td></td></tr>
+      <tr><td>DV-05</td><td>REQ_A_MECH_040</td><td>내환경성시험</td><td>랜덤 진동시험</td><td>ISO 16750-3:2012</td><td>차체 장착 프로파일, 27.1 m/s² rms, Z축 8시간</td><td>파손 없음, 시험 후 기능 상태 A</td><td>3</td><td>TR-2026-105</td><td>이상 없음</td><td>합</td><td></td></tr>
+      <tr><td>DV-06</td><td>REQ_A_CHEM_050</td><td>내환경성시험</td><td>내약품성시험</td><td>ISO 16750-5:2010</td><td>디젤 Tmax 22시간, 휘발유 상온 10분, 워셔액 상온 2시간</td><td>시험 후 기능 상태 C 이상</td><td>3</td><td>TR-2026-106</td><td>3종 모두 기능 상태 A</td><td>합</td><td></td></tr>
+      <tr><td>DV-07</td><td>3.4.1</td><td>기본성능평가시험</td><td>작동전압시험</td><td>ISO 16750-2:2012 코드 C</td><td>9 V, 13.5 V, 16 V에서 각 10분 작동</td><td>전 전압에서 기능 상태 A</td><td>3</td><td>TR-2026-107</td><td>정상 작동</td><td>합</td><td></td></tr>
+      <tr><td>DV-08</td><td>3.5.3</td><td>내환경성시험</td><td>열충격시험</td><td>LV 124 K-05</td><td>−40 ℃ ↔ +85 ℃, 각 30분 유지, 전환 1분 이내, 50사이클</td><td>시험 후 기능 상태 A, 균열 없음</td><td>3</td><td>TR-2026-108</td><td>이상 없음</td><td>합</td><td></td></tr>
+      <tr><td>DV-09</td><td>3.5.4</td><td>수명평가시험</td><td>고온내구시험</td><td>LV 124 L-02</td><td>85 ℃에서 1,536시간 연속 작동</td><td>시험 후 기능 상태 A, 소음 증가 3 dB(A) 이하</td><td>6</td><td>TR-2026-109</td><td>정상 작동, 소음 증가 1.8 dB(A)</td><td>합</td><td></td></tr>
+      <tr><td>DV-10</td><td>3.7.1</td><td>기본성능평가시험</td><td>복사내성시험</td><td>UN R10 Rev.6</td><td>전계 세기 150 dBµV/m, 20 MHz~2 GHz</td><td>시험 중 기능 상태 A</td><td>1</td><td>TR-2026-110</td><td>기능 상태 A 유지</td><td>합</td><td></td></tr>
+      <tr><td>DV-11</td><td>3.5.6</td><td>내환경성시험</td><td>염수분무시험</td><td>KS C IEC 60068-2-11</td><td>5 % NaCl, 35 ℃, 144시간</td><td>시험 후 기능 상태 A, 부식으로 인한 기능 저하 없음</td><td>3</td><td>TR-2026-111</td><td>이상 없음</td><td>합</td><td></td></tr>
+      <tr><td>DV-12</td><td>REQ_A_ENV_010</td><td>내환경성시험</td><td>저온동작시험</td><td>ISO 16750-4:2010</td><td>−40 ℃에서 4시간 방치 후 정격 전압 13.5 V로 30분 작동</td><td>시험 중·후 기능 상태 A</td><td>3</td><td>TR-2026-112</td><td>이상 없음</td><td>합</td><td></td></tr>
+    </table>
+  </div>
+</section>
+
+</body>
+</html>
