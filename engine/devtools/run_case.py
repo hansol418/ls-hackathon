@@ -24,8 +24,9 @@ from engine.adapters.claude_call import ClaudeAsker, ClaudeSettings
 from engine.adapters.contract_json import condition_to_json, verdict_to_json
 from engine.adapters.env_settings import SettingMissing, required_env
 from engine.adapters.gemini_call import GeminiAsker, GeminiSettings
+from engine.adapters.test_item_cache import FileTestItemCache
 from engine.devtools.case_inputs import CaseInputMissing, file_inputs, text_inputs
-from engine.usecases.analyze import AnalysisFailed, AnalysisResult, analyze
+from engine.usecases.analyze import AnalysisFailed, AnalysisResult, analyze, explain_verdicts
 from engine.usecases.ports import EnginePorts, SourceLocation
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,17 +79,31 @@ def build_asker() -> FallbackAsker:
     return FallbackAsker(claude, gemini)
 
 
-def run_case(case_dir: Path, asker: FallbackAsker, from_text: bool = False) -> tuple[AnalysisResult, list[dict]]:
-    """(분석 결과, AI 호출마다 단계·걸린 시간)."""
+def run_case(
+    case_dir: Path, asker: FallbackAsker, from_text: bool = False, cache_dir: Path | None = None
+) -> tuple[AnalysisResult, dict]:
+    """(분석 결과, 시간 기록). 판정이 나오기까지와 설명까지를 따로 잰다(화면은 판정을 먼저 보여 준다)."""
     case = json.loads((case_dir / "case.json").read_text(encoding="utf-8"))
     request, reader = (text_inputs if from_text else file_inputs)(case_dir, case)
     timed = asker if isinstance(asker, TimedAsker) else TimedAsker(asker)
-    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed))
-    return analyze(request, ports), timed.timings
+    cache = FileTestItemCache(cache_dir) if cache_dir else None
+    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, _cache_tag(asker))
+    started = time.perf_counter()
+    judged = analyze(request, ports, explain=False)
+    to_verdicts = time.perf_counter() - started
+    result = explain_verdicts(judged, ports)
+    timing = {"seconds_to_verdicts": round(to_verdicts, 1), "seconds_total": round(time.perf_counter() - started, 1),
+              "test_cache": "on" if cache else "off", "calls": timed.timings}
+    return result, timing
 
 
-def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, timing: tuple[float, list[dict]]) -> dict:
-    seconds, call_timings = timing
+def _cache_tag(asker) -> str:
+    """저장된 성적서 결과를 쓸 수 있는 AI 설정(제공사·모델·지시문 버전). 하나라도 바뀌면 새로 읽는다."""
+    labels = [getattr(a, "label", "") for a in (getattr(asker, "primary", asker), getattr(asker, "secondary", None)) if a]
+    return f"{'+'.join(labels)}|{PROMPT_VERSION}"
+
+
+def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, timing: dict) -> dict:
     verdicts = []
     for record in result.verdicts:
         row = verdict_to_json(record.verdict, record.bulk_exclude_reasons)
@@ -100,8 +115,7 @@ def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, 
         "case_id": case_id,
         "case_kind": result.case_kind,
         "ai": {"providers_used": list(asker.providers_used()), "switch_reason": asker.switch_reason, "prompt_version": PROMPT_VERSION},
-        "elapsed_seconds": round(seconds, 1),
-        "ai_call_timings": call_timings,
+        "timing": timing,
         "requirements": [
             {"requirement_id": r.requirement.requirement_id, "origin": r.requirement.origin, "source": _source(r.source),
              "text_original": r.requirement.text_original, "category": r.category, "language": r.language,
@@ -127,19 +141,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--case", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--from-text", action="store_true", help="문서 파일 대신 requirements.json·test_items.json의 원문 문장을 조각으로(시험 데이터용)")
+    parser.add_argument("--no-cache", action="store_true", help="저장된 성적서 결과를 쓰지 않고 새로 읽는다")
     args = parser.parse_args(argv)
     load_dotenv(ROOT / ".env")
     try:
         asker = build_asker()
-        started = time.perf_counter()
-        result, call_timings = run_case(args.case, asker, args.from_text)
+        cache_dir = None if args.no_cache else ROOT / ".cache" / "engine" / "test_items"
+        result, timing = run_case(args.case, asker, args.from_text, cache_dir)
     except (SettingMissing, AnalysisFailed, CaseInputMissing) as error:
         print(f"분석 실패: {error}", file=sys.stderr)
         return 1
     case_id = json.loads((args.case / "case.json").read_text(encoding="utf-8"))["case_id"]
-    payload = to_results_json(case_id, result, asker, (time.perf_counter() - started, call_timings))
+    payload = to_results_json(case_id, result, asker, timing)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"완료: 요구 {len(result.requirements)}개, 시험 {len(result.test_items)}개, AI {payload['ai']['providers_used']}, {payload['elapsed_seconds']}초 → {args.out}")
+    print(f"완료: 요구 {len(result.requirements)}개, 시험 {len(result.test_items)}개, AI {payload['ai']['providers_used']}, "
+          f"판정까지 {timing['seconds_to_verdicts']}초·설명까지 {timing['seconds_total']}초(성적서 저장소 {timing['test_cache']}) → {args.out}")
     return 0
 
 

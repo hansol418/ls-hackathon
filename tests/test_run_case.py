@@ -41,9 +41,10 @@ class FixtureAsker:
 
 def test_results_have_case_id_sources_and_one_verdict_per_requirement():
     asker = FallbackAsker(FixtureAsker(), None)
-    result, timings = run_case(EV_DIR, asker, from_text=True)
-    payload = to_results_json("C-DEV-EVR-01", result, asker, (1.0, timings))
-    assert {t["stage"] for t in payload["ai_call_timings"]} == {"extract_requirements", "extract_test_items", "match", "explain"}
+    result, timing = run_case(EV_DIR, asker, from_text=True)
+    payload = to_results_json("C-DEV-EVR-01", result, asker, timing)
+    assert {t["stage"] for t in payload["timing"]["calls"]} == {"extract_requirements", "extract_test_items", "match", "explain"}
+    assert payload["timing"]["seconds_to_verdicts"] <= payload["timing"]["seconds_total"]
     assert payload["case_id"] == "C-DEV-EVR-01"
     assert [r["source"] for r in payload["requirements"]] == [r["source"] for r in _read("requirements.json")]
     assert len(payload["verdicts"]) == 11
@@ -67,3 +68,10 @@ def test_ai_calls_are_timed_by_stage():
     asker(("s", "u"), {"properties": {"requirements": {"items": {"properties": {"chunk_index": {}}}}}})
     asker(("s", "u"), {"properties": {"text": {}}})
     assert asker.timings == [{"stage": "extract_requirements", "seconds": 2.5}, {"stage": "explain", "seconds": 1.0}]
+
+
+def test_second_run_reuses_saved_test_items(tmp_path):
+    first_asker, second_asker = FallbackAsker(FixtureAsker(), None), FallbackAsker(FixtureAsker(), None)
+    run_case(EV_DIR, first_asker, from_text=True, cache_dir=tmp_path)
+    _, timing = run_case(EV_DIR, second_asker, from_text=True, cache_dir=tmp_path)
+    assert "extract_test_items" not in {t["stage"] for t in timing["calls"]}

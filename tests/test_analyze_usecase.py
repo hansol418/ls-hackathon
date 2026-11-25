@@ -179,3 +179,87 @@ def test_missing_or_duplicate_numbers_fall_back_to_engine_numbers():
 
 def test_engine_number_never_collides_with_a_document_number():
     assert assign_test_item_ids([labelled(""), labelled("T-001")]) == ["T-001#2", "T-001"]
+
+
+# ---- 속도(2026-11-25 한솔 결정 ①~③): 성적서는 한 번 읽어 저장, 요구서·성적서는 동시에, 판정 먼저·설명은 나중 ----
+import threading  # noqa: E402
+
+from engine.usecases.analyze import explain_verdicts  # noqa: E402
+
+
+class MemoryCache:
+    def __init__(self):
+        self.store = {}
+
+    def get(self, key):
+        return self.store.get(key)
+
+    def put(self, key, items):
+        self.store[key] = list(items)
+
+
+class CountingExtractor(FakeExtractor):
+    def __init__(self, barrier=None):
+        self.test_calls = 0
+        self.barrier = barrier
+
+    def extract_requirements(self, chunks):
+        if self.barrier:
+            self.barrier.wait(timeout=2)
+        return super().extract_requirements(chunks)
+
+    def extract_test_items(self, chunks):
+        if self.barrier:
+            self.barrier.wait(timeout=2)
+        self.test_calls += 1
+        return super().extract_test_items(chunks)
+
+
+def run_with(extractor, cache=None, tag="claude:x|0.4.0", tests=(TEST_DOC,), explain=True):
+    request = AnalysisRequest(case_kind="same_project", requirement_document=REQ_DOC, test_documents=tuple(tests))
+    ports = EnginePorts(FakeReader(), extractor, FakeMatcher(), FakeExplainer(), test_cache=cache, cache_tag=tag)
+    return analyze(request, ports, explain=explain)
+
+
+def test_same_test_document_is_read_by_ai_only_once():
+    cache, extractor = MemoryCache(), CountingExtractor()
+    first = run_with(extractor, cache)
+    second = run_with(extractor, cache)
+    assert extractor.test_calls == 1
+    assert asdict(first) == asdict(second)
+
+
+def test_cache_is_not_reused_when_model_or_prompt_changes():
+    cache, extractor = MemoryCache(), CountingExtractor()
+    run_with(extractor, cache, tag="claude:x|0.4.0")
+    run_with(extractor, cache, tag="claude:y|0.4.0")
+    assert extractor.test_calls == 2
+
+
+def test_cached_items_take_the_new_document_id():
+    cache, extractor = MemoryCache(), CountingExtractor()
+    run_with(extractor, cache)
+    renamed = DocumentInput("D-DVPR-B", "dvpr.xlsx", b"test", "v3")
+    result = run_with(extractor, cache, tests=(renamed,))
+    assert {(t.source.document_id, t.source.version) for t in result.test_items} == {("D-DVPR-B", "v3")}
+
+
+def test_each_test_document_is_extracted_separately():
+    extractor = CountingExtractor()
+    run_with(extractor, tests=(TEST_DOC, DocumentInput("D-DVPR-2", "b.xlsx", b"t2")))
+    assert extractor.test_calls == 2
+
+
+def test_requirement_and_test_documents_are_read_at_the_same_time():
+    # 차례로 부르면 장벽(barrier)이 2초 뒤 깨져 실패한다.
+    run_with(CountingExtractor(barrier=threading.Barrier(2)))
+
+
+def test_verdicts_come_first_and_explanations_can_be_added_later():
+    without = run_with(CountingExtractor(), explain=False)
+    assert all(v.explanation is None and v.explanation_note is None for v in without.verdicts)
+    ports = EnginePorts(FakeReader(), CountingExtractor(), FakeMatcher(), FakeExplainer())
+    explained = explain_verdicts(without, ports)
+    assert [v.verdict for v in explained.verdicts] == [v.verdict for v in without.verdicts]
+    assert explained.verdicts[1].explanation.text == "60회 요구 중 30회만 시험했습니다."
+    assert explained == run_with(CountingExtractor())

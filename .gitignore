@@ -33,3 +33,6 @@ next-env.d.ts
 
 # Python 시험
 .pytest_cache/
+
+# 엔진 개발용 저장소(성적서에서 뽑은 시험 항목). 개발용 세트 내용이 들어가므로 올리지 않는다
+.cache/

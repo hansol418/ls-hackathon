@@ -93,9 +93,21 @@ class Explainer(Protocol):
     def explain(self, requirement: Requirement, verdict: Verdict, used_tests: Sequence[TestItem]) -> Explanation: ...
 
 
+class TestItemCache(Protocol):
+    """성적서에서 뽑은 시험 항목 저장소. 키 = 파일 내용 지문 + AI 설정(모델·지시문 버전)."""
+
+    __test__ = False
+
+    def get(self, key: str) -> list[ExtractedTestItem] | None: ...
+
+    def put(self, key: str, items: Sequence[ExtractedTestItem]) -> None: ...
+
+
 @dataclass(frozen=True)
 class EnginePorts:
     reader: DocumentReader
     extractor: Extractor
     matcher: Matcher
     explainer: Explainer
+    test_cache: TestItemCache | None = None
+    cache_tag: str = ""  # AI 제공사·모델·지시문 버전. 바뀌면 저장된 결과를 쓰지 않는다

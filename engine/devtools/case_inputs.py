@@ -61,10 +61,16 @@ def text_inputs(case_dir: Path, case: dict) -> tuple[AnalysisRequest, DocumentRe
     for row in rows:
         location = SourceLocation(**row["source"])
         grouped.setdefault(location.document_id, []).append(TextChunk(location, row["text_original"]))
+
+    def document(doc_id: str, kind: str) -> DocumentInput:
+        # 내용 칸에 조각 원문을 넣어, 성적서 저장소의 열쇠(내용 지문)가 문서마다 달라지게 한다.
+        content = "\n".join(chunk.text for chunk in grouped.get(doc_id, [])).encode("utf-8")
+        return DocumentInput(doc_id, kind, content)
+
     request = AnalysisRequest(
         case_kind=case["case_type"],
-        requirement_document=DocumentInput(case["requirement_docs"][0], "requirements", b""),
-        test_documents=tuple(DocumentInput(doc, "tests", b"") for doc in case["test_docs"]),
+        requirement_document=document(case["requirement_docs"][0], "requirements"),
+        test_documents=tuple(document(doc, "tests") for doc in case["test_docs"]),
     )
     return request, PreparedReader({doc: tuple(chunks) for doc, chunks in grouped.items()})
 
