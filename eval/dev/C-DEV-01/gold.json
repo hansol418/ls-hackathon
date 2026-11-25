@@ -1,0 +1,305 @@
+{
+ "case_id": "C-DEV-01",
+ "labels": [
+  {
+   "requirement_id": "REQ_A_ENV_010",
+   "match": {
+    "test_item_ids": [
+     "DV-01"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "대조군. ISO 16750-4 원문의 기능 상태(class C) 대신 고객 요구는 시험 후 절연·동작 확인으로 적음"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_ENV_020",
+   "match": {
+    "test_item_ids": [
+     "DV-02"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "cycles",
+     "min": 15,
+     "min_inclusive": false,
+     "max": 30,
+     "max_inclusive": true,
+     "unit": "count"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-01",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "결과는 '합'이라 추적표에서는 커버됨으로 보임. 횟수 부족 = 기준값 미달(판정 기준서 9절 질문 1, 원준 동의)"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_ELE_020",
+   "match": {
+    "test_item_ids": [
+     "DV-04"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "needs_review",
+   "reasons": [
+    "unit_unconvertible"
+   ],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-02",
+    "intended_gap": "needs_review:unit_unconvertible",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "4,250 VDC는 3,000 Vrms × √2(약 4,243 V)보다 높게 잡아, 쟁점을 교류/직류 차이 하나로만 남김. 연구원이 충족/부분 검증 중 하나로 확정해야 함 / (새 한도 사례 제안: 교류 실효값 요구 ↔ 직류 시험)"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_MECH_010",
+   "match": {
+    "test_item_ids": [
+     "DV-05"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "condition_subset"
+   ],
+   "missing_conditions": [
+    {
+     "key": "axes",
+     "missing_items": [
+      "X",
+      "Y"
+     ]
+    }
+   ],
+   "gold": {
+    "gap_id": "G-03",
+    "intended_gap": "partial:condition_subset",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "비고에 이유가 적혀 있음"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_MECH_020",
+   "match": {
+    "test_item_ids": [
+     "DV-06"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "시험 후 재측정까지 수행한 대조군"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_MECH_030",
+   "match": {
+    "test_item_ids": [
+     "DV-07"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "대조군"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_LIFE_010",
+   "match": {
+    "test_item_ids": [
+     "DV-08"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "대조군"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_LIFE_020",
+   "match": {
+    "test_item_ids": [
+     "DV-09"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "insufficient_samples"
+   ],
+   "missing_conditions": [
+    {
+     "key": "sample_size",
+     "min": 2,
+     "min_inclusive": false,
+     "max": 3,
+     "max_inclusive": true,
+     "unit": "count"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-04",
+    "intended_gap": "partial:insufficient_samples",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "요구 시료 3개(IEC 61810-1 형식시험) > 시험 2개"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_ELE_030",
+   "match": {
+    "test_item_ids": [
+     "DV-10"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "method_mismatch"
+   ],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-05",
+    "intended_gap": "partial:method_mismatch",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "시험 대신 해석 보고서. 빠진 '조건'은 없고 방법이 다름"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_ELE_040",
+   "match": {
+    "test_item_ids": [],
+    "hard_negatives": [
+     "DV-09"
+    ]
+   },
+   "verdict": "missing",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-06",
+    "intended_gap": "missing",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "전류 조건이 있는 DV-09가 짝으로 착각하기 쉬운 시험"
+   }
+  },
+  {
+   "requirement_id": "REQ_A_ELE_010",
+   "match": {
+    "test_item_ids": [
+     "DV-03"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "대조군"
+   }
+  }
+ ]
+}

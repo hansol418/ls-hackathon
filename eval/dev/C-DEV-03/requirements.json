@@ -1,0 +1,498 @@
+{
+ "case_id": "C-DEV-03",
+ "requirements": [
+  {
+   "requirement_id": "3.2.1",
+   "category": "electrical",
+   "text_original": "Coil. The relay shall pick up at 9 V DC or less and shall withstand a continuous coil voltage of 15 V DC.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.2.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "pickup_voltage",
+     "max": 9,
+     "unit": "V"
+    },
+    {
+     "key": "coil_voltage",
+     "value": 15,
+     "unit": "V"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.3.1",
+   "category": "durability_env",
+   "text_original": "Operating temperature. The relay shall operate within the operating temperature range of ISO 16750-4, code G.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.3.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "standard",
+     "value": {
+      "id": "ISO 16750-4",
+      "edition": null,
+      "code": "G"
+     }
+    },
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S2"
+  },
+  {
+   "requirement_id": "3.3.2",
+   "category": "mechanical",
+   "text_original": "Vibration. The relay shall withstand vehicle-level vibration without malfunction.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.3.2",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.3.3",
+   "category": "mechanical",
+   "text_original": "Shock. The relay shall withstand half-sine shocks of 20 G / 11 ms, three shocks in each of six directions (±X, ±Y, ±Z), without malfunction.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.3.3",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "acceleration",
+     "min": 196,
+     "unit": "m_s2"
+    },
+    {
+     "key": "pulse_duration",
+     "value": 11,
+     "unit": "ms"
+    },
+    {
+     "key": "axes",
+     "items": [
+      "+X",
+      "-X",
+      "+Y",
+      "-Y",
+      "+Z",
+      "-Z"
+     ]
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.4.1",
+   "category": "electrical",
+   "text_original": "Insulation resistance. Insulation resistance shall be not less than 100 MΩ at 1,000 V DC.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.4.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "insulation_resistance",
+     "min": 100,
+     "unit": "MOhm"
+    },
+    {
+     "key": "applied_voltage",
+     "value": 1000,
+     "unit": "V"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.4.2",
+   "category": "electrical",
+   "text_original": "Dielectric strength. The relay shall withstand 3,000 Vrms for 1 min with a leakage current of 10 mA or less.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.4.2",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "applied_voltage",
+     "min": 3000,
+     "unit": "Vrms"
+    },
+    {
+     "key": "duration",
+     "min": 1,
+     "unit": "min"
+    },
+    {
+     "key": "leakage_current",
+     "max": 10,
+     "unit": "mA"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.4.3",
+   "category": "electrical",
+   "text_original": "Contact voltage drop. Initial contact voltage drop shall not exceed 0.02 V at 20 A.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.4.3",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "contact_voltage_drop",
+     "max": 0.02,
+     "unit": "V"
+    },
+    {
+     "key": "current",
+     "value": 20,
+     "unit": "A"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.4.4",
+   "category": "electrical",
+   "text_original": "Operating time. Operating time shall be 50 ms or less at 20 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.4.4",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "operate_time",
+     "max": 50,
+     "unit": "ms"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.4.5",
+   "category": "electrical",
+   "text_original": "Release time. Release time shall be 30 ms or less at 20 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.4.5",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "release_time",
+     "max": 30,
+     "unit": "ms"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.5.1",
+   "category": "electrical",
+   "text_original": "Electrical life at 800 V. The relay shall perform 3,000 operations at 50 A, 800 V DC on 3 samples without failure.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.5.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "value": 50,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "value": 800,
+     "unit": "V"
+    },
+    {
+     "key": "sample_size",
+     "min": 3,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.5.2",
+   "category": "electrical",
+   "text_original": "Electrical life at 1,000 V. The relay shall perform 3,000 operations at 40 A, 1,000 V DC.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.5.2",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "value": 40,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "value": 1000,
+     "unit": "V"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.5.3",
+   "category": "durability_env",
+   "text_original": "Reliability. B10 life of at least 3,000 operations shall be demonstrated on 6 samples with no failure.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.5.3",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "sample_size",
+     "min": 6,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "RS"
+  },
+  {
+   "requirement_id": "3.6.1",
+   "category": "durability_env",
+   "text_original": "Humidity. The relay shall operate at a relative humidity of 5 % to 95 %.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.6.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "humidity",
+     "min": 5,
+     "max": 95,
+     "unit": "pctRH"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.6.2",
+   "category": "electrical",
+   "text_original": "Breaking capacity. The relay shall interrupt 1,000 A at 450 V DC once.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.6.2",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "current",
+     "value": 1000,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "value": 450,
+     "unit": "V"
+    },
+    {
+     "key": "operations",
+     "min": 1,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.6.3",
+   "category": "electrical",
+   "text_original": "Short-time current. The relay shall carry 225 A for 2 min (35 mm², 85 °C) with a temperature rise not exceeding 65 K.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.6.3",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "current",
+     "min": 225,
+     "unit": "A"
+    },
+    {
+     "key": "duration",
+     "min": 2,
+     "unit": "min"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "3.7.1",
+   "category": "durability_env",
+   "text_original": "Temperature cycling. The relay shall withstand 30 cycles between -40 °C and +85 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.7.1",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "cycles",
+     "min": 30,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S2"
+  },
+  {
+   "requirement_id": "3.7.2",
+   "category": "durability_env",
+   "text_original": "Low-temperature storage. The relay shall withstand -40 °C for 24 h.",
+   "language": "en",
+   "source": {
+    "document_id": "SRS-D-31",
+    "section": "3.7.2",
+    "version": "Issue 2"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "max": -40,
+     "unit": "degC"
+    },
+    {
+     "key": "duration",
+     "min": 24,
+     "unit": "h"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S2"
+  }
+ ]
+}
