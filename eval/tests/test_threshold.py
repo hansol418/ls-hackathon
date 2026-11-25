@@ -50,3 +50,21 @@ def test_missing_bulk_column_is_counted_as_unknown():
     result = score([gold("R1", "1", "partial", reasons=["below_criteria"])], [normalize_engine(record)])
     row = table_at(result, 0.8)
     assert (row["eligible"], row["escape"], row["unknown"]) == (0, 0, 1)
+
+
+def test_confidence_equal_to_threshold_is_eligible():
+    """엔진은 확신도 < 기준값일 때만 뺀다. 같으면 일괄 확정 대상이다."""
+    result = score([gold("R1", "1", "satisfied")], [engine("E1", "1", "satisfied", candidates=[("T1", 0.8)], matches=["T1"])])
+    assert table_at(result, 0.8)["eligible"] == 1 and table_at(result, 0.9)["eligible"] == 0
+
+
+def test_split_requirement_is_eligible_if_any_satisfied_part_is():
+    """엔진이 한 요구를 둘로 쪼갰을 때 충족 조각 하나라도 대상이면 그 요구는 연구원 확인 없이 확정될 수 있다."""
+    gold_labels = [gold("R1", "1", "partial", reasons=["below_criteria"])]
+    engine_records = [
+        engine("E1a", "1", "satisfied", candidates=[("T1", 0.85)], matches=["T1"]),
+        engine("E1b", "1", "satisfied", candidates=[("T2", 0.6)], matches=["T2"], bulk=["confidence_below_threshold"]),
+    ]
+    result = score(gold_labels, engine_records)
+    assert [table_at(result, t)["escape"] for t in (0.5, 0.8, 0.9)] == [1, 1, 0]  # 0.85 조각이 0.9에서야 빠진다
+    assert result["escape_count"] == 1  # 대표 숫자의 유출(엔진 0.8)과 같은 판단
