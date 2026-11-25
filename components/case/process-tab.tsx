@@ -3,9 +3,9 @@ import { exampleRun } from "@/lib/mock-run";
 
 // 엔진은 5번 나눠 부른다(docs/engine-api.md): 요구 읽기와 시험 읽기를 동시에 → 짝 맞추기 → 판정 → 설명.
 // 요구 목록이 먼저 오면 바로 요구사항 표를 띄우고, 판정이 오면 표를 채우고, 설명은 나중에 붙인다.
-type StepState = "done" | "running" | "waiting" | "failed";
+export type StepState = "done" | "running" | "waiting" | "failed";
 
-interface Step {
+export interface Step {
   name: string;
   doing: string;
   state: StepState;
@@ -13,7 +13,7 @@ interface Step {
   parallel?: boolean; // 앞 단계와 동시에 보낸다
 }
 
-const EXAMPLE_STEPS: Step[] = [
+export const EXAMPLE_STEPS: Step[] = [
   { name: "요구 문서 읽기", doing: "요구 읽는 중", state: "done", detail: "요구 12개 · 7.4초. 목록이 오면 바로 요구사항 표에 띄워요", parallel: true },
   { name: "시험 문서 읽기", doing: "시험 읽는 중", state: "done", detail: "시험 항목 20개 · 13.1초(저장된 성적서는 0.5초)", parallel: true },
   { name: "짝 맞추기", doing: "짝 맞추는 중", state: "done", detail: "요구 12개 중 11개에 짝 · 6.5초" },
@@ -53,7 +53,7 @@ function StepMark({ step, index }: { step: Step; index: number }) {
   return <span className={`${base} num border border-line text-muted`}>{index + 1}</span>;
 }
 
-function StepList({ steps }: { steps: Step[] }) {
+export function StepList({ steps }: { steps: Step[] }) {
   return (
     <ol className="space-y-2">
       {steps.map((step, index) => (

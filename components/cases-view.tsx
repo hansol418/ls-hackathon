@@ -1,7 +1,7 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { mockCases, totalOf } from "@/lib/mock-data";
 import type { CaseKind, ReviewCase, Verdict } from "@/lib/types";
 import { VERDICT_META } from "./verdict";
@@ -9,6 +9,7 @@ import { CaseTable } from "./case-table";
 import { PageHeader } from "./card";
 import { PlusIcon } from "./icons";
 import { NewCaseDialog, type NewCaseInput } from "./new-case-dialog";
+import { addNewCase, loadNewCases, newCaseId } from "@/lib/new-cases";
 
 type Filter = "all" | CaseKind | "pending";
 
@@ -22,7 +23,14 @@ const FILTERS: Array<[Filter, string]> = [
 // REV-01: 검토 건 목록. 종류·확정 상태로 거르고 이름으로 찾는다. 새로 만든 건은 이 화면에서만 보인다(예시).
 export function CasesView() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [cases, setCases] = useState<ReviewCase[]>(mockCases);
+  // 이 브라우저에서 만든 검토 건을 화면이 뜬 뒤에 붙인다(서버와 처음 모양을 같게 맞추려는 것).
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setCases([...loadNewCases().map((entry) => entry.item), ...mockCases]);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const [filter, setFilter] = useState<Filter>(searchParams.get("status") === "pending" ? "pending" : "all");
   // 홈 숫자 카드에서 넘어오면 그 판정이 있는 검토 건만 보인다(IA HOME-01).
   const verdictParam = searchParams.get("verdict");
@@ -34,7 +42,7 @@ export function CasesView() {
 
   function create(input: NewCaseInput) {
     const next: ReviewCase = {
-      id: `rc-new-${cases.length + 1}`,
+      id: newCaseId(),
       title: input.title,
       kind: input.kind,
       baseProduct: input.baseProduct,
@@ -42,8 +50,10 @@ export function CasesView() {
       confirmed: 0,
       updatedAt: new Date().toISOString().slice(0, 10),
     };
+    addNewCase(next);
     setCases((prev) => [next, ...prev]);
     setDialogOpen(false);
+    router.push(`/reviews/${next.id}`);
   }
 
   const visible = cases.filter((item) => {

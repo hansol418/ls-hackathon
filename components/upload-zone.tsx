@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 
 // 문서 올리기 영역(IA REV-02a·02b, PRD F-03). 레퍼런스(eBay·PatternFly 업로드): 지원 형식과 크기를 영역 안에 적고,
 // 끌어다 놓기와 "파일 선택" 둘 다 되고, 파일마다 상태와 구체적인 이유를 보인다. 예시 화면이라 실제로 올리지는 않고
@@ -57,10 +57,12 @@ export function UploadZone({
   title,
   hint,
   initial = [],
+  onReady,
 }: {
   title: string;
   hint: string;
   initial?: UploadedFile[];
+  onReady?: (ready: boolean) => void; // 읽을 수 있는 파일이 있고 오류가 없을 때 true
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<UploadedFile[]>(initial);
@@ -80,6 +82,10 @@ export function UploadZone({
   const total = Math.round(files.reduce((sum, file) => sum + file.sizeMb, 0) * 10) / 10;
   const overLimit = total > TOTAL_LIMIT_MB;
   const errors = files.filter((file) => file.state === "error").length + (overLimit ? 1 : 0);
+  const ready = files.length > 0 && errors === 0;
+  useEffect(() => {
+    onReady?.(ready);
+  }, [ready, onReady]);
 
   return (
     <section className="card p-4">
