@@ -2,6 +2,10 @@
 name = "ls-hackathon-engine"
 version = "0.1.0"
 requires-python = ">=3.11"
+# Vercel은 이 목록으로 엔진 함수를 설치한다. requirements.txt와 같게 유지한다(tests/test_dependency_files.py가 검사).
+dependencies = [
+    "fastapi==0.123.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
