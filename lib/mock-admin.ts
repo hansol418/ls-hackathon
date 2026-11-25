@@ -18,7 +18,7 @@ export const mockMembers: Member[] = [
 
 export type EvidenceLevel = "confirmed" | "researched" | "assumed";
 
-// 판정 기준표 화면용 행. 값은 정현의 시드(PR #13, judgement_criteria_seed_v0.1.csv, GER-M100ST 열)를 그대로 옮겼다.
+// 판정 기준표 화면용 행. 값은 정현의 시드(PR #13, judgement_criteria_seed_v0.3.csv(PR #29), GER-M100ST 열)를 그대로 옮겼다.
 export type PartFamily = "ev_relay" | "common" | "wiper_motor";
 
 export interface CriteriaRow {
@@ -46,7 +46,7 @@ export const LEVEL_LABEL: Record<EvidenceLevel, string> = {
 
 const LS_CATALOG = "LS e-Mobility HV DC Relay Catalog 2024-11";
 const LS_URL = "https://www.lsems.com/ko/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_241105.pdf";
-const SEED_VERSION = "v0.1-2026-11-25";
+export const SEED_VERSION = "v0.3-2026-11-25";
 
 type Range = Pick<CriteriaRow, "min" | "minInclusive" | "max" | "maxInclusive" | "value">;
 
@@ -80,7 +80,7 @@ export const mockCriteria: CriteriaRow[] = [
   relay("c7", VIBRATION, "acceleration", "g", { min: 1.0, minInclusive: true }),
   relay("c8", VIBRATION, "duration", "h", { min: 8, minInclusive: true }),
   relay("c9", LIFE, "current", "A", { value: 50 }),
-  relay("c10", LIFE, "supply_voltage", "V", { value: 800 }),
+  relay("c10", LIFE, "applied_voltage", "V", { value: 800 }),
   relay("c11", LIFE, "operations", "count", { min: 3000, minInclusive: true }),
   relay("c12", "Ambient operating conditions", "temperature", "degC", { min: -40, minInclusive: true, max: 85, maxInclusive: true }),
 ];

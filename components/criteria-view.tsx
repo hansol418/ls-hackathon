@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CONDITION_KEY_LABEL, PART_FAMILY_LABEL, formatCriteriaRange, sourceHost, unitLabel } from "@/lib/criteria-format";
-import { LEVEL_LABEL, mockCriteria, type EvidenceLevel } from "@/lib/mock-admin";
+import { LEVEL_LABEL, SEED_VERSION, mockCriteria, type EvidenceLevel } from "@/lib/mock-admin";
 import { PageHeader } from "./card";
 
 const LEVEL_STYLE: Record<EvidenceLevel, { fg: string; bg: string }> = {
@@ -32,7 +32,7 @@ export function CriteriaView() {
       <section className="mb-4 grid gap-3 card p-4 sm:grid-cols-3" aria-label="기준표 정보">
         <div>
           <p className="text-xs text-muted">버전</p>
-          <p className="num font-medium">v0.1-2026-11-25</p>
+          <p className="num font-medium">{SEED_VERSION}</p>
           <p className="mt-0.5 text-xs text-muted">정현 님 시드(GER-M100ST) 중 일부예요</p>
         </div>
         <div>
