@@ -82,11 +82,14 @@ function append(state: CaseState, entry: Omit<Confirmation, "id">): CaseState {
   };
 }
 
-function nextRequirementId(requirements: Requirement[], prefix: string): string {
+// 다음 요구 번호. 엔진이 만든 번호가 세 자리(R-001)면 같은 자리수로 맞춘다(예시 데이터는 R-1 모양).
+export function nextRequirementId(requirements: Requirement[], prefix: string): string {
   const used = new Set(requirements.map((item) => item.id));
+  const width = requirements.some((item) => /^\D*-0\d/.test(item.id)) ? 3 : 0;
+  const code = (index: number) => `${prefix}${String(index).padStart(width, "0")}`;
   let index = requirements.length + 1;
-  while (used.has(`${prefix}${index}`)) index += 1;
-  return `${prefix}${index}`;
+  while (used.has(code(index))) index += 1;
+  return code(index);
 }
 
 export function caseReducer(state: CaseState, action: CaseAction): CaseState {

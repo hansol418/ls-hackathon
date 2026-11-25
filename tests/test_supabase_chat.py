@@ -69,3 +69,11 @@ def test_failed_turn_is_recorded_without_answer():
     SupabaseChatLog(SupabaseRest(URL, SECRET, fake), today_start=lambda: "x").record("case-1", "user-a", "질문", None, "failed")
     sent = body_of(fake.requests[0])
     assert sent["answer"] is None and sent["status"] == "failed" and sent["steps"] == []
+
+
+def test_context_uses_only_the_latest_criteria_version():
+    old = {**CRITERIA[0], "min": -30, "version_label": "v0.2-2026-11-25"}
+    new = {**CRITERIA[0], "version_label": "v0.3-2026-11-25"}
+    fake = Routes([("GET", "/rest/v1/judgement_criteria", [old, new]), ("GET", "/rest/v1/review_cases", [])])
+    context = SupabaseChatContextSource(SupabaseRest(URL, SECRET, fake), FakeOutputs()).context_for("case-1", "user-a")
+    assert [c.min for c in context.criteria] == [-40]

@@ -1,9 +1,12 @@
 import { exampleBaseDocs } from "@/lib/requirements-data";
 import { UploadZone } from "../upload-zone";
+import { UploadedDocs } from "./uploaded-docs";
 
 // REV-02b 2 기반 제품((나)만): 기반 제품 이름을 적고, 그 제품의 기존 시험 결과를 이 검토 건에 올린다.
-export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
-  const items = exampleBaseDocs.reduce((sum, doc) => sum + doc.items, 0);
+// live가 있으면(실제 검토 건) 올린 시험 문서와 읽은 시험 항목 수를 보인다.
+export function BaseProductTab({ baseProduct, live }: { baseProduct?: string; live?: { documents: string[]; testItems: number } }) {
+  const items = live ? live.testItems : exampleBaseDocs.reduce((sum, doc) => sum + doc.items, 0);
+  const documentCount = live ? live.documents.length : exampleBaseDocs.length;
 
   return (
     <div className="space-y-4">
@@ -21,6 +24,9 @@ export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
         </p>
       </section>
 
+      {live ? (
+        <UploadedDocs title="기존 시험 결과" names={live.documents} />
+      ) : (
       <UploadZone
         title="기존 시험 결과"
         hint="기반 제품의 시험 문서(DVP&R, 성적서)를 올려요. 올린 뒤에는 문서·버전·시험 항목 수 요약으로 기반 제품이 맞는지 확인해요."
@@ -31,9 +37,10 @@ export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
           message: `${doc.version} · 시험 항목 ${doc.items}개를 읽었어요.`,
         }))}
       />
+      )}
 
       <p className="num card p-4 text-sm">
-        요약: 문서 {exampleBaseDocs.length}개, 시험 항목 {items}개. 이 요약을 보고 기반 제품이 맞는지 확인해요.
+        요약: 문서 {documentCount}개, 시험 항목 {items}개. 이 요약을 보고 기반 제품이 맞는지 확인해요.
       </p>
     </div>
   );

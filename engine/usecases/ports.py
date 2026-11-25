@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from engine.domain.criteria import CriterionRange
 from engine.domain.explanation_guard import Explanation
 from engine.domain.models import Condition, Match, Requirement, TestItem, Verdict
 
@@ -120,3 +121,4 @@ class EnginePorts:
     test_cache: TestItemCache | None = None
     cache_tag: str = ""  # AI 제공사·모델·지시문 버전. 바뀌면 저장된 결과를 쓰지 않는다
     providers: ProviderLog | None = None
+    criteria: tuple[CriterionRange, ...] = ()  # 판정 기준표(최신 판). 규격 코드만 적은 요구를 풀 때 쓴다(S9)

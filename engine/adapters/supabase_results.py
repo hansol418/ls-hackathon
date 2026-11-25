@@ -8,8 +8,10 @@ from collections.abc import Callable, Mapping, Sequence
 
 from engine.adapters.analysis_json import explanation_to_json, requirement_to_json, test_item_to_json
 from engine.adapters.contract_json import verdict_to_json
+from engine.adapters.stored_records import live_inputs
 from engine.adapters.supabase_rest import RestError, SupabaseRest
-from engine.usecases.case_ports import AnalysisExists, CaseToAnalyze, RunInfo, SavedRows, StoreFailed
+from engine.usecases.case_outputs import NoAnalysisYet
+from engine.usecases.case_ports import AnalysisExists, CaseToAnalyze, LiveInputs, RunInfo, SavedRows, StoreFailed
 from engine.usecases.ports import MatchResult
 from engine.usecases.records import RequirementRecord, TestItemRecord, VerdictRecord
 
@@ -80,6 +82,28 @@ class SupabaseResultStore:
         self._call("실패 정리(requirements)", "DELETE", "/rest/v1/requirements",
                    query={"case_id": f"eq.{case_id}", "origin": "eq.ai"})
         self._call("실패 정리(test_items)", "DELETE", "/rest/v1/test_items", query={"case_id": f"eq.{case_id}"})
+
+    def has_succeeded_run(self, case_id: str) -> bool:
+        return bool(self._succeeded(case_id))
+
+    def live_inputs(self, case_id: str) -> LiveInputs:
+        if not self._succeeded(case_id):
+            raise NoAnalysisYet(case_id)
+        requirements = self._call("요구사항 읽기(requirements)", "GET", "/rest/v1/requirements", query={
+            "case_id": f"eq.{case_id}", "order": "req_code",
+            "select": "id,req_code,origin,category,text_original,source_location,conditions,excluded_at,supersedes_id"})
+        tests = self._call("시험 항목 읽기(test_items)", "GET", "/rest/v1/test_items", query={
+            "case_id": f"eq.{case_id}", "order": "test_code", "select": "id,test_code,text_original,result,source_location,conditions"})
+        return live_inputs(requirements or [], tests or [])
+
+    def discard_run(self, run_id: str) -> None:
+        """다시 분석 실패: 이 실행의 짝·판정만 지운다. 요구사항·시험 항목·확정 이력은 그대로 둔다(ERD 0009)."""
+        self._call("실패 정리(matches)", "DELETE", "/rest/v1/matches", query={"run_id": f"eq.{run_id}"})
+        self._call("실패 정리(verdicts)", "DELETE", "/rest/v1/verdicts", query={"run_id": f"eq.{run_id}"})
+
+    def _succeeded(self, case_id: str) -> list:
+        return self._call("분석 실행 읽기(analysis_runs)", "GET", "/rest/v1/analysis_runs", query={
+            "case_id": f"eq.{case_id}", "status": "eq.succeeded", "select": "id", "limit": "1"}) or []
 
     def _active_status(self, case_id: str) -> str:
         rows = self._call("분석 실행 읽기(analysis_runs)", "GET", "/rest/v1/analysis_runs",

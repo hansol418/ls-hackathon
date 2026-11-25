@@ -137,9 +137,9 @@ function Sidebar({ role, collapsed, onCollapse }: { role: Role; collapsed: boole
 
       {!collapsed && (
         <div className="mb-3 rounded-2xl bg-accent-soft p-3.5">
-          <p className="text-[13px] font-semibold text-fg">일부 메뉴는 예시예요</p>
+          <p className="text-[13px] font-semibold text-fg">실제 데이터로 동작해요</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted">
-            검토 건은 실제로 저장돼요. 확정 이력·판정 기준표·구성원 메뉴는 아직 예시 데이터예요.
+            검토 건·확정 이력·판정 기준표·구성원은 저장된 값이에요. 관리자 홈의 현황 그래프만 아직 예시예요.
           </p>
         </div>
       )}

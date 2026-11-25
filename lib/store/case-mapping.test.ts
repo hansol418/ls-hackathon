@@ -107,3 +107,25 @@ test("주별 확정 수는 한국 날짜 월요일 기준 최근 6주, 판정 �
   assert.deepEqual(weeks.at(-2), { label: "11/16", confirmed: 1 });
   assert.equal(weeks[0].label, "10/19");
 });
+
+test("수정본이 있는 원본은 제외로 보이고, 수정본은 원본 번호를 가리키며 판정 행이 없으면 확인 필요", () => {
+  const rows = toRequirements({ ...DETAIL, requirements: [...DETAIL.requirements,
+    { id: "q3", req_code: "R-003", text_original: "고친 요구", origin: "manual", excluded_at: null, supersedes_id: "q1", source_location: null }] });
+  const original = rows.find((r) => r.id === "R-001");
+  const edited = rows.find((r) => r.id === "R-003");
+  assert.equal(original?.excluded, true);
+  assert.equal(edited?.supersedes, "R-001");
+  assert.equal(edited?.origin, "manual");
+  assert.equal(edited?.verdict, "needs_review");
+  assert.deepEqual(edited?.requirementEvidence, { doc: "연구원이 직접 추가", where: "-", quote: "고친 요구", marks: [] });
+});
+
+test("다시 분석해 판정이 여러 실행에 있으면 가장 최근 성공 실행의 판정만 센다", () => {
+  const row = { ...CASE_ROW,
+    analysis_runs: [{ id: "run-1", status: "succeeded", started_at: "2026-11-25T01:00:00+00:00" },
+      { id: "run-2", status: "succeeded", started_at: "2026-11-26T01:00:00+00:00" },
+      { id: "run-3", status: "failed", started_at: "2026-11-26T02:00:00+00:00" }],
+    requirements: [{ id: "q1", excluded_at: null, confirmations: [],
+      verdicts: [{ verdict: "missing", run_id: "run-1" }, { verdict: "satisfied", run_id: "run-2" }, { verdict: "partial", run_id: "run-3" }] }] };
+  assert.deepEqual(caseSummary(row).counts, { satisfied: 1, partial: 0, missing: 0, needs_review: 0 });
+});

@@ -71,6 +71,15 @@ class SavedRows:
     test_items: Mapping[str, str]
 
 
+@dataclass(frozen=True)
+class LiveInputs:
+    """다시 분석에 쓰는 지금의 요구사항(제외·대체 빼고)·시험 항목과 그 행 번호(ERD 0009)."""
+
+    requirements: tuple[RequirementRecord, ...]
+    test_items: tuple[TestItemRecord, ...]
+    rows: SavedRows
+
+
 class CaseAccess(Protocol):
     def user_of(self, token: str | None) -> str: ...
 
@@ -101,3 +110,15 @@ class ResultStore(Protocol):
     def finish_run(self, run_id: str, status: str, steps: Sequence[dict], ai: Mapping[str, object]) -> None: ...
 
     def discard_case_results(self, case_id: str) -> None: ...
+
+    def has_succeeded_run(self, case_id: str) -> bool:
+        """성공한 분석 실행이 있는가. 0009부터 DB는 진행 중 실행만 막으므로 첫 분석 거절은 코드가 한다."""
+        ...
+
+    def live_inputs(self, case_id: str) -> LiveInputs:
+        """다시 분석 입력. 성공한 실행이 없으면 NoAnalysisYet."""
+        ...
+
+    def discard_run(self, run_id: str) -> None:
+        """다시 분석이 실패하면 그 실행의 짝·판정만 지운다(요구사항·시험 항목·확정 이력은 그대로)."""
+        ...
