@@ -43,7 +43,7 @@ def test_results_have_case_id_sources_and_one_verdict_per_requirement():
     asker = FallbackAsker(FixtureAsker(), None)
     result, timings = run_case(EV_DIR, asker, from_text=True)
     payload = to_results_json("C-DEV-EVR-01", result, asker, (1.0, timings))
-    assert {t["stage"] for t in payload["ai_call_timings"]} == {"extract_requirements", "extract_test_items", "match"}
+    assert {t["stage"] for t in payload["ai_call_timings"]} == {"extract_requirements", "extract_test_items", "match", "explain"}
     assert payload["case_id"] == "C-DEV-EVR-01"
     assert [r["source"] for r in payload["requirements"]] == [r["source"] for r in _read("requirements.json")]
     assert len(payload["verdicts"]) == 11
