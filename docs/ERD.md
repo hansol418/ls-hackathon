@@ -78,6 +78,9 @@ erDiagram
         text status
         text rule_version
         text model_name
+        text ai_provider
+        text prompt_version
+        text ai_switch_reason
         jsonb step_log
         timestamptz started_at
         timestamptz finished_at
@@ -143,7 +146,7 @@ erDiagram
 | documents | 요구 문서 / 시험 문서. (나)의 기존 시험 결과도 검토 건마다 시험 문서로 올린다 | 문제정의 결과물, adoption A1·A3 | 아니요. 새 버전은 새 행 |
 | requirements | 요구사항과 조건(① 조건 뽑기). AI 원본 + 연구원 추가·수정본 | 판정결과-모양 3절 | AI 원본은 아니요. 연구원은 추가, 제외 표시, 수정본(새 행) |
 | test_items | 시험 항목과 조건(① 조건 뽑기) | 판정결과-모양 3절 | 아니요 |
-| analysis_runs | 분석 실행 한 번(규칙 버전, 단계 기록). 다시 분석은 연구원이 눌러 새 행을 만든다 | 같은 입력 같은 결과, 흐름 화면(how-we-build 7장) | 서버만 상태를 갱신 |
+| analysis_runs | 분석 실행 한 번(규칙 버전, 쓴 AI 제공사·모델·지시문 버전, 제공사를 바꾼 이유, 단계 기록). 다시 분석은 연구원이 눌러 새 행을 만든다. AI 기록은 발표 숫자를 어느 설정으로 쟀는지 밝히려는 것(2026-11-25 결정, 정현 C1) | 같은 입력 같은 결과, 흐름 화면(how-we-build 7장) | 서버만 상태를 갱신 |
 | judgement_criteria | 판정 기준표: 규격 조항·코드별 조건 기준값(엔진이 숫자를 조회하는 곳). 검토 건과 무관한 공용 자료 | adoption A5·B2(숫자는 조회), 라벨링 지침서 S9(규격 코드 풀기), 2026-11-25 D-1 결정 | 아니요. 서버(시드)만 넣고, 바뀌면 새 `version_label`로 추가 |
 | matches | 요구사항 ↔ 시험 항목 짝(② 짝짓기) | 판정결과-모양 4절 | 아니요 |
 | verdicts | AI·규칙이 낸 판정 원본(③ 판정·이유) | 판정결과-모양 5절, "AI 원본은 지우지 않는다" | 아니요 |
