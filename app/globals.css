@@ -138,7 +138,9 @@ tbody tr {
   transition: background-color 0.12s;
 }
 
-/* 화면 전환 때 본문이 살짝 올라오며 나타난다(눈에 거슬리지 않게 짧게). */
+/* 화면 전환 때 본문이 살짝 올라오며 나타난다(눈에 거슬리지 않게 짧게).
+   끝난 뒤에도 transform이 남으면(fill-mode both) 안의 fixed 요소(폰의 근거 창)가 화면이 아니라
+   이 칸을 기준으로 놓여 화면 밖으로 밀리므로, 시작 전 상태만 유지한다(backwards). */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -151,7 +153,7 @@ tbody tr {
 }
 
 main > * {
-  animation: rise-in 0.22s ease-out both;
+  animation: rise-in 0.22s ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
