@@ -3,13 +3,14 @@
 import { useReducer, useState } from "react";
 import { PageHeader } from "../card";
 import { KindBadge } from "../verdict";
-import type { Requirement, ReviewCase } from "@/lib/types";
+import type { Confirmation, Requirement, ReviewCase } from "@/lib/types";
 import {
   activeRequirements,
   caseReducer,
   confirmedVerdictOf,
   currentVerdictOf,
   isBulkEligible,
+  type CaseAction,
 } from "@/lib/case-state";
 import { BaseProductTab } from "./base-product-tab";
 import { ConfirmDialog, type ConfirmInput } from "./confirm-dialog";
@@ -29,17 +30,30 @@ function stamp(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 
+// 실제 검토 건(DB)일 때: 확정 이력을 DB에서 받아 시작하고, 확정·재사용 인정·다시 열기는 DB에 저장한 뒤에 화면에 반영한다.
+export interface LiveCase {
+  initialConfirmations: Confirmation[];
+  persist: (action: CaseAction) => Promise<void>;
+  download: () => Promise<void>;
+}
+
+const NOT_SAVED_EDIT = "요구사항 추가·고치기·제외는 아직 저장하지 않아요(시연판). 판정 확정은 저장돼요.";
+const NO_REANALYZE = "다시 분석은 아직 안 돼요. 문서를 바꿨다면 검토 건을 새로 만들어 올려 주세요.";
+
 // 검토 건 상세: 탭 6개와 오른쪽 근거 패널. 확정은 3 대조 결과에서 한다(IA.md 5절).
 export function CaseWorkspace({
   item,
   initialRequirements,
   initialTab,
+  live,
 }: {
   item: ReviewCase;
   initialRequirements: Requirement[];
   initialTab: TabKey;
+  live?: LiveCase;
 }) {
-  const [state, dispatch] = useReducer(caseReducer, { requirements: initialRequirements, confirmations: [] });
+  const [state, dispatch] = useReducer(caseReducer, { requirements: initialRequirements, confirmations: live?.initialConfirmations ?? [] });
+  const [failure, setFailure] = useState("");
   const [tab, setTab] = useState<TabKey>(initialTab);
   const [selectedId, setSelectedId] = useState<string | undefined>();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -53,7 +67,27 @@ export function CaseWorkspace({
   const rows = activeRequirements(state);
   const confirmedCount = rows.filter((req) => confirmedVerdictOf(state, req.id)).length;
   // 다시 분석은 새 실행을 만든다. 예시 화면은 판정을 다시 내지 않고, 규칙대로 재사용 인정만 미입력으로 돌린다.
+  // 실제 검토 건이면 먼저 저장하고, 저장이 되면 화면에 반영한다(저장 실패면 반영하지 않고 이유를 보인다).
+  async function apply(action: CaseAction, message: string): Promise<boolean> {
+    try {
+      await live?.persist(action);
+    } catch (reason) {
+      setNotice("");
+      setFailure(reason instanceof Error ? reason.message : String(reason));
+      return false;
+    }
+    dispatch(action);
+    setFailure("");
+    setNotice(message);
+    return true;
+  }
+  function liveOnly(message: string): boolean {
+    if (live) setFailure(message);
+    return Boolean(live);
+  }
+
   function reanalyze() {
+    if (liveOnly(NO_REANALYZE)) return;
     dispatch({ type: "reanalyze" });
     setNotice("다시 분석했어요. 재사용 인정 값은 미입력으로 돌아갔어요(이전 값은 확정 이력에 남아요).");
   }
@@ -74,18 +108,17 @@ export function CaseWorkspace({
     setPanelOpen(true);
   }
 
-  function confirmSingle(input: ConfirmInput) {
+  async function confirmSingle(input: ConfirmInput) {
     if (!confirmId) return;
-    dispatch({ type: "confirm_single", requirementId: confirmId, ...input, at: stamp() });
-    setNotice(`${confirmId} 판정을 확정했어요.`);
-    setConfirmId(undefined);
+    if (await apply({ type: "confirm_single", requirementId: confirmId, ...input, at: stamp() }, `${confirmId} 판정을 확정했어요.`)) {
+      setConfirmId(undefined);
+    }
   }
 
-  function confirmBulk() {
+  async function confirmBulk() {
     const ids = rows.filter((req) => isBulkEligible(state, req)).map((req) => req.id);
-    dispatch({ type: "confirm_bulk", requirementIds: ids, at: stamp() });
-    setNotice(`충족 ${ids.length}건의 판정을 일괄 확정했어요. 재사용 인정은 건드리지 않았어요.`);
-    setBulkOpen(false);
+    const message = `충족 ${ids.length}건의 판정을 일괄 확정했어요. 재사용 인정은 건드리지 않았어요.`;
+    if (await apply({ type: "confirm_bulk", requirementIds: ids, at: stamp() }, message)) setBulkOpen(false);
   }
 
   const eligible = rows.filter((req) => isBulkEligible(state, req));
@@ -134,6 +167,14 @@ export function CaseWorkspace({
         </button>
       </div>
 
+      {failure && (
+        <p role="alert" className="mb-3 flex items-center justify-between rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[var(--missing-fg)]">
+          {failure}
+          <button onClick={() => setFailure("")} className="ml-3 text-xs underline">
+            닫기
+          </button>
+        </p>
+      )}
       <div aria-live="polite" className="mb-3 min-h-0">
         {notice && (
           <p className="flex items-center justify-between rounded-md bg-[var(--ok-bg)] px-3 py-2 text-[var(--ok-fg)]">
@@ -150,9 +191,9 @@ export function CaseWorkspace({
           {tab === "requirements" && (
             <RequirementsTab
               requirements={state.requirements}
-              onAdd={() => setReqDialog({ mode: "add" })}
-              onEdit={(id) => setReqDialog({ mode: "edit", id })}
-              onToggleExclude={(id) => dispatch({ type: "toggle_exclude", requirementId: id })}
+              onAdd={() => liveOnly(NOT_SAVED_EDIT) || setReqDialog({ mode: "add" })}
+              onEdit={(id) => liveOnly(NOT_SAVED_EDIT) || setReqDialog({ mode: "edit", id })}
+              onToggleExclude={(id) => liveOnly(NOT_SAVED_EDIT) || dispatch({ type: "toggle_exclude", requirementId: id })}
             />
           )}
           {tab === "base" && <BaseProductTab baseProduct={item.baseProduct} />}
@@ -164,13 +205,13 @@ export function CaseWorkspace({
               onSelect={select}
               onConfirm={setConfirmId}
               onBulk={() => setBulkOpen(true)}
-              onReuse={(id, value) => dispatch({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() })}
+              onReuse={(id, value) => void apply({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() }, `${id} 재사용 인정을 기록했어요.`)}
               onNotice={setNotice}
               onReanalyze={reanalyze}
               panel={panel}
             />
           )}
-          {tab === "outputs" && <OutputsTab state={state} />}
+          {tab === "outputs" && <OutputsTab state={state} onDownload={live?.download} />}
           {tab === "log" && <HistoryTab state={state} onReopen={(req) => setReopenId(req.id)} />}
           {tab === "process" && <ProcessTab confirmed={confirmedCount} total={rows.length} />}
         </div>
@@ -182,11 +223,10 @@ export function CaseWorkspace({
       <ReopenDialog
         requirement={find(reopenId)}
         onClose={() => setReopenId(undefined)}
-        onSubmit={(note) => {
+        onSubmit={async (note) => {
           if (!reopenId) return;
-          dispatch({ type: "reopen", requirementId: reopenId, note, at: stamp() });
-          setNotice(`${reopenId}을(를) 다시 열었어요. 새 판정을 확정해 주세요.`);
-          setReopenId(undefined);
+          const message = `${reopenId}을(를) 다시 열었어요. 새 판정을 확정해 주세요.`;
+          if (await apply({ type: "reopen", requirementId: reopenId, note, at: stamp() }, message)) setReopenId(undefined);
         }}
       />
       <RequirementDialog

@@ -1,0 +1,104 @@
+"use client";
+
+// 검토 건 읽기·만들기(브라우저 Supabase 연결, RLS로 내 것만). 화면은 DB 이름을 모르고 이 함수들만 부른다.
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { browserSupabase } from "../supabase-browser";
+import type { CaseKind, Confirmation, Requirement, ReviewCase, WeeklyConfirmed } from "../types";
+import { caseSummary, toConfirmations, toRequirements, weeklyConfirmed, type CaseRow, type ConfirmationRow, type DetailRows } from "./case-mapping";
+import type { RowRefs } from "./confirmation-rows";
+
+export interface Me { id: string; displayName: string; role: "researcher" | "admin" }
+export interface RunState { status: "running" | "succeeded" | "failed"; stepLog: { step: string; status: string; count?: number; seconds?: number }[] }
+export interface CaseDetail {
+  item: ReviewCase;
+  run: RunState | null;
+  documents: { side: string; file_name: string }[];
+  requirements: Requirement[];
+  confirmations: Confirmation[];
+  refs: RowRefs;
+}
+
+export function db(): SupabaseClient {
+  const client = browserSupabase();
+  if (!client) throw new Error("로그인 설정이 없어요(NEXT_PUBLIC_SUPABASE_URL·PUBLISHABLE_KEY). 관리자에게 알려 주세요.");
+  return client;
+}
+
+// 오류는 무엇을 하다가·왜·어떻게 하면 되는지를 함께 알린다.
+export function fail(what: string, error: { message: string } | null): never {
+  throw new Error(`${what}에 실패했어요(${error?.message ?? "알 수 없는 오류"}). 잠시 뒤 다시 시도하고, 계속되면 새로고침해 주세요.`);
+}
+
+export async function currentUser(): Promise<Me | null> {
+  const client = browserSupabase();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return null;
+  const { data: profile } = await client.from("profiles").select("display_name, role").eq("id", user.id).maybeSingle();
+  return { id: user.id, displayName: profile?.display_name || user.email || "연구원", role: profile?.role === "admin" ? "admin" : "researcher" };
+}
+
+const SUMMARY = "id, title, kind, base_product_name, created_at, requirements(id, excluded_at, verdicts(verdict), confirmations(kind, confirmed_verdict, confirmed_at))";
+
+export async function listCases(): Promise<{ cases: ReviewCase[]; weekly: WeeklyConfirmed[] }> {
+  const { data, error } = await db().from("review_cases").select(SUMMARY).order("created_at", { ascending: false });
+  if (error) fail("검토 건 목록 읽기", error);
+  const caseRows = data as unknown as CaseRow[];
+  return { cases: caseRows.map(caseSummary), weekly: weeklyConfirmed(caseRows, new Date()) };
+}
+
+export async function createCase(input: { title: string; kind: CaseKind; baseProduct?: string }, me: Me): Promise<string> {
+  const { data, error } = await db().from("review_cases")
+    .insert({ owner_id: me.id, title: input.title, kind: input.kind, base_product_name: input.kind === "carry_over" ? input.baseProduct : null })
+    .select("id").single();
+  if (error) fail("검토 건 만들기", error);
+  return data.id as string;
+}
+
+async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>, what: string): Promise<T[]> {
+  const { data, error } = await query;
+  if (error) fail(what, error);
+  return (data ?? []) as T[];
+}
+
+export async function latestRun(caseId: string): Promise<RunState | null> {
+  const [run] = await rows<{ status: RunState["status"]; step_log: RunState["stepLog"] | null }>(
+    db().from("analysis_runs").select("status, step_log").eq("case_id", caseId).order("started_at", { ascending: false }).limit(1),
+    "분석 진행 읽기");
+  return run ? { status: run.status, stepLog: run.step_log ?? [] } : null;
+}
+
+export async function loadCase(caseId: string): Promise<CaseDetail | null> {
+  const client = db();
+  const [caseRow] = await rows<CaseRow>(client.from("review_cases").select(SUMMARY).eq("id", caseId), "검토 건 읽기");
+  if (!caseRow) return null;
+  const [run, documents, requirements, tests] = await Promise.all([
+    latestRun(caseId),
+    rows<{ side: string; file_name: string }>(client.from("documents").select("side, file_name").eq("case_id", caseId), "문서 목록 읽기"),
+    rows<DetailRows["requirements"][number]>(client.from("requirements")
+      .select("id, req_code, text_original, origin, excluded_at, source_location").eq("case_id", caseId), "요구사항 읽기"),
+    rows<DetailRows["tests"][number]>(client.from("test_items")
+      .select("id, test_code, text_original, result, source_location").eq("case_id", caseId), "시험 항목 읽기"),
+  ]);
+  const ids = requirements.map((r) => r.id);
+  const [verdicts, matches, confirmations] = ids.length === 0 ? [[], [], []] : await Promise.all([
+    rows<DetailRows["verdicts"][number]>(client.from("verdicts").select("id, requirement_id, verdict, reasons, missing_conditions, evidence, explanation, risk, bulk_exclude_reasons").in("requirement_id", ids), "판정 읽기"),
+    rows<DetailRows["matches"][number]>(client.from("matches").select("requirement_id, test_item_id, confidence").in("requirement_id", ids), "짝 읽기"),
+    rows<ConfirmationRow>(client.from("confirmations").select("requirement_id, kind, confirmed_verdict, confirmed_reasons, confirmed_missing_conditions, reuse_acceptance, confirm_mode, note, confirmed_at").in("requirement_id", ids), "확정 이력 읽기"),
+  ]);
+  const codeById = Object.fromEntries(requirements.map((r) => [r.id, r.req_code]));
+  const verdictIdOf = new Map(verdicts.map((v) => [v.requirement_id, v.id]));
+  const refs: RowRefs = Object.fromEntries(requirements.map((r) => [r.req_code, { requirementId: r.id, verdictId: verdictIdOf.get(r.id) ?? null }]));
+  return {
+    item: caseSummary(caseRow), run, documents,
+    requirements: toRequirements({ requirements, tests, verdicts, matches }),
+    confirmations: toConfirmations(confirmations, codeById), refs,
+  };
+}
+
+export async function saveConfirmations(newRows: Record<string, unknown>[]): Promise<void> {
+  if (newRows.length === 0) return;
+  const { error } = await db().from("confirmations").insert(newRows);
+  if (error) fail("확정 저장", error);
+}

@@ -5,6 +5,8 @@ import { ResearcherOnly } from "@/components/researcher-only";
 import { PageHeader } from "@/components/card";
 import { exampleRequirements } from "@/lib/requirements-data";
 import { NewCaseFlow } from "@/components/case/new-case-flow";
+import { LiveCase } from "@/components/case/live-case";
+import { caseIdFromPath } from "@/lib/chatbot/chat-rules";
 import { getCase, mockCases } from "@/lib/mock-data";
 import { NEW_CASE_PREFIX } from "@/lib/new-cases";
 
@@ -24,6 +26,8 @@ async function CaseDetail({
 }) {
   const { id } = await params;
   const { tab } = await searchParams;
+  // 저장된 검토 건(DB 번호)은 로그인한 사람의 데이터를 읽는 화면이 맡는다.
+  if (caseIdFromPath(`/reviews/${id}`)) return <LiveCase id={id} />;
   // 이 브라우저에서 새로 만든 검토 건(예시 흐름)은 저장된 값을 읽는 화면이 맡는다.
   if (id.startsWith(NEW_CASE_PREFIX)) return <NewCaseFlow id={id} />;
   const item = getCase(id);
