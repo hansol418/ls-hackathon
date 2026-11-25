@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **승인** (2026-11-25 한솔) |
+| 상태 | **구현** (2026-11-25 승인, 같은 날 main 병합 PR #22·배포 확인) |
 | 날짜 | 2026-11-25 |
 | 입력 | [Intent.md](Intent.md) 현재 작업 "분석 결과 저장" |
 | 관련 문서 | [ERD.md](ERD.md)(적용됨, 3~5절), IA REV-01-M1·REV-02a·REV-02b·REV-02c·REV-02e·REV-02f·HOME-01([IA.md](IA.md)), UJ CUJ-1([UJ.md](UJ.md)), [Spec-engine-speed.md](Spec-engine-speed.md)(분석 단계·시간), [docs/engine-api.md](engine-api.md). PRD는 아직 없다(엔진 1차 Q-2) |
