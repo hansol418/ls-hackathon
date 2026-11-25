@@ -1,7 +1,8 @@
 """Gemini 호출기(Claude 키에 문제가 생겼을 때의 대체, 한솔 결정 2026-11-25).
 
 google-genai SDK의 response_json_schema로 Claude와 같은 JSON 스키마를 넘긴다. 키는 SDK가 GEMINI_API_KEY에서 읽는다.
-모델은 gemini-3.8-flash로 고정한다(한솔 결정). SDK(3.6.1) 예시에서 가져온 이름이라 실제 호출로 확인해야 한다.
+모델은 .env의 GEMINI_MODEL에서만 정한다(코드에 기본값 없음). .env.example의 gemini-3.8-flash는 SDK(3.6.1) 예시에서
+가져온 이름이라 실제 호출로 확인해야 한다.
 """
 
 import json
@@ -10,20 +11,20 @@ from typing import Any
 
 from google.genai import errors, types
 
+from engine.adapters.env_settings import required_env
 from engine.usecases.ports import AiCallFailed
 
-MODEL = "gemini-3.8-flash"
 MAX_OUTPUT_TOKENS = 16000
 _STOPPED_OK = {"STOP", "FINISH_REASON_UNSPECIFIED"}
 
 
 @dataclass(frozen=True)
 class GeminiSettings:
-    model: str = MODEL
+    model: str
 
     @classmethod
     def from_env(cls) -> "GeminiSettings":
-        return cls(model=MODEL)
+        return cls(model=required_env("GEMINI_MODEL", "gemini-3.8-flash"))
 
 
 class GeminiAsker:

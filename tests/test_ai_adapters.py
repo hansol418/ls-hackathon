@@ -14,6 +14,7 @@ from google.genai import errors as genai_errors
 from engine.adapters.ai_fallback import FallbackAsker
 from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
 from engine.adapters.claude_call import ClaudeAsker, ClaudeSettings
+from engine.adapters.env_settings import SettingMissing
 from engine.adapters.gemini_call import GeminiAsker, GeminiSettings
 from engine.domain.models import Condition, Requirement, TestItem, Verdict
 from engine.usecases.ports import AiCallFailed, AiCredentialFailed, SourceLocation, TextChunk
@@ -274,16 +275,30 @@ def test_explainer_returns_explanation_with_conditions():
     assert explanation.supplementary_test == (Condition("cycles", min=30.0),)
 
 
-# ---------------- 설정 ----------------
-def test_blank_env_values_fall_back_to_defaults(monkeypatch):
-    for name in ("ENGINE_AI_EFFORT",):
-        monkeypatch.setenv(name, "")
+# ---------------- 설정(.env) ----------------
+def test_models_come_from_env(monkeypatch):
+    monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-5")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash")
+    monkeypatch.delenv("CLAUDE_EFFORT", raising=False)
     assert ClaudeSettings.from_env() == ClaudeSettings(model="claude-opus-5-5", effort="medium")
     assert GeminiSettings.from_env() == GeminiSettings(model="gemini-3.8-flash")
 
 
-def test_models_are_fixed_even_if_env_says_otherwise(monkeypatch):
-    monkeypatch.setenv("ENGINE_AI_MODEL", "claude-sonnet-5-5")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-x")
-    assert ClaudeSettings.from_env().model == "claude-opus-5-5"
-    assert GeminiSettings.from_env().model == "gemini-3.8-flash"
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_missing_or_blank_model_stops_with_hint(monkeypatch, value):
+    for name in ("CLAUDE_MODEL", "GEMINI_MODEL"):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+    with pytest.raises(SettingMissing) as raised:
+        ClaudeSettings.from_env()
+    assert "CLAUDE_MODEL" in str(raised.value) and ".env" in str(raised.value)
+    with pytest.raises(SettingMissing):
+        GeminiSettings.from_env()
+
+
+def test_blank_effort_uses_medium(monkeypatch):
+    monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-5")
+    monkeypatch.setenv("CLAUDE_EFFORT", "")
+    assert ClaudeSettings.from_env().effort == "medium"
