@@ -10,6 +10,7 @@ from engine.domain.codes import (
     UNIT_UNCONVERTIBLE,
     VALUE_MISSING,
 )
+from engine.domain.directions import tested_tokens, uncovered
 from engine.domain.models import Condition, MissingCondition
 from engine.domain.units import AT_LEAST, AT_MOST, ITEMS, UnitUnconvertible, comparison_mode, from_base, to_base, unit_kind
 
@@ -130,16 +131,18 @@ def _compare_at_most(required: Condition, intervals: dict[str, list[Interval]]) 
 
 
 def _compare_range(required: Condition, intervals: dict[str, list[Interval]]) -> ConditionOutcome:
+    """범위는 양 끝을 시험했으면 덮었다고 본다(라벨링 S2: 끝을 다른 행에서 각각 시험해도 충족, 더 센 끝도 인정)."""
     low, high = _base_interval(required)
     alone = [t for t, spans in intervals.items() if any(a <= low and b >= high for a, b in spans)]
     if alone:
         return ConditionOutcome(COVERED, covering_test_ids=(alone[0],))
+    low_end = [t for t, spans in intervals.items() if any(a <= low for a, _ in spans)]
+    high_end = [t for t, spans in intervals.items() if any(b >= high for _, b in spans)]
+    if low_end and high_end:
+        return ConditionOutcome(COVERED, covering_test_ids=tuple(sorted({low_end[0], high_end[0]})))
     gaps = _gaps(low, high, _merge([span for spans in intervals.values() for span in spans]))
-    if gaps:
-        missing = tuple(_missing(required, gap) for gap in gaps)
-        return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, missing)
-    touching = tuple(t for t, spans in intervals.items() if any(a <= high and b >= low for a, b in spans))
-    return ConditionOutcome(COVERED, covering_test_ids=touching)
+    ends = [g for g in gaps if (g[0] == low and g[1]) or (g[2] == high and g[3])]
+    return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, tuple(_missing(required, gap) for gap in ends))
 
 
 def _merge(spans: list[Interval]) -> list[Interval]:
@@ -172,22 +175,15 @@ def _gaps(low: float, high: float, merged: list[Interval]) -> list[tuple[float, 
 def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
     if not required.items:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    tested = {test_id: {normalized_item(item) for c in conditions for item in c.items} for test_id, conditions in present.items()}
+    tested = {test_id: tested_tokens(c_item for c in conditions for c_item in c.items) for test_id, conditions in present.items()}
     tested = {test_id: items for test_id, items in tested.items() if items}
     if not tested and present:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    wanted = {normalized_item(item) for item in required.items}
-    alone = [t for t, items in tested.items() if wanted <= items]
+    alone = [t for t, items in tested.items() if not uncovered(required.items, items)]
     if alone:
         return ConditionOutcome(COVERED, covering_test_ids=(alone[0],))
-    union = set().union(*tested.values()) if tested else set()
-    lacking = tuple(item for item in required.items if normalized_item(item) not in union)
+    lacking = uncovered(required.items, set().union(*tested.values()) if tested else set())
     if lacking:
         gap = MissingCondition(key=required.key, items=lacking)
         return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=not present)
-    return ConditionOutcome(COVERED, covering_test_ids=tuple(t for t in tested if wanted & tested[t]))
-
-
-def normalized_item(item: str) -> str:
-    # 방향 표기 "+X", "-X", "±X"는 같은 축 X로 본다(실제 Claude 결과에서 나온 표기).
-    return item.strip().lstrip("+-±").strip().upper()
+    return ConditionOutcome(COVERED, covering_test_ids=tuple(sorted(tested)))

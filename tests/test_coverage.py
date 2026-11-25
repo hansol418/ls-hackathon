@@ -26,10 +26,32 @@ def test_range_low_end_missing_reports_closed_low_open_high():
     assert piece(out) == [(-40, True, -20, False)]
 
 
-def test_range_hole_in_the_middle_is_open_at_both_test_ends():
-    tests = {"T1": cond("temperature", -40, 0, "degC"), "T2": cond("temperature", 20, 85, "degC")}
+def test_s2_both_ends_tested_in_separate_rows_is_covered():
+    """라벨링 S2: 범위의 양 끝을 다른 행에서 각각 시험했으면 충족(실제 Claude 실행 C-DEV-02 C-03에서 드러남)."""
+    tests = {"T1": cond("temperature", -40, None, "degC"), "T2": cond("temperature", 85, None, "degC")}
     out = compare_condition(cond("temperature", -40, 85, "degC"), tests)
-    assert piece(out) == [(0, False, 20, False)]
+    assert out.status == "covered"
+    assert out.covering_test_ids == ("T1", "T2")
+
+
+def test_range_hole_in_the_middle_counts_as_covered_when_both_ends_are_tested():
+    tests = {"T1": cond("temperature", -40, 0, "degC"), "T2": cond("temperature", 20, 85, "degC")}
+    assert compare_condition(cond("temperature", -40, 85, "degC"), tests).status == "covered"
+
+
+def test_range_more_extreme_ends_cover():
+    tests = {"T1": cond("temperature", -45, None, "degC"), "T2": cond("temperature", 90, None, "degC")}
+    assert compare_condition(cond("temperature", -40, 85, "degC"), tests).status == "covered"
+
+
+def test_range_both_ends_missing_reports_two_pieces():
+    out = compare_condition(cond("temperature", -40, 85, "degC"), {"T1": cond("temperature", -20, 60, "degC")})
+    assert piece(out) == [(-40, True, -20, False), (60, False, 85, True)]
+
+
+def test_range_only_high_end_tested_misses_low_part():
+    out = compare_condition(cond("temperature", -40, 85, "degC"), {"T1": cond("temperature", 85, 85, "degC")})
+    assert piece(out) == [(-40, True, 85, False)]
 
 
 def test_range_two_rows_together_cover_and_need_both():
@@ -121,10 +143,27 @@ def test_comparable_row_wins_over_unconvertible_row():
     assert out.covering_test_ids == ("T2",)
 
 
-# 축 표기: AI가 "+X, -X"나 "±X"로 적어도 X로 본다(실제 Claude 결과에서 나온 표기, 2026-11-25)
-def test_signed_axes_count_as_plain_axes():
+# 축·방향: 부호 없는 축(X)은 +X·-X 어느 쪽 시험이든 덮고, 부호 있는 방향(+X, -X, ±X)은 그 방향 시험만 덮는다
+# (실제 Claude 실행 C-DEV-03 3.3.3: 6방향 요구 ↔ +X·+Y·+Z 시험을 충족으로 놓친 유출에서 고침, 2026-11-25)
+def test_signed_test_directions_cover_unsigned_axes():
     tests = {"T1": cond("axes", items=["+X", "-X", "+Y", "-Y", "±Z"])}
     assert compare_condition(cond("axes", items=["X", "Y", "Z"]), tests).status == "covered"
+
+
+def test_six_directions_need_both_signs():
+    out = compare_condition(cond("axes", items=["±X", "±Y", "±Z"]), {"T1": cond("axes", items=["+X", "+Y", "+Z"])})
+    assert out.reason == "condition_subset"
+    assert out.missing[0].items == ("-X", "-Y", "-Z")
+
+
+def test_signed_requirement_listed_explicitly():
+    out = compare_condition(cond("axes", items=["+X", "-X"]), {"T1": cond("axes", items=["+X"])})
+    assert out.missing[0].items == ("-X",)
+
+
+def test_unsigned_test_axis_does_not_cover_a_signed_direction():
+    out = compare_condition(cond("axes", items=["+X", "-X"]), {"T1": cond("axes", items=["X"])})
+    assert out.missing[0].items == ("+X", "-X")
 
 
 def test_axes_case_and_spaces_are_ignored():
