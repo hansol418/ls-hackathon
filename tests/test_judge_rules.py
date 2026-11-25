@@ -271,6 +271,8 @@ def test_method_mismatch_still_reports_weaker_values_that_were_written():
     assert run(requirement, [weaker]).reasons == ("below_criteria", "method_mismatch")
 
 
-def test_absent_key_with_real_test_is_still_condition_subset():
+def test_absent_key_with_real_test_is_value_missing():
+    """판정 기준서 4-1절 R4(한솔 결정 D2, 2026-11-25): 실제 시험인데 그 조건이 행에 없으면 확인 필요(값 없음)."""
     requirement = req(c("current", 1000, unit="A"), c("operations", 1))
-    assert run(requirement, [make_test("T1", c("current", 1000, unit="A"))]).reasons == ("condition_subset",)
+    verdict = run(requirement, [make_test("T1", c("current", 1000, unit="A"))])
+    assert (verdict.verdict, verdict.reasons) == ("needs_review", ("value_missing",))
