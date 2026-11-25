@@ -1,8 +1,10 @@
-"""개발용 세트를 실제 AI로 분석해 엔진 결과 JSON을 만든다(채점 입력). 문서 읽기(단계 D) 전이라 원문 문장을 조각으로 넣는다.
+"""개발용 세트를 실제 AI로 분석해 엔진 결과 JSON을 만든다. 채점은 정현의 eval/(PR #10)이 이 JSON을 읽는다.
 
-    .venv/Scripts/python -m eval.run_engine --case tests/fixtures/dev/ev-relay --out <결과.json>
+    .venv/Scripts/python -m engine.devtools.run_case --case tests/fixtures/dev/ev-relay --out <결과.json>
+    python -m eval.report --gold <같은 검토 건 폴더> --pred <결과.json> --out report.md   (정현 채점)
 
-조각에는 원문 문장과 위치만 넣고, 정답(gold.json)이나 요구 ID 대응 칸은 넣지 않는다. AI 호출은 돈이 든다.
+문서 읽기(단계 D) 전이라 requirements.json·test_items.json의 원문 문장을 조각으로 넣는다. 정답(gold.json)이나
+요구 ID 대응 칸은 넣지 않는다. AI 호출은 돈이 든다.
 """
 
 import argparse
@@ -25,7 +27,7 @@ from engine.adapters.gemini_call import GeminiAsker, GeminiSettings
 from engine.usecases.analyze import AnalysisFailed, AnalysisRequest, AnalysisResult, analyze
 from engine.usecases.ports import DocumentInput, EnginePorts, ReadResult, SourceLocation, TextChunk
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_dotenv(path: Path) -> None:
@@ -82,7 +84,7 @@ def run_case(case_dir: Path, asker: FallbackAsker) -> AnalysisResult:
     return analyze(request, ports)
 
 
-def to_results_json(result: AnalysisResult, asker: FallbackAsker, seconds: float) -> dict:
+def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, seconds: float) -> dict:
     verdicts = []
     for record in result.verdicts:
         row = verdict_to_json(record.verdict, record.bulk_exclude_reasons)
@@ -91,6 +93,7 @@ def to_results_json(result: AnalysisResult, asker: FallbackAsker, seconds: float
         row["explanation_note"] = record.explanation_note
         verdicts.append(row)
     return {
+        "case_id": case_id,
         "case_kind": result.case_kind,
         "ai": {"providers_used": list(asker.providers_used()), "switch_reason": asker.switch_reason, "prompt_version": PROMPT_VERSION},
         "elapsed_seconds": round(seconds, 1),
@@ -127,7 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     except (SettingMissing, AnalysisFailed) as error:
         print(f"분석 실패: {error}", file=sys.stderr)
         return 1
-    payload = to_results_json(result, asker, time.perf_counter() - started)
+    case_id = json.loads((args.case / "case.json").read_text(encoding="utf-8"))["case_id"]
+    payload = to_results_json(case_id, result, asker, time.perf_counter() - started)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"완료: 요구 {len(result.requirements)}개, 시험 {len(result.test_items)}개, AI {payload['ai']['providers_used']}, {payload['elapsed_seconds']}초 → {args.out}")
     return 0
