@@ -1,0 +1,434 @@
+{
+ "case_id": "C-DEV-02",
+ "requirements": [
+  {
+   "requirement_id": "C-01",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand low-temperature storage at -40 °C for 24 h in accordance with ISO 16750-4:2023, 5.1.1.1.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.1.1"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "max": -40,
+     "unit": "degC"
+    },
+    {
+     "key": "duration",
+     "min": 24,
+     "unit": "h"
+    },
+    {
+     "key": "standard",
+     "value": {
+      "id": "ISO 16750-4",
+      "edition": "2023"
+     }
+    }
+   ],
+   "evidence_source": "S2"
+  },
+  {
+   "requirement_id": "C-02",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand high-temperature storage at +85 °C for 48 h.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.1.2"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "duration",
+     "min": 48,
+     "unit": "h"
+    }
+   ],
+   "evidence_source": "S2"
+  },
+  {
+   "requirement_id": "C-03",
+   "category": "durability_env",
+   "text_original": "The relay shall operate over an ambient temperature range of -40 °C to +85 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.1.3"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-04",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand 30 temperature cycles between -40 °C and +85 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.1.4"
+   },
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "cycles",
+     "min": 30,
+     "unit": "count"
+    }
+   ],
+   "evidence_source": "S2"
+  },
+  {
+   "requirement_id": "C-05",
+   "category": "durability_env",
+   "text_original": "The relay shall operate at a relative humidity of 5 % to 95 %.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.1.5"
+   },
+   "conditions": [
+    {
+     "key": "humidity",
+     "min": 5,
+     "max": 95,
+     "unit": "pctRH"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-06",
+   "category": "electrical",
+   "text_original": "Insulation resistance between HV and LV circuits and between HV circuits shall be at least 100 MΩ, measured at 1,000 V DC.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.2.1"
+   },
+   "conditions": [
+    {
+     "key": "insulation_resistance",
+     "min": 100,
+     "unit": "MOhm"
+    },
+    {
+     "key": "voltage",
+     "value": 1000,
+     "unit": "V"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-07",
+   "category": "electrical",
+   "text_original": "The relay shall withstand 3,000 Vrms for 1 min between HV and LV circuits with a leakage current of 10 mA or less.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.2.2"
+   },
+   "conditions": [
+    {
+     "key": "dielectric_voltage",
+     "min": 3000,
+     "unit": "Vrms"
+    },
+    {
+     "key": "duration",
+     "min": 1,
+     "unit": "min"
+    },
+    {
+     "key": "leakage_current",
+     "max": 10,
+     "unit": "mA"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-08",
+   "category": "electrical",
+   "text_original": "Initial contact voltage drop shall not exceed 0.02 V at 20 A.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.2.3"
+   },
+   "conditions": [
+    {
+     "key": "contact_voltage_drop",
+     "max": 0.02,
+     "unit": "V"
+    },
+    {
+     "key": "current",
+     "value": 20,
+     "unit": "A"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-09",
+   "category": "electrical",
+   "text_original": "Operating time shall be 50 ms or less and release time 30 ms or less at 20 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.2.4"
+   },
+   "conditions": [
+    {
+     "key": "operate_time",
+     "max": 50,
+     "unit": "ms"
+    },
+    {
+     "key": "release_time",
+     "max": 30,
+     "unit": "ms"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-10",
+   "category": "mechanical",
+   "text_original": "With the contacts closed, the relay shall withstand vibration of 10 Hz to 1,000 Hz at 1.0 G for 8 h in each of the X, Y and Z axes without contact interruption.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.3.1"
+   },
+   "conditions": [
+    {
+     "key": "vibration_freq",
+     "min": 10,
+     "max": 1000,
+     "unit": "Hz"
+    },
+    {
+     "key": "vibration_accel",
+     "min": 1.0,
+     "unit": "g"
+    },
+    {
+     "key": "duration",
+     "min": 8,
+     "unit": "h"
+    },
+    {
+     "key": "axes",
+     "value": [
+      "X",
+      "Y",
+      "Z"
+     ]
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-11",
+   "category": "mechanical",
+   "text_original": "The relay shall withstand vibration of 10 Hz to 200 Hz in 10 Hz steps at 4.5 G for 4 h in each axis without damage.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.3.2"
+   },
+   "conditions": [
+    {
+     "key": "vibration_freq",
+     "min": 10,
+     "max": 200,
+     "unit": "Hz"
+    },
+    {
+     "key": "vibration_accel",
+     "min": 4.5,
+     "unit": "g"
+    },
+    {
+     "key": "duration",
+     "min": 4,
+     "unit": "h"
+    },
+    {
+     "key": "axes",
+     "value": [
+      "X",
+      "Y",
+      "Z"
+     ]
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-12",
+   "category": "mechanical",
+   "text_original": "The relay shall withstand half-sine shocks of 20 G / 11 ms without malfunction and 50 G / 9 ms without damage.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.3.3"
+   },
+   "conditions": [
+    {
+     "key": "shock_accel",
+     "min": 196,
+     "unit": "m_s2",
+     "group": "functional"
+    },
+    {
+     "key": "pulse_duration",
+     "value": 11,
+     "unit": "ms",
+     "group": "functional"
+    },
+    {
+     "key": "shock_accel",
+     "min": 490,
+     "unit": "m_s2",
+     "group": "destructive"
+    },
+    {
+     "key": "pulse_duration",
+     "value": 9,
+     "unit": "ms",
+     "group": "destructive"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-13",
+   "category": "durability_env",
+   "text_original": "Mechanical life shall be at least 200,000 operations.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.4.1"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 200000,
+     "unit": "count"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-14",
+   "category": "electrical",
+   "text_original": "Electrical life shall be at least 3,000 operations at 50 A, 800 V DC (resistive load) on 3 samples with no failure.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.4.2"
+   },
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "value": 50,
+     "unit": "A"
+    },
+    {
+     "key": "voltage",
+     "value": 800,
+     "unit": "V"
+    },
+    {
+     "key": "sample_size",
+     "min": 3,
+     "unit": "count"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-15",
+   "category": "electrical",
+   "text_original": "The relay shall interrupt 1,000 A at 450 V DC once. Compliance shall be verified by test.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.4.3"
+   },
+   "conditions": [
+    {
+     "key": "current",
+     "value": 1000,
+     "unit": "A"
+    },
+    {
+     "key": "voltage",
+     "value": 450,
+     "unit": "V"
+    },
+    {
+     "key": "operations",
+     "min": 1,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ],
+   "evidence_source": "S1"
+  },
+  {
+   "requirement_id": "C-16",
+   "category": "electrical",
+   "text_original": "The relay shall carry 225 A for 2 min (35 mm² conductor, 85 °C ambient) with a temperature rise not exceeding 65 K.",
+   "language": "en",
+   "source": {
+    "document_id": "HVR-C-2026 Rev.A",
+    "section": "4.4.4"
+   },
+   "conditions": [
+    {
+     "key": "current",
+     "min": 225,
+     "unit": "A"
+    },
+    {
+     "key": "duration",
+     "min": 2,
+     "unit": "min"
+    }
+   ],
+   "evidence_source": "S1"
+  }
+ ]
+}

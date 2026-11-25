@@ -1,0 +1,15 @@
+{
+ "case_id": "C-DEV-02",
+ "case_type": "carry_over",
+ "split": "dev",
+ "part": "ev_relay",
+ "requirement_docs": [
+  "HVR-C-2026 Rev.A.docx"
+ ],
+ "test_docs": [
+  "DVPR-B-2025-기반제품.xlsx"
+ ],
+ "base_product": "EVR-100 (500 V급, 가상. LS GER-100ST 공개 사양 근거)",
+ "customer_template": "C",
+ "notes": "검증 갭 비율은 가정값이다. 개발용 세트 전용(시험용 세트에 쓰지 않음)"
+}

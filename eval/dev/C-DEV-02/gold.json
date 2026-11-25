@@ -1,0 +1,460 @@
+{
+ "case_id": "C-DEV-02",
+ "labels": [
+  {
+   "requirement_id": "C-01",
+   "match": {
+    "test_item_ids": [
+     "T-01"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S7"
+    ],
+    "bulk_should_exclude": "yes",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "규격판이 달라(2010↔2023) 조건 값으로 비교해 충족 → 일괄 제외 사유 edition_value_compared"
+   }
+  },
+  {
+   "requirement_id": "C-02",
+   "match": {
+    "test_item_ids": [
+     "T-02"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-03",
+   "match": {
+    "test_item_ids": [
+     "T-03",
+     "T-04"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S2"
+    ],
+    "bulk_should_exclude": "yes",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "저온·고온 두 행을 합쳐 충족 → combined_rows"
+   }
+  },
+  {
+   "requirement_id": "C-04",
+   "match": {
+    "test_item_ids": [
+     "T-05"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-05",
+   "match": {
+    "test_item_ids": [
+     "T-06"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "needs_review",
+   "reasons": [
+    "value_missing"
+   ],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-07",
+    "intended_gap": "needs_review:value_missing",
+    "edge_case": [
+     "S3"
+    ],
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "결과 기록 없음. 습도 범위도 85 %RH 한 점뿐이지만 결과가 없어 판단 불가가 먼저"
+   }
+  },
+  {
+   "requirement_id": "C-06",
+   "match": {
+    "test_item_ids": [
+     "T-07"
+    ],
+    "hard_negatives": [
+     "T-08"
+    ]
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "voltage",
+     "min": 500,
+     "min_inclusive": false,
+     "max": 1000,
+     "max_inclusive": true,
+     "unit": "V"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-08",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "500 V급 기반 제품은 DC 500 V로 측정(카탈로그 6쪽). 새 요구는 1,000 V"
+   }
+  },
+  {
+   "requirement_id": "C-07",
+   "match": {
+    "test_item_ids": [
+     "T-08"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "dielectric_voltage",
+     "min": 2500,
+     "min_inclusive": false,
+     "max": 3000,
+     "max_inclusive": true,
+     "unit": "Vrms"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-09",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "카탈로그 6쪽 2,500 Vrms ↔ 8쪽 3,000 Vrms"
+   }
+  },
+  {
+   "requirement_id": "C-08",
+   "match": {
+    "test_item_ids": [
+     "T-09"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S4"
+    ],
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "시험 판정 기준(0.01 V)이 요구(0.02 V)보다 엄격 → 충족(S4)"
+   }
+  },
+  {
+   "requirement_id": "C-09",
+   "match": {
+    "test_item_ids": [
+     "T-10"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-10",
+   "match": {
+    "test_item_ids": [
+     "T-11"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-11",
+   "match": {
+    "test_item_ids": [
+     "T-12"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-12",
+   "match": {
+    "test_item_ids": [
+     "T-13"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "C-13",
+   "match": {
+    "test_item_ids": [],
+    "hard_negatives": [
+     "T-14"
+    ]
+   },
+   "verdict": "missing",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-10",
+    "intended_gap": "missing",
+    "edge_case": [
+     "S1"
+    ],
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "짝 시험 T-14가 불합격만 있음 → 덮은 시험 없음 → 누락"
+   }
+  },
+  {
+   "requirement_id": "C-14",
+   "match": {
+    "test_item_ids": [
+     "T-15"
+    ],
+    "hard_negatives": [
+     "T-17"
+    ]
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "voltage",
+     "min": 450,
+     "min_inclusive": false,
+     "max": 800,
+     "max_inclusive": true,
+     "unit": "V"
+    },
+    {
+     "key": "operations",
+     "min": 100,
+     "min_inclusive": false,
+     "max": 3000,
+     "max_inclusive": true,
+     "unit": "count"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-11",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "기반 제품(500 V급) 전기 수명 조건(200 A, 450 V, 100회, 카탈로그 6쪽)으로는 800 V·3,000회를 덮지 못함. 전류는 더 셈(다툼 소지 메모)"
+   }
+  },
+  {
+   "requirement_id": "C-15",
+   "match": {
+    "test_item_ids": [
+     "T-16"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "재사용 후보. 차단 조건이 두 등급에서 같음(카탈로그 6·8쪽 1,000 A @450 VDC)"
+   }
+  },
+  {
+   "requirement_id": "C-16",
+   "match": {
+    "test_item_ids": [
+     "T-17"
+    ],
+    "hard_negatives": [
+     "T-15"
+    ]
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "current",
+     "min": 150,
+     "min_inclusive": false,
+     "max": 225,
+     "max_inclusive": true,
+     "unit": "A"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-12",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "150 A 15분만 시험. 225 A 2분은 안 함(카탈로그는 두 조건을 따로 표기). 시간은 더 길어 I²t로는 시험이 더 크다 → 연구원이 다툴 수 있는 한도 사례(지침서상 기준값 미달)"
+   }
+  }
+ ]
+}

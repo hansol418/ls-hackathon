@@ -1,0 +1,472 @@
+{
+ "case_id": "C-DEV-03",
+ "labels": [
+  {
+   "requirement_id": "3.2.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D01"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.3.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D02",
+     "DV-D03"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S2",
+     "S9"
+    ],
+    "bulk_should_exclude": "yes",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "규격 코드 G를 판정 기준표로 풀면 -40~85 ℃. 두 행을 합쳐 충족 → combined_rows"
+   }
+  },
+  {
+   "requirement_id": "3.3.2",
+   "match": {
+    "test_item_ids": [
+     "DV-D04"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "needs_review",
+   "reasons": [
+    "value_missing"
+   ],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-13",
+    "intended_gap": "needs_review:value_missing",
+    "edge_case": [
+     "S6"
+    ],
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "요구에 수치가 없음(vehicle-level). DV-D04는 참고용 짝: 순서도 [1]에서 멈추므로 짝 채점에서 제외"
+   }
+  },
+  {
+   "requirement_id": "3.3.3",
+   "match": {
+    "test_item_ids": [
+     "DV-D05"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "condition_subset"
+   ],
+   "missing_conditions": [
+    {
+     "key": "axes",
+     "missing_items": [
+      "-X",
+      "-Y",
+      "-Z"
+     ]
+    }
+   ],
+   "gold": {
+    "gap_id": "G-14",
+    "intended_gap": "partial:condition_subset",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.4.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D06"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.4.2",
+   "match": {
+    "test_item_ids": [
+     "DV-D07"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S4"
+    ],
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "요구보다 센 3,500 Vrms로 시험"
+   }
+  },
+  {
+   "requirement_id": "3.4.3",
+   "match": {
+    "test_item_ids": [
+     "DV-D08"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "method_mismatch"
+   ],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-15",
+    "intended_gap": "partial:method_mismatch",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "검증 표가 Test인데 설계 계산으로 대신"
+   }
+  },
+  {
+   "requirement_id": "3.4.4",
+   "match": {
+    "test_item_ids": [
+     "DV-D09"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S5"
+    ],
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "시험 하나가 3.4.4·3.4.5를 함께 덮음"
+   }
+  },
+  {
+   "requirement_id": "3.4.5",
+   "match": {
+    "test_item_ids": [
+     "DV-D09"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": [
+     "S5"
+    ],
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "시험 하나가 3.4.4·3.4.5를 함께 덮음"
+   }
+  },
+  {
+   "requirement_id": "3.5.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D10"
+    ],
+    "hard_negatives": [
+     "DV-D12"
+    ]
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.5.2",
+   "match": {
+    "test_item_ids": [
+     "DV-D11"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.5.3",
+   "match": {
+    "test_item_ids": [
+     "DV-D12"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "insufficient_samples"
+   ],
+   "missing_conditions": [
+    {
+     "key": "sample_size",
+     "min": 4,
+     "min_inclusive": false,
+     "max": 6,
+     "max_inclusive": true,
+     "unit": "count"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-16",
+    "intended_gap": "partial:insufficient_samples",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "6개 무고장 요구 ↔ 4개. 수명비 1.0이라 시료 감소를 시험 시간 연장으로 보상하지 않음(Weibull 등가 불성립)"
+   }
+  },
+  {
+   "requirement_id": "3.6.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D13"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "partial",
+   "reasons": [
+    "condition_subset"
+   ],
+   "missing_conditions": [
+    {
+     "key": "humidity",
+     "min": 5,
+     "min_inclusive": true,
+     "max": 85,
+     "max_inclusive": false,
+     "unit": "pctRH"
+    },
+    {
+     "key": "humidity",
+     "min": 85,
+     "min_inclusive": false,
+     "max": 95,
+     "max_inclusive": true,
+     "unit": "pctRH"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-17",
+    "intended_gap": "partial:condition_subset",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "85 %RH 한 점만 시험. 5 이상 85 미만, 85 초과 95 이하가 비어 있음"
+   }
+  },
+  {
+   "requirement_id": "3.6.2",
+   "match": {
+    "test_item_ids": [],
+    "hard_negatives": [
+     "DV-D14"
+    ]
+   },
+   "verdict": "missing",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": "G-18",
+    "intended_gap": "missing",
+    "edge_case": null,
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": "차단 시험 행 없음. 전류 조건이 있는 단시간 통전이 헛짝 후보"
+   }
+  },
+  {
+   "requirement_id": "3.6.3",
+   "match": {
+    "test_item_ids": [
+     "DV-D14"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.7.1",
+   "match": {
+    "test_item_ids": [
+     "DV-D15"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  },
+  {
+   "requirement_id": "3.7.2",
+   "match": {
+    "test_item_ids": [
+     "DV-D16"
+    ],
+    "hard_negatives": []
+   },
+   "verdict": "satisfied",
+   "reasons": [],
+   "missing_conditions": [],
+   "gold": {
+    "gap_id": null,
+    "intended_gap": null,
+    "edge_case": null,
+    "bulk_should_exclude": "no",
+    "labelers": [
+     "jh",
+     "ai-2nd"
+    ],
+    "label_status": "double_checked",
+    "note": ""
+   }
+  }
+ ]
+}

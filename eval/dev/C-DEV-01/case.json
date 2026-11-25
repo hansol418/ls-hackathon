@@ -1,0 +1,17 @@
+{
+ "case_id": "C-DEV-01",
+ "case_type": "same_project",
+ "split": "dev",
+ "part": "ev_relay",
+ "requirement_docs": [
+  "CTS-A-0001 Rev.B"
+ ],
+ "test_docs": [
+  "DVPR-EVR-2026-01"
+ ],
+ "inputs": {
+  "same_project": "EV릴레이-입력-가-같은프로젝트.xlsx",
+  "carry_over_variant": "EV릴레이-입력-나-재사용.xlsx (C-DEV-01N: 같은 정답, 요구 출처만 이전 고객 B 번호)"
+ },
+ "notes": "중간 점검 샘플(v2). 한솔 님이 정답을 봤으므로 개발용 전용"
+}

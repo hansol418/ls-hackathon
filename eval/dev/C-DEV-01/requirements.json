@@ -1,0 +1,126 @@
+{
+ "case_id": "C-DEV-01",
+ "requirements": [
+  {
+   "requirement_id": "REQ_A_ENV_010",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand low-temperature storage at -40 °C for 24 h without damage, and shall meet the insulation and operation requirements after the test.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.1"
+   },
+   "conditions_summary_ko": "온도 -40 ℃, 24 h, 시험 후 절연·동작 확인"
+  },
+  {
+   "requirement_id": "REQ_A_ENV_020",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand 30 temperature cycles between -40 °C and +85 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.2"
+   },
+   "conditions_summary_ko": "-40 ↔ +85 ℃, 30사이클"
+  },
+  {
+   "requirement_id": "REQ_A_ELE_010",
+   "category": "electrical",
+   "text_original": "Insulation resistance between HV and LV circuits and between HV circuits shall be at least 100 MΩ at 1,000 V DC.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.3"
+   },
+   "conditions_summary_ko": "절연저항 ≥100 MΩ @1,000 VDC (HV-LV, HV-HV)"
+  },
+  {
+   "requirement_id": "REQ_A_ELE_020",
+   "category": "electrical",
+   "text_original": "The relay shall withstand a dielectric test voltage of 3,000 Vrms for 1 min with leakage current not exceeding 10 mA.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.4"
+   },
+   "conditions_summary_ko": "내전압 3,000 Vrms, 1분, 누설 ≤10 mA"
+  },
+  {
+   "requirement_id": "REQ_A_MECH_010",
+   "category": "mechanical",
+   "text_original": "Under operating conditions, the relay shall withstand sinusoidal vibration of 10 to 1,000 Hz at 1.0 G for 8 h in each of the X, Y and Z directions without malfunction.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.5"
+   },
+   "conditions_summary_ko": "진동(기능) 10~1,000 Hz 1.0 G, X·Y·Z 각 8 h"
+  },
+  {
+   "requirement_id": "REQ_A_MECH_020",
+   "category": "mechanical",
+   "text_original": "The relay shall withstand vibration of 10 to 200 Hz in increments of 10 Hz at 4.5 G for 4 h in each of the X, Y and Z directions; insulation resistance and operation shall be re-measured after the test.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.6"
+   },
+   "conditions_summary_ko": "진동(내구) 10~200 Hz(10 Hz 계단) 4.5 G, X·Y·Z 각 4 h + 시험 후 재측정"
+  },
+  {
+   "requirement_id": "REQ_A_MECH_030",
+   "category": "mechanical",
+   "text_original": "The relay shall withstand half-sine shocks of 20 G / 11 ms without malfunction and 50 G / 9 ms without damage.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.7"
+   },
+   "conditions_summary_ko": "충격 기능 20 G 11 ms / 파괴 50 G 9 ms"
+  },
+  {
+   "requirement_id": "REQ_A_LIFE_010",
+   "category": "durability_env",
+   "text_original": "Mechanical life shall be at least 200,000 operations.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.8"
+   },
+   "conditions_summary_ko": "기계적 수명 ≥200,000회"
+  },
+  {
+   "requirement_id": "REQ_A_LIFE_020",
+   "category": "electrical",
+   "text_original": "Electrical life shall be at least 3,000 operations at 50 A, 800 V DC. The test shall be performed on 3 samples with no failure.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.9"
+   },
+   "conditions_summary_ko": "전기적 수명 50 A @800 VDC 3,000회, 시료 3개 고장 0"
+  },
+  {
+   "requirement_id": "REQ_A_ELE_030",
+   "category": "electrical",
+   "text_original": "The relay shall interrupt 1,000 A at 450 V DC once. Compliance shall be verified by test.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.10"
+   },
+   "conditions_summary_ko": "차단 1,000 A @450 VDC 1회, 검증 방법: 시험"
+  },
+  {
+   "requirement_id": "REQ_A_ELE_040",
+   "category": "electrical",
+   "text_original": "The relay shall carry a short-time current of 225 A for 2 min (35 mm² conductor, 85 °C ambient) with a temperature rise not exceeding 65 K.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001 Rev.B",
+    "section": "3.11"
+   },
+   "conditions_summary_ko": "단시간 통전 225 A, 2분 (35 mm², 주위 85 ℃, 온도상승 65 K 이하)"
+  }
+ ]
+}
