@@ -44,6 +44,31 @@ def load_dotenv(path: Path) -> None:
             os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 
+class TimedAsker:
+    """AI 호출마다 단계와 걸린 시간을 남긴다. 분석이 어디서 오래 걸리는지 재려는 것이다(Vercel 실행 시간 상한, Spec Q-6)."""
+
+    def __init__(self, ask, clock=time.perf_counter) -> None:
+        self.ask, self.clock, self.timings = ask, clock, []
+        self.label = getattr(ask, "label", "timed")
+
+    def __call__(self, prompt: tuple[str, str], schema: dict) -> dict:
+        started = self.clock()
+        try:
+            return self.ask(prompt, schema)
+        finally:
+            self.timings.append({"stage": _stage_of(schema), "seconds": round(self.clock() - started, 1)})
+
+
+def _stage_of(schema: dict) -> str:
+    properties = schema.get("properties", {})
+    if "test_items" in properties:
+        return "extract_test_items"
+    if "requirements" in properties:
+        item = properties["requirements"].get("items", {}).get("properties", {})
+        return "extract_requirements" if "chunk_index" in item else "match"
+    return "explain"
+
+
 def build_asker() -> FallbackAsker:
     claude = ClaudeAsker(anthropic.Anthropic(), ClaudeSettings.from_env())
     try:
@@ -53,14 +78,17 @@ def build_asker() -> FallbackAsker:
     return FallbackAsker(claude, gemini)
 
 
-def run_case(case_dir: Path, asker: FallbackAsker, from_text: bool = False) -> AnalysisResult:
+def run_case(case_dir: Path, asker: FallbackAsker, from_text: bool = False) -> tuple[AnalysisResult, list[dict]]:
+    """(분석 결과, AI 호출마다 단계·걸린 시간)."""
     case = json.loads((case_dir / "case.json").read_text(encoding="utf-8"))
     request, reader = (text_inputs if from_text else file_inputs)(case_dir, case)
-    ports = EnginePorts(reader, AiExtractor(asker), AiMatcher(asker), AiExplainer(asker))
-    return analyze(request, ports)
+    timed = asker if isinstance(asker, TimedAsker) else TimedAsker(asker)
+    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed))
+    return analyze(request, ports), timed.timings
 
 
-def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, seconds: float) -> dict:
+def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, timing: tuple[float, list[dict]]) -> dict:
+    seconds, call_timings = timing
     verdicts = []
     for record in result.verdicts:
         row = verdict_to_json(record.verdict, record.bulk_exclude_reasons)
@@ -73,6 +101,7 @@ def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, 
         "case_kind": result.case_kind,
         "ai": {"providers_used": list(asker.providers_used()), "switch_reason": asker.switch_reason, "prompt_version": PROMPT_VERSION},
         "elapsed_seconds": round(seconds, 1),
+        "ai_call_timings": call_timings,
         "requirements": [
             {"requirement_id": r.requirement.requirement_id, "origin": r.requirement.origin, "source": _source(r.source),
              "text_original": r.requirement.text_original, "category": r.category, "language": r.language,
@@ -103,12 +132,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         asker = build_asker()
         started = time.perf_counter()
-        result = run_case(args.case, asker, args.from_text)
+        result, call_timings = run_case(args.case, asker, args.from_text)
     except (SettingMissing, AnalysisFailed, CaseInputMissing) as error:
         print(f"분석 실패: {error}", file=sys.stderr)
         return 1
     case_id = json.loads((args.case / "case.json").read_text(encoding="utf-8"))["case_id"]
-    payload = to_results_json(case_id, result, asker, time.perf_counter() - started)
+    payload = to_results_json(case_id, result, asker, (time.perf_counter() - started, call_timings))
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"완료: 요구 {len(result.requirements)}개, 시험 {len(result.test_items)}개, AI {payload['ai']['providers_used']}, {payload['elapsed_seconds']}초 → {args.out}")
     return 0
