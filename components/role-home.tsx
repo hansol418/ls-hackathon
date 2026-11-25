@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { mockMembers } from "@/lib/mock-admin";
-import { listCriteria } from "@/lib/store/supabase-admin";
+import { getAdminOverview, listCriteria } from "@/lib/store/supabase-admin";
 import { AdminIcon, CriteriaIcon, HistoryIcon } from "./icons";
 import { AdminDashboard } from "./admin-dashboard";
 import { useRole } from "./role-context";
@@ -28,7 +27,9 @@ function AdminStat({ label, value, hint, icon, href }: { label: string; value: s
 
 function AdminHome() {
   const { data: criteria } = useLoaded(listCriteria);
-  const count = (status: "active" | "invited" | "inactive") => mockMembers.filter((member) => member.status === status).length;
+  const { data: overview, error } = useLoaded(getAdminOverview);
+  const members = overview?.members;
+  const shown = (value: number | undefined) => (value === undefined ? "-" : `${value}명`);
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -44,9 +45,9 @@ function AdminHome() {
         </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminStat label="사용 중인 구성원" value={`${count("active")}명`} hint="로그인할 수 있어요" icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
-        <AdminStat label="초대 대기" value={`${count("invited")}명`} hint="초대 메일을 보냈어요" icon={<HistoryIcon width={18} height={18} />} href="/admin/members" />
-        <AdminStat label="비활성" value={`${count("inactive")}명`} hint="확정 이력은 그대로 남아요" icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
+        <AdminStat label="사용 중인 구성원" value={shown(members?.active)} hint="로그인할 수 있어요" icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
+        <AdminStat label="연구원" value={shown(members?.researcher)} hint="자기 검토 건만 볼 수 있어요" icon={<HistoryIcon width={18} height={18} />} href="/admin/members" />
+        <AdminStat label="관리자" value={shown(members?.admin)} hint={members ? `비활성 ${members.inactive}명 · 확정 이력은 그대로 남아요` : "불러오는 중…"} icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
         <AdminStat
           label="판정 기준표"
           value={criteria?.[0]?.version.split("-")[0] ?? "-"}
@@ -55,7 +56,7 @@ function AdminHome() {
           href="/criteria"
         />
       </div>
-      <AdminDashboard />
+      <AdminDashboard overview={overview ?? null} error={error} />
     </>
   );
 }
