@@ -9,7 +9,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 SRC_XLSX, OUTDIR = sys.argv[1], sys.argv[2]
-VERSION = "v0.2-2026-11-25"
+VERSION = "v0.3-2026-11-25"
 LS_URL = "https://www.lsems.com/ko/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_241105.pdf"
 LS_STD = "LS e-Mobility HV DC Relay Catalog 2024-11"
 ISO4_2023_URL = "https://cdn.standards.iteh.ai/samples/77580/566a2608296348ef944168a85dc51bab/ISO-16750-4-2023.pdf"
@@ -126,10 +126,10 @@ for model, rated_v, drop, ins_v, diel, elife in [
     for v, a, n in elife:
         c = f"Electrical life {a} A @{v} VDC"
         ls(model, c, "current", "A", "전기적 수명시험", val=a)
-        ls(model, c, "supply_voltage", "V", "전기적 수명시험", val=v, note="DC")
+        ls(model, c, "applied_voltage", "V", "전기적 수명시험", val=v, note="DC. 개폐 부하 전압은 시험에서 걸어 주는 전압(Q-101)")
         ls(model, c, "operations", "count", "전기적 수명시험", mn=n)
     ls(model, "Max. cut-off current", "current", "A", "차단시험", val=1000)
-    ls(model, "Max. cut-off current", "supply_voltage", "V", "차단시험", val=450, note="DC")
+    ls(model, "Max. cut-off current", "applied_voltage", "V", "차단시험", val=450, note="DC. 차단 전압은 시험에서 걸어 주는 전압(Q-101)")
     ls(model, "Max. cut-off current", "operations", "count", "차단시험", mn=1)
     ls(model, "Ambient operating conditions", "temperature", "degC", "사용 온도", mn=-40, mx=85)
     ls(model, "Ambient operating conditions", "humidity", "pctRH", "사용 습도", mn=5, mx=95)
@@ -161,7 +161,7 @@ def fmt(v):
     if v is None: return ""
     if isinstance(v, bool): return "true" if v else "false"
     return v
-with open(os.path.join(OUTDIR, "judgement_criteria_seed_v0.2.csv"), "w", encoding="utf-8", newline="") as f:
+with open(os.path.join(OUTDIR, "judgement_criteria_seed_v0.3.csv"), "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f); w.writerow(COLS)
     for r in rows: w.writerow([fmt(r[c]) for c in COLS])
 wb2 = openpyxl.Workbook(); s = wb2.active; s.title = "시드(검토용)"
@@ -182,5 +182,5 @@ for pf in sorted({r["part_family"] for r in rows}):
     summ.append([pf, len(rs), c["confirmed"], c["researched"], c["assumed"]])
 summ.append([]); summ.append(["condition_key", "행 수"])
 for k, n in sorted(Counter(r["condition_key"] for r in rows).items()): summ.append([k, n])
-wb2.save(os.path.join(OUTDIR, "judgement_criteria_seed_v0.2.xlsx"))
+wb2.save(os.path.join(OUTDIR, "judgement_criteria_seed_v0.3.xlsx"))
 print("ok")
