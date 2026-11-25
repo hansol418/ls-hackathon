@@ -29,19 +29,21 @@ class ClaudeExtractor:
         self.client, self.settings = client, settings
 
     def extract_requirements(self, chunks: Sequence[TextChunk]) -> list[ExtractedRequirement]:
-        rows = self._extract(chunks, prompts.EXTRACT_REQUIREMENTS_SYSTEM, "requirements", prompts.REQUIREMENT_EXTRA)
+        rows = self._extract(chunks, (prompts.EXTRACT_REQUIREMENTS_SYSTEM, "requirements", prompts.REQUIREMENT_EXTRA))
         return [
             ExtractedRequirement(chunk.location, _quote(raw, chunk), _conditions(raw), raw["category"], raw["language"])
             for raw, chunk in rows
         ]
 
     def extract_test_items(self, chunks: Sequence[TextChunk]) -> list[ExtractedTestItem]:
-        rows = self._extract(chunks, prompts.EXTRACT_TESTS_SYSTEM, "test_items", prompts.TEST_ITEM_EXTRA)
+        rows = self._extract(chunks, (prompts.EXTRACT_TESTS_SYSTEM, "test_items", prompts.TEST_ITEM_EXTRA))
         return [ExtractedTestItem(chunk.location, _quote(raw, chunk), _conditions(raw), raw["result"]) for raw, chunk in rows]
 
-    def _extract(self, chunks: Sequence[TextChunk], system: str, list_name: str, extra: dict) -> list[tuple[dict, TextChunk]]:
+    def _extract(self, chunks: Sequence[TextChunk], spec: tuple[str, str, dict]) -> list[tuple[dict, TextChunk]]:
+        """spec = (지시문, 응답 목록 이름, 목록 항목에 더할 칸)."""
         if not chunks:
             return []
+        system, list_name, extra = spec
         schema = prompts.extraction_schema(list_name, extra)
         reply = ask_json(self.client, self.settings, (system, _chunks_prompt(chunks)), schema)
         rows = []
