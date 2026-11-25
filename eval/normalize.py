@@ -137,11 +137,17 @@ def _candidates(record):
 
 
 def normalize_engine(record, case_id=""):
-    """엔진 출력 요구 하나를 채점용 dict로. `matches`가 없으면 후보 1순위를 엔진이 낸 짝으로 본다."""
+    """엔진 출력 요구 하나를 채점용 dict로.
+
+    고른 짝은 `matches`, 없으면 판정 API(`/api/py/judge`)의 `used_test_item_ids`, 그것도 없으면
+    후보 1순위로 본다.
+    """
     where = f"엔진 {record.get('requirement_id')}"
     candidates = _candidates(record)
     if "matches" in record and record.get("matches") is not None:
         chosen = _id_list(record.get("matches"))
+    elif record.get("used_test_item_ids") is not None:
+        chosen = _id_list(record.get("used_test_item_ids"))
     else:
         chosen = [candidates[0][0]] if candidates else []
     return {

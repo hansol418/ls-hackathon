@@ -96,3 +96,16 @@ def test_dev_gold_links_with_xlsx_baseline():
     result = score(gold_labels, engine_records)
     assert len(result["joined"]["pairs"]) == 11
     assert result["joined"]["not_extracted"] == []
+
+
+def test_judge_api_used_test_item_ids_are_chosen_matches():
+    record = normalize_engine({
+        "requirement_id": "R-1", "case_id": "C1",
+        "source": {"document_id": "D-REQ-1", "section": "1"},
+        "verdict": "partial", "reasons": ["below_criteria"],
+        "used_test_item_ids": ["T-1"],
+        "candidates": [{"test_item_id": "T-9", "confidence": 0.95}, {"test_item_id": "T-1", "confidence": 0.9}],
+        "bulk_exclude_reasons": [],
+    })
+    assert record["matches"] == ["T-1"]
+    assert [t for t, _ in record["candidates"]] == ["T-9", "T-1"]
