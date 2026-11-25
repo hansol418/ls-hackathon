@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from engine.adapters import analysis_json as out
-from engine.adapters.ai_factory import build_asker, cache_tag, default_cache_dir
+from engine.adapters.ai_factory import build_asker, build_test_cache, cache_tag
 from engine.adapters.ai_fallback import FallbackAsker
 from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
 from engine.adapters.analyze_request import BadDocumentInput, ExtractRequest
@@ -19,7 +19,6 @@ from engine.adapters.contract_json import verdict_to_json
 from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
-from engine.adapters.test_item_cache import FileTestItemCache
 from engine.domain.codes import RULE_VERSION
 from engine.usecases.analyze import AnalysisFailed, VerdictRecord, explain_records, match_items
 from engine.usecases.extraction import extract_all
@@ -72,7 +71,7 @@ def engine_ports() -> tuple[EnginePorts, FallbackAsker]:
     asker = build_asker()
     ports = EnginePorts(
         FileDocumentReader(), AiExtractor(asker), AiMatcher(asker), AiExplainer(asker),
-        FileTestItemCache(default_cache_dir()), cache_tag(asker),
+        build_test_cache(), cache_tag(asker),
     )
     return ports, asker
 
