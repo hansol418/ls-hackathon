@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Me } from "@/lib/store/supabase-cases";
-import { SearchIcon } from "./icons";
+import { browserSupabase } from "@/lib/supabase-browser";
+import { LogoutIcon, SearchIcon } from "./icons";
 
 const ROLE_LABEL = { researcher: "연구원", admin: "관리자" } as const;
 
@@ -16,6 +17,12 @@ export function TopBar({ me }: { me: Me }) {
     event.preventDefault();
     const text = query.trim();
     router.push(text ? `/reviews?q=${encodeURIComponent(text)}` : "/reviews");
+  }
+
+  // 폰에서는 왼쪽 메뉴가 없어 로그아웃 자리가 여기뿐이다(넓은 화면은 왼쪽 메뉴에 있다).
+  async function logout() {
+    await browserSupabase()?.auth.signOut();
+    router.replace("/login");
   }
 
   return (
@@ -42,6 +49,15 @@ export function TopBar({ me }: { me: Me }) {
           <strong className="block max-w-[10rem] truncate text-[13px] text-fg">{me.displayName}</strong>
           <span className="text-muted">{ROLE_LABEL[me.role]}</span>
         </span>
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="로그아웃하기"
+          title="로그아웃하기"
+          className="-mr-2 ml-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-bg md:hidden"
+        >
+          <LogoutIcon />
+        </button>
       </div>
     </header>
   );
