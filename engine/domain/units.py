@@ -23,7 +23,10 @@ def _family(kind: str, factors: dict[str, float]) -> dict[str, _Unit]:
     return {alias: _Unit(kind, factor) for alias, factor in factors.items()}
 
 
-_COUNT = _family("count", {"": 1, "count": 1, "회": 1, "개": 1, "ea": 1, "cycles": 1, "times": 1})
+# 셈 단위는 AI가 단어로 적기도 해서 흔한 단어를 함께 받는다(대소문자 무시는 _lookup에서).
+_COUNT_WORDS = ("", "count", "회", "개", "ea", "pcs", "times", "cycle", "cycles", "operation", "operations", "ops",
+                "sample", "samples", "shock", "shocks", "pieces", "units")
+_COUNT = _family("count", {word: 1 for word in _COUNT_WORDS})
 _VOLT = _family("dc", {"V": 1, "VDC": 1, "mV": 0.001, "kV": 1000})
 _MILLISECONDS = _family("time", {"ms": 1, "s": 1000, "us": 0.001, "µs": 0.001})
 _DC_VOLT = _family("dc", {"V": 1, "VDC": 1, "mV": 0.001, "kV": 1000, "kVDC": 1000})
@@ -97,6 +100,8 @@ def _lookup(key: str, unit: str | None) -> _Unit:
     name = (unit or "").strip()
     if table is None:
         return _Unit(kind=f"raw:{name}", factor=1)
+    if name not in table and table is _COUNT and name.lower() in table:
+        name = name.lower()
     if name not in table:
         raise UnitUnconvertible(f"{key}에서 쓸 수 없는 단위: {unit!r}")
     return table[name]

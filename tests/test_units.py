@@ -100,3 +100,10 @@ def test_english_unit_codes_are_accepted(key, value, unit, expected):
 )
 def test_keys_added_from_answer_set(key, mode):
     assert comparison_mode(key) == mode
+
+
+# 셈 단위는 AI가 단어로 적기도 한다(실제 Claude 실행에서 operations에 unit="operations", 2026-11-25)
+@pytest.mark.parametrize("unit", ["operations", "operation", "ops", "cycle", "cycles", "samples", "sample", "pcs", "times", "shocks", "Operations"])
+def test_count_words_are_count_units(unit):
+    assert to_base("operations", 3000, unit) == 3000
+    assert to_base("sample_size", 3, unit) == 3
