@@ -11,5 +11,9 @@
  ],
  "base_product": "EVR-100 (500 V급, 가상. LS GER-100ST 공개 사양 근거)",
  "customer_template": "C",
- "notes": "검증 갭 비율은 가정값이다. 개발용 세트 전용(시험용 세트에 쓰지 않음)"
+ "notes": "검증 갭 비율은 가정값이다. 개발용 세트 전용(시험용 세트에 쓰지 않음)",
+ "inputs": {
+  "requirement_doc": "HVR-C-2026 Rev.A.docx",
+  "requirement_doc_pdf_variant": "HVR-C-2026 Rev.A.pdf (같은 내용의 텍스트 PDF, 같은 정답. 워드에서 PDF로 내보냄, 원문 위치는 조항 번호라 그대로)"
+ }
 }

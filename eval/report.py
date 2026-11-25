@@ -94,6 +94,21 @@ def headline_lines(result):
          if result.get("escape_unknown") else [])
 
 
+def s9_lines(result):
+    """S9(규격 코드만)는 엔진 1차에서 확인 필요(값 없음)가 맞는 답이라 따로 센다(한솔 결정 11/25)."""
+    s9 = result.get("s9") or {"pairs": [], "metrics_without": []}
+    lines = ["", "## S9 규격 코드만 (따로 집계)", ""]
+    if not s9["pairs"]:
+        return lines + ["- 없음"]
+    lines += [f"- {g['requirement_id']}: 정답 {codes.VERDICT_KO[g['verdict']]} / 엔진 {codes.VERDICT_KO[e['verdict']]}"
+              + (f" ({', '.join(e['reasons'])})" if e["reasons"] else "") for g, e in s9["pairs"]]
+    by_key = {metric["key"]: metric for metric in s9["metrics_without"]}
+    lines += ["", f"- S9를 뺀 검출률 {_percent(by_key['detection_rate']['value'])} ({_count(by_key['detection_rate'])}),"
+              f" 과검률 {_percent(by_key['false_call_rate']['value'])} ({_count(by_key['false_call_rate'])})",
+              "- 엔진 1차는 판정 기준표를 쓰지 않으므로 S9의 확인 필요(값 없음)는 예상한 답이다. 기준표 연결은 2차"]
+    return lines
+
+
 def detail_lines(result):
     lines = ["", "## 정답이 확인 필요인 요구 (검증 갭 지표에서 뺌)", ""]
     lines += [f"- {g['requirement_id']}: 엔진 {codes.VERDICT_KO[e['verdict']]}" for g, e in result["gold_needs_review"]]
@@ -102,6 +117,7 @@ def detail_lines(result):
     lines += [f"- {g['edge_case']} {g['requirement_id']}: 정답 {codes.VERDICT_KO[g['verdict']]} / 엔진 "
               f"{codes.VERDICT_KO[e['verdict']]}" for g, e in result["edge_cases"]]
     lines += ["- 없음"] if not result["edge_cases"] else []
+    lines += s9_lines(result)
     joined = result["joined"]
     lines += ["", "## 추출 차이", ""]
     lines += _requirement_list("엔진이 뽑지 못한 요구", [g["requirement_id"] for g in joined["not_extracted"]])

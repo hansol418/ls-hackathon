@@ -206,6 +206,21 @@ def confusion_matrix(pairs):
     return matrix
 
 
+def has_edge_case(gold, code):
+    """정답의 한도 사례 표시(gold.json 목록 / 엑셀 "S2,S9" 글자)에 code가 있는지."""
+    edge = gold.get("edge_case") or []
+    items = edge.split(",") if isinstance(edge, str) else edge
+    return code in {item.strip() for item in items}
+
+
+def s9_view(joined):
+    """S9(규격 코드만) 요구를 따로 본다(한솔 결정 11/25). 엔진 1차는 기준표를 안 써서 확인 필요(값 없음)를 낸다."""
+    pairs = [(g, e) for g, e in joined["pairs"] if has_edge_case(g, "S9")]
+    rest = [(g, e) for g, e in joined["pairs"] if not has_edge_case(g, "S9")]
+    rest_missed = [g for g in joined["not_extracted"] if not has_edge_case(g, "S9")]
+    return {"pairs": pairs, "metrics_without": verdict_metrics(rest, rest_missed)}
+
+
 def score(gold_labels, engine_records, k_values=(1, 3)):
     """정답 라벨과 엔진 출력(normalize 된 dict 목록)을 채점해 결과 dict를 돌려준다."""
     joined = join(gold_labels, engine_records)
@@ -230,6 +245,7 @@ def score(gold_labels, engine_records, k_values=(1, 3)):
                            and e["bulk_unknown"]],
         "gold_needs_review": [(g, e) for g, e in pairs if g["verdict"] == codes.NEEDS_REVIEW],
         "edge_cases": [(g, e) for g, e in pairs if g.get("edge_case")],
+        "s9": s9_view(joined),
         "joined": joined,
     }
 

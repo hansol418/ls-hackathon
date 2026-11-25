@@ -168,3 +168,21 @@ def test_every_proportion_has_wilson_and_multi_case_bootstrap():
     detection = metric_by_key(score(gold_labels, engine_records), "detection_rate")
     assert detection["wilson_ci"] is not None and detection["bootstrap_ci"] is not None
     assert detection["wilson_ci"][0] <= detection["value"] <= detection["wilson_ci"][1]
+
+
+def test_s9_is_tallied_separately():
+    """S9(규격 코드만)는 엔진 1차가 확인 필요(값 없음)를 내므로 따로 집계한다(한솔 결정 11/25)."""
+    gold_labels = [
+        gold("R1", "1", "satisfied", edge=["S2", "S9"]), gold("R2", "2", "partial", reasons=["below_criteria"]),
+        gold("R3", "3", "satisfied", edge="S9"), gold("R4", "4", "satisfied"),
+    ]
+    engine_records = [
+        engine("E1", "1", "needs_review", reasons=["value_missing"]), engine("E2", "2", "partial"),
+        engine("E3", "3", "satisfied"), engine("E4", "4", "satisfied"),
+    ]
+    result = score(gold_labels, engine_records)
+    assert [g["requirement_id"] for g, _ in result["s9"]["pairs"]] == ["R1", "R3"]
+    assert metric_by_key(result, "false_call_rate")["numerator"] == 1          # 전체에서는 R1이 과검
+    without = {m["key"]: m for m in result["s9"]["metrics_without"]}
+    assert (without["false_call_rate"]["numerator"], without["false_call_rate"]["denominator"]) == (0, 1)
+    assert (without["detection_rate"]["numerator"], without["detection_rate"]["denominator"]) == (1, 1)
