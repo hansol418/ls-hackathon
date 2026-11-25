@@ -14,12 +14,14 @@
    "conditions": [
     {
      "key": "temperature",
+     "min": -40,
      "max": -40,
      "unit": "degC"
     },
     {
      "key": "duration",
      "min": 24,
+     "max": 24,
      "unit": "h"
     },
     {
@@ -46,11 +48,13 @@
     {
      "key": "temperature",
      "min": 85,
+     "max": 85,
      "unit": "degC"
     },
     {
      "key": "duration",
      "min": 48,
+     "max": 48,
      "unit": "h"
     }
    ],
@@ -96,6 +100,7 @@
     {
      "key": "cycles",
      "min": 30,
+     "max": 30,
      "unit": "count"
     }
    ],
@@ -139,7 +144,8 @@
     },
     {
      "key": "applied_voltage",
-     "value": 1000,
+     "min": 1000,
+     "max": 1000,
      "unit": "V"
     }
    ],
@@ -159,11 +165,13 @@
     {
      "key": "applied_voltage",
      "min": 3000,
+     "max": 3000,
      "unit": "Vrms"
     },
     {
      "key": "duration",
      "min": 1,
+     "max": 1,
      "unit": "min"
     },
     {
@@ -192,7 +200,8 @@
     },
     {
      "key": "current",
-     "value": 20,
+     "min": 20,
+     "max": 20,
      "unit": "A"
     }
    ],
@@ -242,11 +251,13 @@
     {
      "key": "acceleration",
      "min": 1.0,
+     "max": 1.0,
      "unit": "g"
     },
     {
      "key": "duration",
      "min": 8,
+     "max": 8,
      "unit": "h"
     },
     {
@@ -280,11 +291,13 @@
     {
      "key": "acceleration",
      "min": 4.5,
+     "max": 4.5,
      "unit": "g"
     },
     {
      "key": "duration",
      "min": 4,
+     "max": 4,
      "unit": "h"
     },
     {
@@ -312,24 +325,28 @@
     {
      "key": "acceleration",
      "min": 196,
+     "max": 196,
      "unit": "m_s2",
      "group": "functional"
     },
     {
      "key": "pulse_duration",
-     "value": 11,
+     "min": 11,
+     "max": 11,
      "unit": "ms",
      "group": "functional"
     },
     {
      "key": "acceleration",
      "min": 490,
+     "max": 490,
      "unit": "m_s2",
      "group": "destructive"
     },
     {
      "key": "pulse_duration",
-     "value": 9,
+     "min": 9,
+     "max": 9,
      "unit": "ms",
      "group": "destructive"
     }
@@ -350,6 +367,7 @@
     {
      "key": "operations",
      "min": 200000,
+     "max": 200000,
      "unit": "count"
     }
    ],
@@ -369,21 +387,25 @@
     {
      "key": "operations",
      "min": 3000,
+     "max": 3000,
      "unit": "count"
     },
     {
      "key": "current",
-     "value": 50,
+     "min": 50,
+     "max": 50,
      "unit": "A"
     },
     {
      "key": "supply_voltage",
-     "value": 800,
+     "min": 800,
+     "max": 800,
      "unit": "V"
     },
     {
      "key": "sample_size",
      "min": 3,
+     "max": 3,
      "unit": "count"
     }
    ],
@@ -402,17 +424,20 @@
    "conditions": [
     {
      "key": "current",
-     "value": 1000,
+     "min": 1000,
+     "max": 1000,
      "unit": "A"
     },
     {
      "key": "supply_voltage",
-     "value": 450,
+     "min": 450,
+     "max": 450,
      "unit": "V"
     },
     {
      "key": "operations",
      "min": 1,
+     "max": 1,
      "unit": "count"
     },
     {
@@ -436,12 +461,20 @@
     {
      "key": "current",
      "min": 225,
+     "max": 225,
      "unit": "A"
     },
     {
      "key": "duration",
      "min": 2,
+     "max": 2,
      "unit": "min"
+    },
+    {
+     "key": "temperature",
+     "min": 85,
+     "max": 85,
+     "unit": "degC"
     }
    ],
    "evidence_source": "S1"
