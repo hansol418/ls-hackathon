@@ -45,6 +45,20 @@
 
 모든 오류는 `{"error": {"code", "where", "cause", "hint"}}` 모양이고 `hint`를 그대로 보여 줘도 된다.
 
+## 결과물 (REV-02c 내보내기, REV-02d)
+분석이 성공한 검토 건이면 언제든 받는다. 확정할 때마다 다시 요청하면 최신 확정이 반영된다(저장하지 않고 그때 계산).
+
+| 요청 | 받는 것 |
+|---|---|
+| `GET /api/py/cases/{case_id}/outputs` + `Authorization: Bearer <토큰>` | JSON: `matrix`(Compliance Matrix 행), `dr_items`(부분 검증·누락), `counts`(판정별 건수), `plan`(보완 시험 계획 초안 행), `unrecorded_reuse`((나) 재사용 인정 미입력 건수, 내보내기 전 알림용) |
+| `GET /api/py/cases/{case_id}/outputs.xlsx` + 같은 머리글 | Excel 파일 하나, 시트 셋(Compliance Matrix · DR 요약 · 보완 시험 계획 초안) |
+
+- `matrix` 행: `code`, `text`, `category`, `source`, `tests`(짝 시험 번호), `verdict`(현재 판정), `reasons`, `missing`, `explanation`, `risk`, `supplementary`, `confirmed`, `confirmed_by`, `confirmed_at`, `reuse`((가)는 `null`, (나)는 `accepted`·`rejected`·`negotiating`·`unrecorded`)
+- 현재 판정 = 확정 값이 있으면 확정 값, 없으면 최근 분석의 AI 판정(다시 열기 뒤 새 확정 전이면 AI 판정)
+- 확정자 이름은 `profiles.display_name`이다. **가입할 때 이름을 넣어 주세요**(비어 있으면 사용자 번호가 나옴)
+- 오류: 401·404는 분석 요청과 같고, 분석이 성공한 적 없으면 409 `NO_ANALYSIS`
+- 브라우저에서 Excel을 받을 때는 `fetch`로 토큰을 붙여 받은 뒤 Blob으로 저장한다(링크로 열면 토큰이 안 붙음)
+
 ## 저장하지 않는 단계별 API (개발·채점용, 그대로 있음)
 문서를 base64로 보내고 결과를 응답으로만 받는다(파일 합계 약 3.3 MB까지). 화면 연결에는 위의 저장하는 분석을 쓴다.
 
