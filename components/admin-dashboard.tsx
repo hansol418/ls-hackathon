@@ -1,23 +1,32 @@
 "use client";
 
-import { mockCases, mockWeekly, sumCounts, totalOf } from "@/lib/mock-data";
+import type { AdminOverview } from "@/lib/store/admin-overview";
 import { Card } from "./card";
 import { DonutChart } from "./donut-chart";
 import { LineChart } from "./line-chart";
 
-// 관리자용 전체 진행 현황. 숫자(집계)만 보여 주고, 검토 건 이름·문서·판정 원문은 보여 주지 않는다(IA·ERD: 남의 검토 건은 보지 않는다).
-export function AdminDashboard() {
-  const counts = sumCounts(mockCases);
-  const total = totalOf(counts);
-  const done = mockCases.reduce((sum, item) => sum + item.confirmed, 0);
-  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-  const finished = mockCases.filter((item) => item.confirmed >= totalOf(item.counts)).length;
-  const started = mockCases.filter((item) => item.confirmed > 0 && item.confirmed < totalOf(item.counts)).length;
-  const notStarted = mockCases.length - finished - started;
+// 관리자용 전체 진행 현황. 건수·퍼센트만 보여 주고, 검토 건 이름·문서·판정 원문은 보여 주지 않는다(IA·ERD: 남의 검토 건은 보지 않는다).
+// 값은 DB 집계 함수(admin_overview)가 돌려준다. 함수가 아직 없거나 실패하면 가짜 숫자를 보이지 않고 이유를 알린다.
+export function AdminDashboard({ overview, error }: { overview: AdminOverview | null; error: string }) {
+  if (!overview) {
+    return (
+      <p
+        role={error ? "alert" : "status"}
+        className={`mt-5 rounded-lg px-3 py-3 text-[13px] ${error ? "bg-[var(--missing-bg)] text-[var(--missing-fg)]" : "bg-accent-soft text-accent"}`}
+      >
+        {error
+          ? `전체 진행 현황을 불러오지 못했어요. DB에 관리자용 집계 함수(admin_overview)가 있는지 확인해 주세요. (${error})`
+          : "전체 진행 현황을 불러오는 중…"}
+      </p>
+    );
+  }
+
+  const { requirements, cases } = overview;
+  const percent = requirements.total === 0 ? 0 : Math.round((requirements.confirmed / requirements.total) * 100);
   const stages = [
-    { label: "확정 완료", value: finished, color: "var(--accent)" },
-    { label: "확정 중", value: started, color: "var(--partial-bar, #e0a526)" },
-    { label: "시작 전", value: notStarted, color: "var(--line)" },
+    { label: "확정 완료", value: cases.finished, color: "var(--accent)" },
+    { label: "확정 중", value: cases.inProgress, color: "var(--partial-bar, #e0a526)" },
+    { label: "시작 전", value: cases.notStarted, color: "var(--line)" },
   ];
 
   return (
@@ -30,8 +39,8 @@ export function AdminDashboard() {
               <span className="ml-0.5 text-xl font-medium text-muted">%</span>
             </p>
             <p className="pb-1 text-[13px] text-muted">
-              요구사항 <span className="num font-semibold text-fg">{total}개</span> 중{" "}
-              <span className="num font-semibold text-fg">{done}개</span> 확정
+              요구사항 <span className="num font-semibold text-fg">{requirements.total}개</span> 중{" "}
+              <span className="num font-semibold text-fg">{requirements.confirmed}개</span> 확정
             </p>
           </div>
           <div
@@ -58,14 +67,14 @@ export function AdminDashboard() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted">검토 건 {mockCases.length}건 기준이에요. 내용은 담당 연구원만 볼 수 있어요.</p>
+          <p className="mt-3 text-xs text-muted">검토 건 {cases.total}건 기준이에요. 내용은 담당 연구원만 볼 수 있어요.</p>
         </Card>
         <Card title="주간 확정 추이" className="flex flex-1 flex-col">
-          <LineChart weeks={mockWeekly} />
+          <LineChart weeks={overview.weekly} />
         </Card>
       </div>
       <Card title="전체 판정 분포">
-        <DonutChart counts={counts} linkable={false} />
+        <DonutChart counts={overview.verdicts} linkable={false} />
       </Card>
     </div>
   );
