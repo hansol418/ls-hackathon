@@ -21,7 +21,9 @@ export const exampleRun: AnalysisRunInfo = {
   model: "예시 모델",
   promptVersion: "0.4.0",
   calls: [
-    { step: "요구·시험 항목 자르기", seconds: 12.4 },
-    { step: "짝짓기", seconds: 8.1 },
+    { step: "요구 읽기", seconds: 7.4 },
+    { step: "시험 읽기", seconds: 13.1 },
+    { step: "짝 맞추기", seconds: 6.5 },
+    { step: "설명", seconds: 7.2 },
   ],
 };

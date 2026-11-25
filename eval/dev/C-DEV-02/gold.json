@@ -368,7 +368,7 @@
    ],
    "missing_conditions": [
     {
-     "key": "supply_voltage",
+     "key": "applied_voltage",
      "min": 450,
      "min_inclusive": false,
      "max": 800,

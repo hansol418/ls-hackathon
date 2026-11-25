@@ -9,6 +9,7 @@ from collections import defaultdict
 from eval import codes, normalize
 from eval.metrics_detail import condition_metrics, reason_metrics
 from eval.stats import cohen_kappa, make_metric
+from eval.threshold import threshold_table
 
 
 def worst_verdict(verdicts):
@@ -43,7 +44,17 @@ def aggregate_split(records):
         "bulk_eligible_part": bulk_eligible_part,
         "bulk_unknown": bulk_unknown,
         "all_parts_excluded_wo_confidence": all_parts_excluded,
+        "bulk_parts": [_bulk_part(record) for record in satisfied_parts],
     }
+
+
+def _bulk_part(record):
+    """충족 조각 하나의 일괄 확정 판단 재료: (제외 사유 칸이 있나, 확신도 말고 다른 사유가 있나, 고른 짝의 최저 확신도)."""
+    reasons = record["bulk_exclude_reasons"]
+    scores = dict(record["candidates"])
+    used = [scores[test_id] for test_id in record["matches"] if test_id in scores]
+    other = bool(set(reasons or []) - {codes.CONFIDENCE_BELOW_THRESHOLD})
+    return reasons is not None, other, (min(used) if used else None)
 
 
 def _case_resolver(gold_labels, engine_records):
@@ -246,6 +257,7 @@ def score(gold_labels, engine_records, k_values=(1, 3)):
         "gold_needs_review": [(g, e) for g, e in pairs if g["verdict"] == codes.NEEDS_REVIEW],
         "edge_cases": [(g, e) for g, e in pairs if g.get("edge_case")],
         "s9": s9_view(joined),
+        "threshold_table": threshold_table(pairs),
         "joined": joined,
     }
 

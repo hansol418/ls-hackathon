@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { MatrixCards } from "./matrix-cards";
+import { useState, type ReactNode } from "react";
 import type { CaseKind, ReuseAcceptance, Verdict } from "@/lib/types";
 import {
   CONFIRMED_LABEL,
@@ -28,12 +29,14 @@ interface MatrixTabProps {
   onBulk: () => void;
   onReuse: (id: string, value: ReuseAcceptance) => void;
   onNotice: (message: string) => void;
+  onReanalyze: () => void;
+  panel?: ReactNode; // 근거 창: 표 옆에만 붙는다(위의 필터·버튼 줄은 밀리지 않는다)
 }
 
 const REUSE_OPTIONS: ReuseAcceptance[] = ["accepted", "rejected", "negotiating"];
 
 // REV-02c 3 대조 결과(= Compliance Matrix). 판정 칸과 재사용 인정 칸은 따로 둔다.
-export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice }: MatrixTabProps) {
+export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk, onReuse, onNotice, onReanalyze, panel }: MatrixTabProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [exportPrompt, setExportPrompt] = useState<number | null>(null);
   const isCarryOver = kind === "carry_over";
@@ -87,7 +90,7 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
           </button>
           <button
             type="button"
-            onClick={() => onNotice("다시 분석은 새 문서가 있을 때 새 실행을 만들어요. 다시 분석하면 재사용 인정 값은 미입력으로 돌아가요(이전 값은 확정 이력에 남아요). 예시 화면에서는 동작하지 않아요.")}
+            onClick={onReanalyze}
             className="h-9 rounded-md border border-line px-3 text-[13px] hover:bg-bg"
           >
             다시 분석
@@ -119,89 +122,120 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[680px] border-collapse text-[13px]">
-          <thead>
-            <tr className="border-b border-line text-left text-xs text-muted">
-              <th className="h-10 w-16 whitespace-nowrap px-3 font-medium">번호</th>
-              <th className="h-10 px-3 font-medium">요구사항</th>
-              <th className="h-10 px-3 font-medium">판정</th>
-              <th className="h-10 px-3 font-medium">이유</th>
-              {isCarryOver && <th className="h-10 px-3 font-medium">재사용 인정</th>}
-              <th className="h-10 px-3 text-right font-medium">확정</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.length === 0 && (
-              <tr>
-                <td colSpan={isCarryOver ? 6 : 5} className="h-24 text-center text-muted">
-                  이 판정에 해당하는 요구사항이 없어요.
-                </td>
-              </tr>
-            )}
-            {visible.map((req) => {
-              const confirmed = confirmedVerdictOf(state, req.id);
-              const current = currentVerdictOf(state, req);
-              const reuse = reuseOf(state, req.id);
-              return (
-                <tr
-                  key={req.id}
-                  onClick={() => onSelect(req.id)}
-                  aria-selected={selectedId === req.id}
-                  className={`cursor-pointer border-b border-line last:border-b-0 ${
-                    selectedId === req.id ? "bg-accent-soft" : "hover:bg-bg"
-                  }`}
-                >
-                  <td className="num whitespace-nowrap px-3 py-2 font-medium">{req.id}</td>
-                  <td className="px-3 py-2">{req.text}</td>
-                  <td className="px-3 py-2">
-                    <VerdictBadge verdict={current} />
-                    {confirmed && confirmed !== req.verdict && (
-                      <span className="mt-1 block text-[11px] text-muted">AI 판정: {VERDICT_META[req.verdict].label}</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">
-                    <ReasonChips reasons={req.reasons} />
-                  </td>
-                  {isCarryOver && (
-                    <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
-                      <select
-                        value={reuse ?? "not_entered"}
-                        disabled={!canRecordReuse(confirmed)}
-                        title={canRecordReuse(confirmed) ? undefined : "판정을 확정한 뒤에 적을 수 있어요(충족·부분 검증)"}
-                        aria-label={`${req.id} 재사용 인정`}
-                        onChange={(event) => onReuse(req.id, event.target.value as ReuseAcceptance)}
-                        className="h-9 rounded-md border border-line bg-surface px-2 disabled:opacity-50"
-                      >
-                        <option value="not_entered" disabled>
-                          {REUSE_LABEL.not_entered}
-                        </option>
-                        {REUSE_OPTIONS.map((option) => (
-                          <option key={option} value={option}>
-                            {REUSE_LABEL[option]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  )}
-                  <td className="px-3 py-2 text-right" onClick={(event) => event.stopPropagation()}>
-                    {confirmed ? (
-                      <span className="mr-2 text-xs text-muted">확정 {CONFIRMED_LABEL[confirmed]}</span>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => onConfirm(req.id)}
-                      className="h-9 rounded-md border border-line px-3 hover:bg-bg"
-                    >
-                      {confirmed ? "고치기" : "판정 확정"}
-                    </button>
-                  </td>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
+          <div className="md:hidden">
+            <MatrixCards
+              state={state}
+              rows={visible}
+              isCarryOver={isCarryOver}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              onConfirm={onConfirm}
+              onReuse={onReuse}
+            />
+          </div>
+
+          <div className="hidden overflow-x-auto card md:block">
+            <table className="w-full min-w-[680px] border-collapse text-[13px]">
+              <thead>
+                <tr className="sticky top-0 z-[1] border-b border-line bg-surface text-left text-xs text-muted">
+                  <th className="h-10 w-16 whitespace-nowrap px-3 font-medium">번호</th>
+                  <th className="h-10 px-3 font-medium">요구사항</th>
+                  <th className="h-10 px-3 font-medium">판정</th>
+                  <th className="h-10 px-3 font-medium">이유</th>
+                  {isCarryOver && <th className="h-10 px-3 font-medium">재사용 인정</th>}
+                  <th className="h-10 px-3 text-right font-medium">확정</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {visible.length === 0 && (
+                  <tr>
+                    <td colSpan={isCarryOver ? 6 : 5} className="h-24 text-center text-muted">
+                      이 판정에 해당하는 요구사항이 없어요.
+                    </td>
+                  </tr>
+                )}
+                {visible.map((req) => {
+                  const confirmed = confirmedVerdictOf(state, req.id);
+                  const current = currentVerdictOf(state, req);
+                  const reuse = reuseOf(state, req.id);
+                  return (
+                    <tr
+                      key={req.id}
+                      onClick={() => onSelect(req.id)}
+                      aria-selected={selectedId === req.id}
+                      className={`cursor-pointer border-b border-line last:border-b-0 ${
+                        selectedId === req.id ? "bg-accent-soft" : "hover:bg-bg"
+                      }`}
+                    >
+                      <td className="num whitespace-nowrap px-3 py-2 font-medium">{req.id}</td>
+                      <td className="px-3 py-2">{req.text}</td>
+                      <td className="px-3 py-2">
+                        <VerdictBadge verdict={current} />
+                        {confirmed && confirmed !== req.verdict && (
+                          <span className="mt-1 block text-[11px] text-muted">AI 판정: {VERDICT_META[req.verdict].label}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <ReasonChips reasons={req.reasons} />
+                        {req.verdict === "missing" && req.reasons.length === 0 && (
+                          <span className="whitespace-nowrap rounded border border-[var(--missing-bar)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--missing-fg)]">
+                            시험 기록 없음
+                          </span>
+                        )}
+                      </td>
+                      {isCarryOver && (
+                        <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
+                          <select
+                            value={reuse ?? "not_entered"}
+                            disabled={!canRecordReuse(confirmed)}
+                            title={canRecordReuse(confirmed) ? undefined : "판정을 확정한 뒤에 적을 수 있어요(충족·부분 검증)"}
+                            aria-label={`${req.id} 재사용 인정`}
+                            onChange={(event) => onReuse(req.id, event.target.value as ReuseAcceptance)}
+                            className="h-9 rounded-md border border-line bg-surface px-2 disabled:opacity-50"
+                          >
+                            <option value="not_entered" disabled>
+                              {REUSE_LABEL.not_entered}
+                            </option>
+                            {REUSE_OPTIONS.map((option) => (
+                              <option key={option} value={option}>
+                                {REUSE_LABEL[option]}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      )}
+                      <td className="px-3 py-2 text-right" onClick={(event) => event.stopPropagation()}>
+                        {confirmed ? (
+                          <span className="mr-2 text-xs text-muted">확정 {CONFIRMED_LABEL[confirmed]}</span>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => onConfirm(req.id)}
+                          className="h-9 whitespace-nowrap rounded-md border border-line px-3 hover:bg-bg"
+                        >
+                          {confirmed ? "고치기" : "판정 확정"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {panel}
       </div>
+
+      <p className="num flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="판정 합계">
+        <span>합계 {rows.length}개</span>
+        {(["satisfied", "partial", "missing", "needs_review"] as const).map((key) => (
+          <span key={key}>
+            {VERDICT_META[key].label} {rows.filter((req) => currentVerdictOf(state, req) === key).length}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }

@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CaseWorkspace } from "@/components/case/case-workspace";
+import { ResearcherOnly } from "@/components/researcher-only";
 import { PageHeader } from "@/components/card";
 import { exampleRequirements } from "@/lib/requirements-data";
+import { NewCaseFlow } from "@/components/case/new-case-flow";
 import { getCase, mockCases } from "@/lib/mock-data";
+import { NEW_CASE_PREFIX } from "@/lib/new-cases";
 
 export function generateStaticParams() {
   return mockCases.map((item) => ({ id: item.id }));
@@ -21,6 +24,8 @@ async function CaseDetail({
 }) {
   const { id } = await params;
   const { tab } = await searchParams;
+  // 이 브라우저에서 새로 만든 검토 건(예시 흐름)은 저장된 값을 읽는 화면이 맡는다.
+  if (id.startsWith(NEW_CASE_PREFIX)) return <NewCaseFlow id={id} />;
   const item = getCase(id);
   if (!item) notFound();
 
@@ -50,7 +55,9 @@ export default function CaseDetailPage({
 }) {
   return (
     <Suspense fallback={<p className="text-muted">불러오는 중…</p>}>
-      <CaseDetail params={params} searchParams={searchParams} />
+      <ResearcherOnly>
+        <CaseDetail params={params} searchParams={searchParams} />
+      </ResearcherOnly>
     </Suspense>
   );
 }

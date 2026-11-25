@@ -1,15 +1,16 @@
-# 판정 기준표 시드 v0.2 (`judgement_criteria`)
+# 판정 기준표 시드 v0.3 (`judgement_criteria`)
 
 > 다시 만들기: [`../tools/build_criteria_seed.py`](../tools/build_criteria_seed.py)(명령은 [tools/README](../tools/README.md)). 다시 만든 CSV는 이 폴더 파일과 같다(11/25 확인)
 
 > 작성 김정현 + Claude, 2026-11-25 · 한솔 요청(PR #13 리뷰 4번): 판정 기준표를 ERD `judgement_criteria` 칸에 맞춰 시드로 바로 넣을 수 있게
-> 상태: **v0.2** (11/25). 한솔 님 Spec 결정(Slack 17:38)대로 조건 키를 엔진 Spec 부록 A 이름으로 바꿨다. `version_label` = `v0.2-2026-11-25`. v0.1 파일은 지웠다(git 이력에 있음).
+> 상태: **v0.3** (11/25). v0.2(엔진 Spec 부록 A 이름)에서 전기 수명·차단의 부하 전압 7행을 `applied_voltage`로 옮겼다(Q-101, 아래). `version_label` = `v0.3-2026-11-25`. v0.1·v0.2 파일은 지웠다(git 이력에 있음).
+> DB 표 `judgement_criteria`(main `supabase/migrations`)의 칸·제약과 맞는다: 숫자 칸, `evidence_level` 값, 유일 키 중복 없음(11/25 확인). 아직 DB에 넣지 않았다
 
 ## 파일
 | 파일 | 용도 |
 |---|---|
-| `judgement_criteria_seed_v0.2.csv` | **DB에 넣는 시드.** ERD 칸 그대로(`id`, `created_at`은 DB가 만든다). 참·거짓은 `true`/`false`, 빈칸은 NULL |
-| `judgement_criteria_seed_v0.2.xlsx` | 사람이 검토하는 판. 시드 칸 + 1차 기준 ID·시험명(한)·메모, 요약 시트(부품군·근거 수준·조건 키별 행 수) |
+| `judgement_criteria_seed_v0.3.csv` | **DB에 넣는 시드.** ERD 칸 그대로(`id`, `created_at`은 DB가 만든다). 참·거짓은 `true`/`false`, 빈칸은 NULL |
+| `judgement_criteria_seed_v0.3.xlsx` | 사람이 검토하는 판. 시드 칸 + 1차 기준 ID·시험명(한)·메모, 요약 시트(부품군·근거 수준·조건 키별 행 수) |
 
 ## 한눈에
 - **130행** = 조건 하나에 한 행. 한 시험(예: 열충격 −40/+85 ℃, 100사이클)은 조건마다 행이 나뉜다(`temperature` 1행 + `cycles` 1행). 같은 시험은 `standard` + `clause`가 같다
@@ -27,6 +28,18 @@
 | 단위 | 정답셋 모양 4.1 기준 단위(`degC`, `V`, `MOhm`, `pctRH`, `m_s2`, `count`…). 원문 단위가 변환 가능 목록에 있으면 원문 단위 유지(`min`, `ms`, `g`) |
 | 확인 수준 직접 확인·확인 / 검색 | `confirmed` / `researched` |
 | 에어컨 클러치 코일 평가기준 값(6행: E-V08, E-V09, E-I02, K-T07, K-T09, M-V03) | **뺐다.** 시연 부품(EV 릴레이·와이퍼)이 아니다. 1차 엑셀에는 그대로 있다 |
+
+## v0.2 → v0.3 바뀐 키 (11/25 Q-101)
+한솔 님 엔진 지시문(main `engine/adapters/ai_prompts.py`): 시험에서 걸어 주는 전압(차단·투입·내전압·과전압·절연 측정)은 `applied_voltage`, 제품이 동작하는 전원 전압 범위만 `supply_voltage`. 개폐(전기 수명) 부하 전압도 시험에서 걸어 주는 전압으로 봤다.
+
+| 행 | v0.2 | v0.3 |
+|---|---|---|
+| GER-M100ST Electrical life 50 A @800 VDC, 40 A @1000 VDC, 60 A @600 VDC, 50 A @1000 VDC | `supply_voltage` | `applied_voltage` |
+| GER-100ST Electrical life 200 A @450 VDC | `supply_voltage` | `applied_voltage` |
+| GER-M100ST·GER-100ST Max. cut-off current (450 V) | `supply_voltage` | `applied_voltage` |
+
+- `supply_voltage`로 남은 8행: ISO 16750-2 공급 전압 코드 A~D, ISO 16750-1 시험 전압 UA·UB, 릴레이 정격 동작 전압 2행. 정격 동작 전압은 시험 조건이 아니라 사양 값이라 그대로 두었다(한솔 님 확인 대기)
+- 값·근거·행 수(130)는 그대로다
 
 ## v0.1 → v0.2 바뀐 키 (11/25 Spec 결정)
 | v0.1 | v0.2 (엔진 이름) | 행 수 |

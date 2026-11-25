@@ -5,13 +5,15 @@ export function Card({
   title,
   children,
   action,
+  className = "",
 }: {
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="rounded-lg border border-line bg-surface p-4">
+    <section className={`card p-4 ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {action}
@@ -25,16 +27,19 @@ export function PageHeader({
   title,
   description,
   action,
+  eyebrow,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
+  eyebrow?: string;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {description && <p className="mt-1 text-muted">{description}</p>}
+        {eyebrow && <p className="mb-1 text-xs font-semibold tracking-[0.06em] text-accent">{eyebrow}</p>}
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[14px] text-muted">{description}</p>}
       </div>
       {action}
     </div>

@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import { mockMembers, type Member } from "@/lib/mock-admin";
 import type { Role } from "@/lib/types";
 import { PageHeader } from "./card";
+import { EmptyState } from "./empty-state";
 import { DialogButtons, DialogFrame } from "./dialog-frame";
-import { PlusIcon } from "./icons";
+import { LockIcon, PlusIcon } from "./icons";
 import { useRole } from "./role-context";
 
 const ROLE_LABEL: Record<Role, string> = { researcher: "연구원", admin: "관리자" };
@@ -64,9 +65,11 @@ export function MembersView() {
     return (
       <>
         <PageHeader title="구성원" />
-        <p className="rounded-lg border border-dashed border-line bg-surface p-8 text-center text-muted">
-          관리자만 볼 수 있는 화면이에요. 위쪽 &quot;보기 역할&quot;을 관리자로 바꾸면 예시를 볼 수 있어요.
-        </p>
+        <EmptyState
+          icon={<LockIcon />}
+          title="관리자만 볼 수 있는 화면이에요"
+          description="구성원 초대와 역할 변경은 관리자가 해요. 예시를 보려면 위쪽 '보기 역할'을 관리자로 바꿔 주세요."
+        />
       </>
     );
   }
@@ -100,6 +103,7 @@ export function MembersView() {
     <>
       <PageHeader
         title="구성원"
+        eyebrow="관리"
         description="구성원 초대, 역할 변경, 비활성화는 관리자만 해요. 남의 검토 건과 문서는 볼 수 없어요."
         action={
           <button
@@ -117,7 +121,7 @@ export function MembersView() {
         {notice && <p className="mb-3 rounded-md bg-[var(--ok-bg)] px-3 py-2 text-[var(--ok-fg)]">{notice}</p>}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className="overflow-x-auto card">
         <table className="w-full min-w-[640px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
