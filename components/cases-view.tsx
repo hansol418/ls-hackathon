@@ -1,15 +1,17 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { mockCases, totalOf } from "@/lib/mock-data";
+import { useState } from "react";
+import { totalOf } from "@/lib/mock-data";
+import { createCase } from "@/lib/store/supabase-cases";
 import type { CaseKind, ReviewCase, Verdict } from "@/lib/types";
 import { VERDICT_META } from "./verdict";
 import { CaseTable } from "./case-table";
 import { PageHeader } from "./card";
 import { PlusIcon } from "./icons";
 import { NewCaseDialog, type NewCaseInput } from "./new-case-dialog";
-import { addNewCase, loadNewCases, newCaseId } from "@/lib/new-cases";
+import { useMe } from "./me-context";
+import { useMyCases } from "./use-my-cases";
 
 type Filter = "all" | CaseKind | "pending";
 // 홈의 "빠진 곳" 카드에서 넘어오면 부분 검증 또는 누락이 있는 건만 보인다.
@@ -23,7 +25,7 @@ const FILTERS: Array<[Filter, string]> = [
   ["pending", "확정 대기"],
 ];
 
-// REV-01: 검토 건 목록. 종류·확정 상태로 거르고 이름으로 찾는다. 새로 만든 건은 이 화면에서만 보인다(예시).
+// REV-01: 내 검토 건 목록(DB). 종류·확정 상태로 거르고 이름으로 찾는다. 새 검토 건은 DB에 저장하고 그 화면으로 간다.
 // 주소의 조건이 바뀌면(상단 검색 등) 화면을 새로 만들어 다시 읽는다.
 export function CasesView() {
   const searchParams = useSearchParams();
@@ -33,13 +35,9 @@ export function CasesView() {
 function CasesList() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [cases, setCases] = useState<ReviewCase[]>(mockCases);
-  // 이 브라우저에서 만든 검토 건을 화면이 뜬 뒤에 붙인다(서버와 처음 모양을 같게 맞추려는 것).
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setCases([...loadNewCases().map((entry) => entry.item), ...mockCases]);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  const me = useMe();
+  const { cases, error } = useMyCases();
+  const [createError, setCreateError] = useState("");
   const [filter, setFilter] = useState<Filter>(searchParams.get("status") === "pending" ? "pending" : "all");
   // 홈 숫자 카드에서 넘어오면 그 판정이 있는 검토 건만 보인다(IA HOME-01).
   const verdictParam = searchParams.get("verdict");
@@ -49,23 +47,18 @@ function CasesList() {
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [dialogOpen, setDialogOpen] = useState(searchParams.get("new") === "1");
 
-  function create(input: NewCaseInput) {
-    const next: ReviewCase = {
-      id: newCaseId(),
-      title: input.title,
-      kind: input.kind,
-      baseProduct: input.baseProduct,
-      counts: { satisfied: 0, partial: 0, missing: 0, needs_review: 0 },
-      confirmed: 0,
-      updatedAt: new Date().toISOString().slice(0, 10),
-    };
-    addNewCase(next);
-    setCases((prev) => [next, ...prev]);
-    setDialogOpen(false);
-    router.push(`/reviews/${next.id}`);
+  async function create(input: NewCaseInput) {
+    try {
+      const id = await createCase(input, me);
+      setDialogOpen(false);
+      router.push(`/reviews/${id}`);
+    } catch (reason) {
+      setDialogOpen(false);
+      setCreateError(reason instanceof Error ? reason.message : String(reason));
+    }
   }
 
-  const visible = cases.filter((item) => {
+  const visible = (cases ?? []).filter((item: ReviewCase) => {
     if (query && !item.title.includes(query.trim())) return false;
     if (verdict === "gap" && item.counts.partial + item.counts.missing === 0) return false;
     if (verdict && verdict !== "gap" && item.counts[verdict] === 0) return false;
@@ -128,7 +121,18 @@ function CasesList() {
         />
       </div>
 
-      <CaseTable cases={visible} />
+      {(error || createError) && (
+        <p role="alert" className="mb-3 rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">{createError || error}</p>
+      )}
+      {cases === null && !error ? (
+        <p role="status" className="py-12 text-center text-muted">검토 건을 불러오는 중…</p>
+      ) : cases?.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-line bg-surface p-8 text-center text-muted">
+          아직 검토 건이 없어요. 오른쪽 위 &quot;새 검토 건&quot;으로 만들고 문서를 올려 보세요.
+        </p>
+      ) : (
+        <CaseTable cases={visible} />
+      )}
 
       <NewCaseDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onCreate={create} />
     </>

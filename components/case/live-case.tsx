@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { confirmationRows } from "@/lib/store/confirmation-rows";
+import { downloadOutputs } from "@/lib/store/supabase-analysis";
+import { loadCase, saveConfirmations, type CaseDetail } from "@/lib/store/supabase-cases";
+import type { CaseAction } from "@/lib/case-state";
+import { PageHeader } from "../card";
+import { useMe } from "../me-context";
+import { KindBadge } from "../verdict";
+import { CaseWorkspace } from "./case-workspace";
+import { AnalyzeFlow } from "./analyze-flow";
+
+// 저장된 검토 건(DB 번호) 화면: 분석 전이면 문서 올리기·분석, 분석이 끝났으면 대조 결과(확정은 DB에 저장). engine-api.md 순서 2~6.
+export function LiveCase({ id }: { id: string }) {
+  const me = useMe();
+  const [detail, setDetail] = useState<CaseDetail | null | undefined>(undefined);
+  const [error, setError] = useState("");
+
+  const reload = useCallback(() => {
+    loadCase(id)
+      .then((next) => {
+        setDetail(next);
+        setError("");
+      })
+      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)));
+  }, [id]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  if (error) return <p role="alert" className="rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[var(--missing-fg)]">{error}</p>;
+  if (detail === undefined) return <p role="status" className="py-16 text-center text-muted">검토 건을 불러오는 중…</p>;
+  if (detail === null) {
+    return (
+      <>
+        <PageHeader title="검토 건을 찾지 못했어요" description="지워졌거나 내 검토 건이 아니에요." />
+        <Link href="/reviews" className="text-accent underline">검토 건 목록으로</Link>
+      </>
+    );
+  }
+  if (detail.run?.status !== "succeeded") {
+    return (
+      <>
+        <PageHeader title={detail.item.title} description="문서를 올리면 요구와 시험을 대조해요." action={<KindBadge kind={detail.item.kind} />} />
+        <AnalyzeFlow caseId={id} detail={detail} onFinished={reload} />
+      </>
+    );
+  }
+
+  const live = {
+    initialConfirmations: detail.confirmations,
+    persist: (action: CaseAction) => saveConfirmations(confirmationRows(action, detail.refs, me.id)),
+    download: () => downloadOutputs(id, detail.item.title),
+  };
+  return <CaseWorkspace item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />;
+}
