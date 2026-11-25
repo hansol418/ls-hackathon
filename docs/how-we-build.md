@@ -181,10 +181,10 @@ LS JUMP-UP 프로젝트3 안내서에서 해커톤에 쓸 수 있는 것을 가�
 | eval/ | 채점 코드, 정답 샘플, 결과 |
 | app/ | 웹앱: 로그인, 문서 올리기, 대조 결과, 대시보드, 관리자 |
 | flow/ | 흐름 정의와 흐름 화면(채택 시) |
-| slides/index.html | 발표 자료(HTML, Vercel 배포) |
+| slides/ | 발표 자료 원본(본문·추가 스타일·디자인 시스템). `py -3.11 scripts/build_slides.py`로 `public/slides/index.html` 한 파일을 만들고, 배포 주소 `/slides`로 연다 |
 
 ## 12. 발표
-`slides/index.html` 한 파일로 만들고 Vercel에 올린다. 발표 전날 다른 기기에서 열어 보고, 파일도 하나 챙긴다. 순서는 아래와 같다.
+`slides/`를 고친 뒤 `scripts/build_slides.py`로 `public/slides/index.html` 한 파일을 만들고 Vercel에 올린다(주소 `/slides`). 발표 전날 다른 기기에서 열어 보고, 파일도 하나 챙긴다. 순서는 아래와 같다.
 1. 문제(가장 크게): 효성 PoC 서사, 인터뷰·자료 근거, 접은 후보, 숫자 하나
 2. 데이터: 어떻게 지저분한 문서를 만들고 다뤘는지
 3. 판정과 사람 확인: 근거 표시, 확인 필요, 확정 이력
