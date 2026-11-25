@@ -115,7 +115,9 @@ def comparison_mode(key: str) -> str:
 
 def _lookup(key: str, unit: str | None) -> _Unit:
     table = _UNITS.get(key)
-    name = (unit or "").strip()
+    # 단위 이름 안의 띄어쓰기는 지운다("% RH" = "%RH"). AI가 단위를 띄어 쓰면 변환 불가가 되던 버그(C-DEV-03 3.6.4, 2026-11-26).
+    # 표에 공백이 든 단위 이름은 없어서 다른 단위와 헷갈리지 않는다.
+    name = "".join((unit or "").split())
     if table is None:
         return _Unit(kind=f"raw:{name}", factor=1)
     if name not in table and table is _COUNT and name.lower() in table:

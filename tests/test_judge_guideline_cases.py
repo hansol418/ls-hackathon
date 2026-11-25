@@ -142,3 +142,15 @@ def test_circuit_pairs_match_regardless_of_order_and_case():
     verdict = judge([C("circuits", items=("HV-LV", "coil-contacts"))],
                     {"T": ([C("circuits", items=("lv-hv", "Contacts - Coil"))], "pass")})
     assert verdict.verdict == SATISFIED
+
+
+def test_s8_short_humidity_with_spaced_unit_and_missing_duration_is_partial():
+    """S8(C-DEV-03 3.6.4): 습도는 모자라고(95 % RH ↔ 85 %RH) 시간은 짝 행에 없음 → 부분 검증·기준값 미달, 값 없음은 메모."""
+    from engine.domain.judge import judge_requirement
+    from engine.domain.models import Condition, Match, Requirement, TestItem
+    req = Requirement("3.6.4", (Condition("temperature", min=85, unit="°C"), Condition("humidity", min=95, unit="% RH"),
+                                Condition("duration", min=1000, unit="h")))
+    test = TestItem("DV-D13", (Condition("temperature", min=85, unit="℃"), Condition("humidity", min=85, unit="%RH")))
+    verdict = judge_requirement(req, (Match("DV-D13", 0.9),), {"DV-D13": test})
+    assert verdict.verdict == "partial" and verdict.reasons == ("below_criteria",)
+    assert "value_missing" in verdict.notes and "unit_unconvertible" not in verdict.notes + verdict.reasons

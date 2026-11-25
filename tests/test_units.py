@@ -107,3 +107,10 @@ def test_keys_added_from_answer_set(key, mode):
 def test_count_words_are_count_units(unit):
     assert to_base("operations", 3000, unit) == 3000
     assert to_base("sample_size", 3, unit) == 3
+
+
+def test_spaces_inside_a_unit_are_ignored():
+    """AI가 '% RH', 'm/s 2'처럼 단위 안에 띄어쓰기를 넣어 뽑으면 단위 변환 불가로 확인 필요가 되던 버그(C-DEV-03 3.6.4, 정현 11/26)."""
+    from engine.domain.units import unit_kind
+    assert unit_kind("humidity", "% RH") == unit_kind("humidity", "%RH")
+    assert unit_kind("humidity", " % RH ") == unit_kind("humidity", "%")
