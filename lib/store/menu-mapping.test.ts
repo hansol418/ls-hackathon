@@ -52,3 +52,10 @@ test("일괄 확정·이유 없음·이름 없음도 읽을 수 있게", () => {
   assert.equal(row.by, "-");
   assert.equal(row.requirementId, "-");
 });
+
+test("기준표는 가장 최신 판만 보인다(엔진도 최신 판만 쓴다)", () => {
+  const base = { part_family: "common", standard: "s", clause: "c", condition_key: "temperature", min: 1, min_inclusive: true, max: null,
+    max_inclusive: null, value: null, unit: "degC", source_url: null, evidence_level: "confirmed" };
+  const rows = toCriteriaRows([{ ...base, id: "old", version_label: "v0.2-2026-11-25" }, { ...base, id: "new", version_label: "v0.3-2026-11-25" }]);
+  assert.deepEqual(rows.map((r) => r.id), ["new"]);
+});

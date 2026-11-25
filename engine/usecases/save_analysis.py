@@ -98,7 +98,7 @@ def match_judge_explain(requirements: Sequence[RequirementRecord], test_items: S
     deps.store.log_steps(run_id, log.done(sum(len(m.matches) for m in matches.values())))
 
     log.begin("judge")
-    verdicts = judge_all(requirements, test_items, matches)
+    verdicts = judge_all(requirements, test_items, matches, deps.engine.criteria)
     verdict_rows = deps.store.save_judgement(run_id, verdicts, matches, rows)
     deps.store.log_steps(run_id, log.done(len(verdicts)))
 

@@ -15,8 +15,10 @@ const LEVELS: EvidenceLevel[] = ["confirmed", "researched", "assumed"];
 const num = (value: number | string | null) => (value === null || value === "" ? undefined : Number(value));
 const flag = (value: boolean | null) => (value === null ? undefined : value);
 
+// 새 판이 들어와도 앞 판 행은 이력으로 남는다. 화면은 엔진과 같이 가장 최신 판만 보인다(engine/adapters/criteria_rows.py).
 export function toCriteriaRows(rows: CriteriaDbRow[]): CriteriaRow[] {
-  return rows.map((row) => ({
+  const latest = rows.reduce((max, row) => ((row.version_label ?? "") > max ? row.version_label ?? "" : max), "");
+  return rows.filter((row) => (row.version_label ?? "") === latest).map((row) => ({
     id: row.id, partFamily: row.part_family as PartFamily, standard: row.standard, clause: row.clause, conditionKey: row.condition_key,
     min: num(row.min), minInclusive: flag(row.min_inclusive), max: num(row.max), maxInclusive: flag(row.max_inclusive),
     value: num(row.value), unit: row.unit, sourceUrl: row.source_url ?? "",

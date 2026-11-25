@@ -14,7 +14,7 @@ from engine.usecases.chat_tools import ChatContext, CriterionRow, HistoryRow
 from engine.usecases.outputs import build_outputs
 
 _CRITERIA_COLUMNS = ("part_family,standard,clause,condition_key,min,min_inclusive,max,max_inclusive,value,unit,"
-                     "source_url,evidence_level")
+                     "source_url,evidence_level,version_label")
 _HISTORY_CASES = 20  # 이력 검색에 쓰는 같은 사용자의 최근 검토 건 수
 
 
@@ -28,7 +28,7 @@ class SupabaseChatContextSource:
             outputs, tests = build_outputs(snapshot), snapshot.tests
         except NoAnalysisYet:
             outputs, tests = None, ()
-        criteria = tuple(CriterionRow(**row) for row in self._get("judgement_criteria", {"select": _CRITERIA_COLUMNS}))
+        criteria = tuple(CriterionRow(**row) for row in _latest_version(self._get("judgement_criteria", {"select": _CRITERIA_COLUMNS})))
         return ChatContext(outputs, tests, criteria, self._history(case_id, user_id))
 
     def _history(self, case_id: str, user_id: str) -> tuple[HistoryRow, ...]:
@@ -77,3 +77,9 @@ class SupabaseChatLog:
             return self.rest.call(method, "/rest/v1/chat_messages", query=query, body=body)
         except RestError as error:
             raise StoreFailed("챗봇 기록(chat_messages)", error.detail) from None
+
+
+def _latest_version(rows: list[dict]) -> list[dict]:
+    """새 판이 들어와도 앞 판 행은 이력으로 남는다. 챗봇도 엔진처럼 가장 최신 판만 쓴다(판 칸은 빼고 넘긴다)."""
+    latest = max((row.get("version_label") or "" for row in rows), default="")
+    return [{k: v for k, v in row.items() if k != "version_label"} for row in rows if (row.get("version_label") or "") == latest]

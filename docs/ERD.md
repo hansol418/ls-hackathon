@@ -240,6 +240,7 @@ erDiagram
 | 5 | `supabase/migrations/0005_lock_function_rpc.sql` | 함수 실행 권한 정리, 판별 함수를 `private` 스키마로 | 함수를 `public`으로 되돌리고 권한 다시 부여 |
 | 6 | `supabase/migrations/0006_documents_bucket_and_one_run.sql` | 문서 원본 보관함 `documents`(비공개, 경로 `{user_id}/{case_id}/파일`, 본인 폴더만 올리기·읽기·지우기), 검토 건마다 진행 중·성공 실행 하나 | 정책·인덱스 drop, 버킷 삭제 |
 | 9 | `supabase/migrations/0009_reanalysis_runs.sql` | 진행 중 실행만 하나(성공 실행은 여러 개, 다시 분석) | 새 인덱스 drop, 0006 인덱스 다시 만들기(성공 실행이 하나씩일 때만) |
+| 10 | `supabase/migrations/0010_criteria_seed_v0_3.sql` | 판정 기준표 시드 v0.3 130행(데이터만, PostgREST로 넣음). v0.2는 이력으로 남고 엔진·화면·챗봇은 최신 판만 쓴다 | `delete … where version_label = 'v0.3-2026-11-25'` |
 
 - 새 프로젝트(빈 DB)라 바로 적용했다(한솔 승인). 적용 뒤 되돌리는 트랜잭션 안에서 가짜 사용자 둘로 접근 규칙 12개를 확인했다: 남의 검토 건·판정 0건, 캐시는 로그인 사용자에게 0건, 확정 전 재사용 인정·연구원 판정 쓰기·요구사항 원문 수정은 막힘, `case_progress`는 확정 전 1/0/1 → 확정 후 1/1/0.
 
