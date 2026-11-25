@@ -104,7 +104,6 @@ export function AuthFrame({ title, description, children }: { title: string; des
             <div className="mt-7">{children}</div>
           </div>
         </div>
-        <p className="mt-6 text-center text-xs text-muted">예시 화면입니다. 아직 서버와 연결되지 않았어요.</p>
       </div>
     </main>
   );
