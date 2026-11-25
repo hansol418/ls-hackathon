@@ -34,11 +34,12 @@ function stamp(): string {
 // 실제 검토 건(DB)일 때: 확정 이력을 DB에서 받아 시작하고, 확정·재사용 인정·다시 열기는 DB에 저장한 뒤에 화면에 반영한다.
 export interface LiveCase {
   initialConfirmations: Confirmation[];
+  initialReuseResetAt: number;
   persist: (action: CaseAction, state: CaseState) => Promise<void>;
   download: () => Promise<void>;
+  reanalyze: () => Promise<void>; // 끝나면 바깥(LiveCase)이 새 판정으로 다시 그린다
 }
 
-const NO_REANALYZE = "다시 분석은 아직 안 돼요. 문서를 바꿨다면 검토 건을 새로 만들어 올려 주세요.";
 
 // 검토 건 상세: 탭 6개와 오른쪽 근거 패널. 확정은 3 대조 결과에서 한다(IA.md 5절).
 export function CaseWorkspace({
@@ -52,7 +53,9 @@ export function CaseWorkspace({
   initialTab: TabKey;
   live?: LiveCase;
 }) {
-  const [state, dispatch] = useReducer(caseReducer, { requirements: initialRequirements, confirmations: live?.initialConfirmations ?? [] });
+  const [state, dispatch] = useReducer(caseReducer, {
+    requirements: initialRequirements, confirmations: live?.initialConfirmations ?? [], reuseResetAt: live?.initialReuseResetAt,
+  });
   const [failure, setFailure] = useState("");
   const [tab, setTab] = useState<TabKey>(initialTab);
   const [selectedId, setSelectedId] = useState<string | undefined>();
@@ -81,13 +84,18 @@ export function CaseWorkspace({
     setNotice(message);
     return true;
   }
-  function liveOnly(message: string): boolean {
-    if (live) setFailure(message);
-    return Boolean(live);
-  }
-
-  function reanalyze() {
-    if (liveOnly(NO_REANALYZE)) return;
+  async function reanalyze() {
+    if (live) {
+      setFailure("");
+      setNotice("다시 분석하는 중이에요. 지금 요구사항(고친 것·추가한 것 포함)으로 짝·판정·설명을 다시 해요. 보통 15~30초 걸려요.");
+      try {
+        await live.reanalyze();
+      } catch (reason) {
+        setNotice("");
+        setFailure(reason instanceof Error ? reason.message : String(reason));
+      }
+      return;
+    }
     dispatch({ type: "reanalyze" });
     setNotice("다시 분석했어요. 재사용 인정 값은 미입력으로 돌아갔어요(이전 값은 확정 이력에 남아요).");
   }
@@ -208,7 +216,7 @@ export function CaseWorkspace({
               onReuse={(id, value) => void apply({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() }, `${id} 재사용 인정을 기록했어요.`)}
               onNotice={setNotice}
               onExport={live ? () => void live.download().then(() => setNotice("Excel 결과물을 받았어요."), (reason: unknown) => setFailure(reason instanceof Error ? reason.message : String(reason))) : undefined}
-              onReanalyze={reanalyze}
+              onReanalyze={() => void reanalyze()}
               panel={panel}
             />
           )}

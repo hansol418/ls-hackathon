@@ -50,6 +50,10 @@ class FakeStore:
         self.existing = existing
         self.finished: tuple | None = None
         self.step_logs: list[list[dict]] = []
+        self.succeeded = False
+
+    def has_succeeded_run(self, case_id):
+        return self.succeeded
 
     def start_run(self, case_id, info):
         if self.existing:

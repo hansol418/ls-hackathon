@@ -30,9 +30,18 @@ async function engine(path: string, init: RequestInit = {}): Promise<Response> {
 }
 
 // 분석은 끝날 때까지 기다리는 요청이다(약 25~45초). 그동안 화면은 analysis_runs를 읽어 단계를 보인다.
-export async function startAnalysis(caseId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export function startAnalysis(caseId: string) {
+  return runEngine(caseId, "analyze");
+}
+
+// 다시 분석(ERD 0009): 문서는 다시 읽지 않고 지금 요구사항·시험 항목으로 짝·판정·설명만(약 15~25초).
+export function startReanalysis(caseId: string) {
+  return runEngine(caseId, "reanalyze");
+}
+
+async function runEngine(caseId: string, action: "analyze" | "reanalyze"): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    const response = await engine(`/api/py/cases/${encodeURIComponent(caseId)}/analyze`, { method: "POST" });
+    const response = await engine(`/api/py/cases/${encodeURIComponent(caseId)}/${action}`, { method: "POST" });
     if (response.ok) return { ok: true };
     return { ok: false, message: errorText(response.status, await response.json().catch(() => null)) };
   } catch (error) {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { confirmationRows } from "@/lib/store/confirmation-rows";
-import { downloadOutputs } from "@/lib/store/supabase-analysis";
+import { downloadOutputs, startReanalysis } from "@/lib/store/supabase-analysis";
 import { requirementChange } from "@/lib/store/requirement-rows";
 import { loadCase, saveConfirmations, saveRequirementChange, type CaseDetail } from "@/lib/store/supabase-cases";
 import type { CaseAction, CaseState } from "@/lib/case-state";
@@ -42,7 +42,7 @@ export function LiveCase({ id }: { id: string }) {
       </>
     );
   }
-  if (detail.run?.status !== "succeeded") {
+  if (!detail.resultRunId) {
     return (
       <>
         <PageHeader title={detail.item.title} description="문서를 올리면 요구와 시험을 대조해요." action={<KindBadge kind={detail.item.kind} />} />
@@ -53,12 +53,29 @@ export function LiveCase({ id }: { id: string }) {
 
   const live = {
     initialConfirmations: detail.confirmations,
+    initialReuseResetAt: detail.reuseResetAt,
     persist: async (action: CaseAction, state: CaseState) => {
       const change = requirementChange(action, state, detail.refs, { userId: me.id, caseId: id, now: new Date().toISOString() });
       if (change) return saveRequirementChange(change, detail.refs);
       return saveConfirmations(confirmationRows(action, detail.refs, me.id));
     },
     download: () => downloadOutputs(id, detail.item.title),
+    reanalyze: async () => {
+      const result = await startReanalysis(id);
+      if (!result.ok) throw new Error(result.message);
+      reload();
+    },
   };
-  return <CaseWorkspace item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />;
+  const lastFailed = detail.run?.status === "failed" ? detail.run.stepLog.find((s) => s.status === "failed") : undefined;
+  return (
+    <>
+      {lastFailed && (
+        <p role="alert" className="mb-3 rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">
+          마지막 다시 분석이 실패해 이전 결과를 보여 줘요({(lastFailed as { error?: string }).error ?? lastFailed.step}). 잠시 뒤 다시 분석을 눌러 주세요.
+        </p>
+      )}
+      {/* 다시 분석이 끝나면 새 판정으로 처음부터 그린다(화면 상태는 실행마다 새로) */}
+      <CaseWorkspace key={detail.resultRunId} item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />
+    </>
+  );
 }

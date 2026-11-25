@@ -34,6 +34,7 @@ from engine.usecases.case_ports import AnalysisExists, AuthRequired, CaseNotFoun
 from engine.usecases.ports import EnginePorts
 from engine.usecases.case_outputs import NoAnalysisYet, OutputDeps, case_outputs
 from engine.usecases.chat import ChatDeps, ChatLimitReached, ChatTurn, EmptyQuestion, ask
+from engine.usecases.reanalyze import reanalyze_and_save
 from engine.usecases.save_analysis import SaveDeps, analyze_and_save
 
 # 경로에 /api/py 접두어를 붙이는 이유: Vercel에서 rewrite된 요청이 원래 경로를 그대로 가지고 들어오고,
@@ -239,6 +240,14 @@ def analyze_case(case_id: str, authorization: str | None = Header(default=None),
                  deps: SaveDeps = Depends(save_deps)) -> JSONResponse:
     """검토 건 분석을 서버에서 끝까지 돌리며 단계마다 저장한다(Spec-save-results). 화면은 그동안 저장된 표를 읽는다."""
     outcome = analyze_and_save(case_id, _bearer(authorization), deps)
+    return JSONResponse({"run_id": outcome.run_id, "status": "succeeded", "counts": outcome.counts, "ai": deps.ai_summary()})
+
+
+@app.post("/api/py/cases/{case_id}/reanalyze")
+def reanalyze_case(case_id: str, authorization: str | None = Header(default=None),
+                   deps: SaveDeps = Depends(save_deps)) -> JSONResponse:
+    """다시 분석(ERD 0009): 지금 요구사항·시험 항목으로 짝·판정·설명만 새 실행으로. 첫 분석 전이면 409 NO_ANALYSIS."""
+    outcome = reanalyze_and_save(case_id, _bearer(authorization), deps)
     return JSONResponse({"run_id": outcome.run_id, "status": "succeeded", "counts": outcome.counts, "ai": deps.ai_summary()})
 
 

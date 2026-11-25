@@ -13,7 +13,15 @@ export interface CaseRow {
   kind: string;
   base_product_name: string | null;
   created_at: string;
-  requirements: { id: string; excluded_at: string | null; verdicts: { verdict: string }[]; confirmations: LatestConfirmation[] }[];
+  analysis_runs?: { id: string; status: string; started_at: string }[];
+  requirements: {
+    id: string; excluded_at: string | null; verdicts: { verdict: string; run_id?: string }[]; confirmations: LatestConfirmation[];
+  }[];
+}
+
+// 다시 분석하면 성공 실행이 여러 개다. 현재 판정은 가장 최근 성공 실행의 판정이다(ERD 0009).
+export function latestSucceededRun(runs: CaseRow["analysis_runs"]): string | undefined {
+  return (runs ?? []).filter((r) => r.status === "succeeded").sort((a, b) => a.started_at.localeCompare(b.started_at)).at(-1)?.id;
 }
 
 const KST_MS = 9 * 60 * 60 * 1000;
@@ -32,8 +40,10 @@ function confirmedOf(confirmations: LatestConfirmation[]): ConfirmedVerdict | nu
 export function caseSummary(row: CaseRow): ReviewCase {
   const counts: VerdictCounts = { satisfied: 0, partial: 0, missing: 0, needs_review: 0 };
   let confirmed = 0;
+  const runId = latestSucceededRun(row.analysis_runs);
   for (const requirement of row.requirements) {
-    const aiVerdict = requirement.verdicts[0]?.verdict as Verdict | undefined;
+    const current = runId ? requirement.verdicts.find((v) => v.run_id === runId) : requirement.verdicts[0];
+    const aiVerdict = current?.verdict as Verdict | undefined;
     if (requirement.excluded_at || !aiVerdict) continue;
     const decided = confirmedOf(requirement.confirmations);
     if (decided) confirmed += 1;
