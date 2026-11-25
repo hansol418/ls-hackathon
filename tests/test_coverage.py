@@ -119,3 +119,20 @@ def test_comparable_row_wins_over_unconvertible_row():
     out = compare_condition(cond("applied_voltage", 3000, unit="Vrms"), tests)
     assert out.status == "covered"
     assert out.covering_test_ids == ("T2",)
+
+
+# 축 표기: AI가 "+X, -X"나 "±X"로 적어도 X로 본다(실제 Claude 결과에서 나온 표기, 2026-11-25)
+def test_signed_axes_count_as_plain_axes():
+    tests = {"T1": cond("axes", items=["+X", "-X", "+Y", "-Y", "±Z"])}
+    assert compare_condition(cond("axes", items=["X", "Y", "Z"]), tests).status == "covered"
+
+
+def test_axes_case_and_spaces_are_ignored():
+    out = compare_condition(cond("axes", items=["X", "y"]), {"T1": cond("axes", items=[" x "])})
+    assert out.missing[0].items == ("y",)
+
+
+def test_absent_key_outcome_is_marked_absent():
+    out = compare_condition(cond("operations", 1), {"T1": cond("current", 1000, unit="A")})
+    assert (out.reason, out.absent) == ("condition_subset", True)
+    assert compare_condition(cond("cycles", 30), {"T1": cond("cycles", 15)}).absent is False

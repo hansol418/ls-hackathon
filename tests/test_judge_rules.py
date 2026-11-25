@@ -213,3 +213,23 @@ def test_one_test_can_be_matched_by_many_requirements():
 
 def test_verdict_carries_rule_version():
     assert run(req(c("cycles", 30)), [make_test("T1", c("cycles", 30))]).rule_version
+
+
+# ---- 검증 방법 불일치일 때 시험에 없는 조건은 따로 세지 않는다(한솔 결정 2026-11-25) ----
+def test_method_mismatch_does_not_add_condition_subset_for_absent_keys():
+    requirement = req(c("current", 1000, unit="A"), c("operations", 1), METHOD_TEST)
+    analysis_only = make_test("T1", c("current", 1000, unit="A"), c("verification_method", value="analysis"))
+    result = run(requirement, [analysis_only])
+    assert (result.verdict, result.reasons) == ("partial", ("method_mismatch",))
+    assert result.missing_conditions == ()
+
+
+def test_method_mismatch_still_reports_weaker_values_that_were_written():
+    requirement = req(c("current", 1000, unit="A"), METHOD_TEST)
+    weaker = make_test("T1", c("current", 500, unit="A"), c("verification_method", value="analysis"))
+    assert run(requirement, [weaker]).reasons == ("below_criteria", "method_mismatch")
+
+
+def test_absent_key_with_real_test_is_still_condition_subset():
+    requirement = req(c("current", 1000, unit="A"), c("operations", 1))
+    assert run(requirement, [make_test("T1", c("current", 1000, unit="A"))]).reasons == ("condition_subset",)

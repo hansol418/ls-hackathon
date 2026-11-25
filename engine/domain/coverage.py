@@ -26,6 +26,7 @@ class ConditionOutcome:
     reason: str | None = None
     missing: tuple[MissingCondition, ...] = ()
     covering_test_ids: tuple[str, ...] = ()
+    absent: bool = False  # 짝 시험 어디에도 이 조건 키가 없음
 
 
 def compare_condition(required: Condition, tests: Mapping[str, Condition | Sequence[Condition]]) -> ConditionOutcome:
@@ -92,7 +93,7 @@ def _comparable_intervals(required: Condition, kind: str, present: dict) -> tupl
 def _absent(required: Condition) -> ConditionOutcome:
     low, high = _bounds(required)
     gap = MissingCondition(key=required.key, min=low, max=high, unit=required.unit)
-    return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,))
+    return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=True)
 
 
 def _missing(required: Condition, gap: tuple[float, bool, float, bool]) -> MissingCondition:
@@ -171,16 +172,22 @@ def _gaps(low: float, high: float, merged: list[Interval]) -> list[tuple[float, 
 def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
     if not required.items:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    tested = {test_id: {item for c in conditions for item in c.items} for test_id, conditions in present.items()}
+    tested = {test_id: {_item(item) for c in conditions for item in c.items} for test_id, conditions in present.items()}
     tested = {test_id: items for test_id, items in tested.items() if items}
     if not tested and present:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    alone = [t for t, items in tested.items() if set(required.items) <= items]
+    wanted = {_item(item) for item in required.items}
+    alone = [t for t, items in tested.items() if wanted <= items]
     if alone:
         return ConditionOutcome(COVERED, covering_test_ids=(alone[0],))
     union = set().union(*tested.values()) if tested else set()
-    lacking = tuple(item for item in required.items if item not in union)
+    lacking = tuple(item for item in required.items if _item(item) not in union)
     if lacking:
         gap = MissingCondition(key=required.key, items=lacking)
-        return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,))
-    return ConditionOutcome(COVERED, covering_test_ids=tuple(t for t in tested if set(required.items) & tested[t]))
+        return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=not present)
+    return ConditionOutcome(COVERED, covering_test_ids=tuple(t for t in tested if wanted & tested[t]))
+
+
+def _item(item: str) -> str:
+    # 방향 표기 "+X", "-X", "±X"는 같은 축 X로 본다(실제 Claude 결과에서 나온 표기).
+    return item.strip().lstrip("+-±").strip().upper()

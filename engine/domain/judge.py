@@ -58,8 +58,12 @@ def _judge_against_passing(requirement: Requirement, passing: list[TestItem], co
         return Verdict(rid, NEEDS_REVIEW, (METHOD_UNSPECIFIED,), **base)
 
     outcomes = [compare_condition(c, {t.test_item_id: t.conditions for t in passing}) for c in measured]
+    method_mismatch = required_method == METHOD_TEST and not really_tested
+    if method_mismatch:
+        # 시험이 아니라 해석으로 확인했으면 해석 보고서에 없는 조건은 따로 세지 않는다(한솔 결정 2026-11-25).
+        outcomes = [o for o in outcomes if not (o.status == SHORTFALL and o.absent)]
     shortfall_reasons = {o.reason for o in outcomes if o.status == SHORTFALL}
-    if required_method == METHOD_TEST and not really_tested:
+    if method_mismatch:
         shortfall_reasons.add(METHOD_MISMATCH)
     undecidable = _ordered({o.reason for o in outcomes if o.status == UNDECIDABLE}, NEEDS_REVIEW_REASON_ORDER)
 
