@@ -10,6 +10,9 @@ Python 3.11 이상, 표준 라이브러리만 쓴다. 엑셀을 읽을 때만 `o
 # 채점 보고서 (정답: .xlsx / 검토 건 폴더 / gold.json, 엔진 출력: JSON)
 python -m eval.report --gold <정답 경로> --pred <엔진 출력.json> --out report.md
 
+# 같은 정답에 대한 실행 여러 번(예: 시험용 세트 5번)을 한 표로: 실행별 값·평균·최솟값~최댓값 (FROZEN.md 4절)
+python -m eval.runs --gold <정답 경로> --pred 실행1.json 실행2.json ... --out runs.md
+
 # 비교 기준선(단순 단어 일치)으로 엔진 출력 모양 JSON 만들기
 python -m eval.baseline_keyword --xlsx <샘플-정답.xlsx> --sheet "DVP&R (가)" --out baseline.json
 
@@ -28,6 +31,8 @@ python -m pytest eval/tests -q
 | `io.py`, `xlsx_reader.py` | JSON·샘플 엑셀 읽기 (파일을 여는 곳은 여기뿐) |
 | `baseline_keyword.py` | 비교 기준선: 낱말 겹침이 기준 이상이면 충족, 아니면 누락 |
 | `report.py` | 한국어 마크다운 보고서 CLI |
+| `runs.py` | 실행 여러 번 묶음 표 CLI(같은 `score()`로 실행마다 채점, 지표별 실행 값·평균·최솟값~최댓값, 분모 0인 실행은 `-`). 시험용 세트 FROZEN.md 4절 |
+| `FROZEN.md` | 시험용 세트 고정 기록: 파일 지문, 엔진 실행·채점 규칙(엔진 실행 전 사전 등록) |
 | `threshold.py` | 짝 확신도 기준값별 일괄 확정 표(한솔 결정 B1). 같은 엔진 출력에서 기준값(0.5~0.9)만 바꿔 일괄 확정 대상, 자동화(정답 충족 중 대상), 유출(검증 갭 중 대상)을 센다. 보고서 "짝 확신도 기준값별 일괄 확정" 절 |
 | `agreement_kappa.py` | 평가자 간 일치도(판정 기준서 6절): 두 번째 평가자용 빈 라벨 양식 만들기, 채운 양식과 정답 비교(kappa, 판정·짝·이유 일치, 논의한 요구 뺀 값). 양식 엑셀은 이 파일이 직접 연다 |
 
