@@ -3,10 +3,12 @@
 explain=False면 판정까지만 하고 설명은 비워 둔다. 화면은 판정을 먼저 보여 주고 explain_verdicts로 설명을 채운다.
 """
 
+from collections.abc import Sequence
+
 from engine.domain.bulk import bulk_exclude_reasons
 from engine.domain.judge import judge_requirement
-from engine.domain.models import Requirement
-from engine.usecases.explaining import explain_verdicts
+from engine.domain.models import Requirement, TestItem
+from engine.usecases.explaining import explain_records, explain_verdicts
 from engine.usecases.extraction import assign_test_item_ids, extract_all
 from engine.usecases.ports import EnginePorts, MatchResult
 from engine.usecases.records import (
@@ -31,7 +33,9 @@ __all__ = [
     "VerdictRecord",
     "analyze",
     "assign_test_item_ids",
+    "explain_records",
     "explain_verdicts",
+    "match_items",
 ]
 
 
@@ -39,19 +43,18 @@ def analyze(request: AnalysisRequest, ports: EnginePorts, explain: bool = True) 
     if request.case_kind not in CASE_KINDS:
         raise ValueError(f"검토 건 종류는 {CASE_KINDS} 중 하나여야 한다: {request.case_kind!r}")
     requirements, test_items, errors = extract_all(request, ports)
-    matches = _match(ports, requirements, test_items)
+    matches = match_items(ports, [r.requirement for r in requirements], [t.test_item for t in test_items])
     tests_by_id = {record.test_item.test_item_id: record.test_item for record in test_items}
     verdicts = tuple(_judge_one(record.requirement, matches, tests_by_id) for record in requirements)
     result = AnalysisResult(request.case_kind, requirements, test_items, verdicts, errors)
     return explain_verdicts(result, ports) if explain else result
 
 
-def _match(ports: EnginePorts, requirements: tuple, test_items: tuple) -> dict[str, MatchResult]:
+def match_items(ports: EnginePorts, requirements: Sequence[Requirement], test_items: Sequence[TestItem]) -> dict[str, MatchResult]:
+    """짝짓기(AI). 요구나 시험 항목이 없으면 AI를 부르지 않는다."""
     if not requirements or not test_items:
         return {}
-    plain_requirements = [r.requirement for r in requirements]
-    plain_tests = [t.test_item for t in test_items]
-    return call_ai("match", lambda: ports.matcher.match(plain_requirements, plain_tests))
+    return call_ai("match", lambda: ports.matcher.match(list(requirements), list(test_items)))
 
 
 def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict) -> VerdictRecord:

@@ -14,35 +14,18 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-import anthropic
-from google import genai
-
 from engine.adapters.ai_fallback import FallbackAsker
 from engine.adapters.ai_ports import AiExplainer, AiExtractor, AiMatcher
+from engine.adapters.ai_factory import build_asker, cache_tag
 from engine.adapters.ai_prompts import PROMPT_VERSION
-from engine.adapters.claude_call import ClaudeAsker, ClaudeSettings
 from engine.adapters.contract_json import condition_to_json, verdict_to_json
-from engine.adapters.env_settings import SettingMissing, required_env
-from engine.adapters.gemini_call import GeminiAsker, GeminiSettings
+from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.test_item_cache import FileTestItemCache
 from engine.devtools.case_inputs import CaseInputMissing, file_inputs, text_inputs
 from engine.usecases.analyze import AnalysisFailed, AnalysisResult, analyze, explain_verdicts
 from engine.usecases.ports import EnginePorts, SourceLocation
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def load_dotenv(path: Path) -> None:
-    """.env를 환경변수로 올린다(이미 있는 값은 덮지 않는다). 값은 출력하지 않는다."""
-    import os
-
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            name, value = line.split("=", 1)
-            os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 
 class TimedAsker:
@@ -70,15 +53,6 @@ def _stage_of(schema: dict) -> str:
     return "explain"
 
 
-def build_asker() -> FallbackAsker:
-    claude = ClaudeAsker(anthropic.Anthropic(), ClaudeSettings.from_env())
-    try:
-        gemini = GeminiAsker(genai.Client(api_key=required_env("GEMINI_API_KEY", "...")), GeminiSettings.from_env())
-    except SettingMissing:
-        gemini = None
-    return FallbackAsker(claude, gemini)
-
-
 def run_case(
     case_dir: Path, asker: FallbackAsker, from_text: bool = False, cache_dir: Path | None = None
 ) -> tuple[AnalysisResult, dict]:
@@ -87,7 +61,7 @@ def run_case(
     request, reader = (text_inputs if from_text else file_inputs)(case_dir, case)
     timed = asker if isinstance(asker, TimedAsker) else TimedAsker(asker)
     cache = FileTestItemCache(cache_dir) if cache_dir else None
-    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, _cache_tag(asker))
+    ports = EnginePorts(reader, AiExtractor(timed), AiMatcher(timed), AiExplainer(timed), cache, cache_tag(asker))
     started = time.perf_counter()
     judged = analyze(request, ports, explain=False)
     to_verdicts = time.perf_counter() - started
@@ -95,12 +69,6 @@ def run_case(
     timing = {"seconds_to_verdicts": round(to_verdicts, 1), "seconds_total": round(time.perf_counter() - started, 1),
               "test_cache": "on" if cache else "off", "calls": timed.timings}
     return result, timing
-
-
-def _cache_tag(asker) -> str:
-    """저장된 성적서 결과를 쓸 수 있는 AI 설정(제공사·모델·지시문 버전). 하나라도 바뀌면 새로 읽는다."""
-    labels = [getattr(a, "label", "") for a in (getattr(asker, "primary", asker), getattr(asker, "secondary", None)) if a]
-    return f"{'+'.join(labels)}|{PROMPT_VERSION}"
 
 
 def to_results_json(case_id: str, result: AnalysisResult, asker: FallbackAsker, timing: dict) -> dict:

@@ -16,3 +16,17 @@ def required_env(name: str, example: str) -> str:
         )
     return value
 
+
+
+def load_dotenv(path) -> None:
+    """.env를 환경변수로 올린다(이미 있는 값은 덮지 않는다). 값은 출력하지 않는다. 파일이 없으면(배포) 아무것도 안 한다."""
+    from pathlib import Path
+
+    path = Path(path)
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            name, value = line.split("=", 1)
+            os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
