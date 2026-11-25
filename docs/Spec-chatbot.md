@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **구현** (2026-11-25. 실제 질문 10/10 맞음, 문서 속 지시는 No Run — [wiki-chat.md](wiki-chat.md)) |
+| 상태 | **구현** (2026-11-25. 실제 질문 10/10 맞음, 문서 속 지시는 No Run — [wiki-chat.md](wiki-chat.md). 화면은 [qa/2026-11-25-chatbot-ui.md](qa/2026-11-25-chatbot-ui.md)) |
 | 입력 | [Intent.md](Intent.md) 현재 작업 "업무 위키 챗봇" |
 | 관련 문서 | [how-we-build.md](how-we-build.md) 9장(위키·도구·확인 방법), IA CHAT-01("판정 변경 불가"), LS 특강 자료(ReAct 동작 루프, 글은 검색·숫자는 조회, 부탁은 프롬프트·금지는 코드), [ERD.md](ERD.md) `judgement_criteria` |
 | 짝 문서 | [Plan-chatbot.md](Plan-chatbot.md) |

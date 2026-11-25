@@ -21,14 +21,14 @@ export function ChatExchange({ entry }: { entry: Entry }) {
               <li className="chatbot-sources-title" aria-hidden="true">근거</li>
               {reply.sources.map((source) => {
                 const label = sourceLabel(source);
-                return <li key={label} className="chatbot-source">{label}</li>;
+                return <li key={label} className="chatbot-source" translate="no">{label}</li>;
               })}
             </ul>
           )}
           {reply.steps.length > 0 && (
             <details className="chatbot-steps">
               <summary>어떻게 찾았나 ({reply.steps.length}단계)</summary>
-              <ol>{reply.steps.map((step, index) => <li key={index}>{stepLabel(step)}</li>)}</ol>
+              <ol translate="no">{reply.steps.map((step, index) => <li key={index}>{stepLabel(step)}</li>)}</ol>
             </details>
           )}
         </div>

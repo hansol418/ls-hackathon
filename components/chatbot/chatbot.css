@@ -15,6 +15,7 @@
 .chatbot-fab-label { padding: 3px 10px; border-radius: 999px; border: 1px solid #e0a82e; background: #0d1c36; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
 @keyframes chatbot-float { 50% { transform: scale(1.18) translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .chatbot-fab-img { animation: none; transition: none; } }
+.chatbot-root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .chatbot-root.open .chatbot-fab { display: none; }
 .chatbot-root:not(.open) .chatbot-panel { display: none; }
 
@@ -31,7 +32,7 @@
 
 /* 메시지는 보낸 순서대로 쌓고 이 칸 안에서만 스크롤한다(입력창과 닫기 버튼은 늘 창 안에 있다) */
 .chatbot-body { flex: 1; min-height: 0; position: relative; overflow: hidden; }
-.chatbot-messages { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; }
+.chatbot-messages { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; overscroll-behavior: contain; }
 .chatbot-msg { max-width: 88%; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
 .chatbot-msg p { margin: 0 0 6px; }
 .chatbot-msg p:last-child { margin-bottom: 0; }

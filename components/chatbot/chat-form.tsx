@@ -41,8 +41,8 @@ export function ChatForm({ caseId, pending, inputRef, onSend }: {
       </div>
       <form className="chatbot-form" onSubmit={submit}>
         <label htmlFor="chatbot-input" className="chatbot-label">질문을 입력하세요</label>
-        <input id="chatbot-input" ref={inputRef} className="chatbot-input" value={input} maxLength={MAX_QUESTION + 50} autoComplete="off"
-          placeholder="질문을 입력하세요 (예: R-006은 왜 부분 검증이야?)" aria-describedby={problem ? "chatbot-problem" : undefined}
+        <input id="chatbot-input" name="question" ref={inputRef} className="chatbot-input" value={input} maxLength={MAX_QUESTION + 50} autoComplete="off"
+          placeholder="예: R-006은 왜 부분 검증이야?…" aria-describedby={problem ? "chatbot-problem" : undefined}
           aria-invalid={problem ? true : undefined} onChange={(e) => setInput(e.target.value)} onKeyDown={keepIme} />
         <button type="submit" className="chatbot-send" aria-label="보내기" title="보내기" disabled={pending}>➤</button>
         {problem && <p id="chatbot-problem" className="chatbot-problem" role="alert">{problem}</p>}

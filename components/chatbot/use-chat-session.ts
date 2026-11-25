@@ -6,7 +6,7 @@ import { addTurns, type ChatTurn } from "@/lib/chatbot/chat-rules";
 import { currentAccessToken } from "@/lib/supabase-browser";
 import type { Entry } from "./chat-exchange";
 
-const MOVED = "다른 화면으로 옮겼어요. 이제부터는 이 화면의 검토 건으로 답해요.";
+const MOVED = "다른 화면으로 옮겼어요. 앞 대화는 이어 가지 않고, 지금 화면의 검토 건으로 새로 답해요.";
 
 // 대화 상태(화면에 쌓인 질문·답, 서버에 보낼 앞선 대화, 기다리는 중). 브라우저 저장소에는 쓰지 않는다.
 export function useChatSession(caseId: string | null) {
