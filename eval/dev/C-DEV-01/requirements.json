@@ -75,6 +75,13 @@
      "min": 1000,
      "max": 1000,
      "unit": "V"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "HV-LV",
+      "HV-HV"
+     ]
     }
    ]
   },
@@ -443,6 +450,12 @@
      "key": "leakage_current",
      "max": 1,
      "unit": "mA"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "coil-contacts"
+     ]
     }
    ]
   },

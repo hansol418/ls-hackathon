@@ -147,6 +147,13 @@
      "min": 1000,
      "max": 1000,
      "unit": "V"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "HV-LV",
+      "HV-HV"
+     ]
     }
    ],
    "evidence_source": "S1"
@@ -178,6 +185,12 @@
      "key": "leakage_current",
      "max": 10,
      "unit": "mA"
+    },
+    {
+     "key": "circuits",
+     "items": [
+      "HV-LV"
+     ]
     }
    ],
    "evidence_source": "S1"
