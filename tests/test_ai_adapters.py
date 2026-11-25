@@ -315,3 +315,16 @@ def test_claude_label_carries_model_and_effort():
     """결과 기록과 성적서 저장소 열쇠가 생각 깊이까지 구분하도록(effort가 바뀌면 뽑힌 결과도 달라질 수 있다)."""
     asker, _ = claude()
     assert asker.label == "claude:claude-opus-5-5@medium"
+
+
+def test_dotenv_wins_over_existing_process_env(tmp_path, monkeypatch):
+    """로컬 .env가 이미 있는 같은 이름의 환경변수보다 우선한다. Claude Code 같은 도구가 CLAUDE_EFFORT를 따로 설정해 두어
+    .env의 low가 무시되고 medium으로 돈 일이 있었다(2026-11-25). 배포(Vercel)에는 .env가 없으니 영향이 없다."""
+    from engine.adapters.env_settings import load_dotenv
+
+    monkeypatch.setenv("CLAUDE_EFFORT", "medium")
+    (tmp_path / ".env").write_text("CLAUDE_EFFORT=low\n", encoding="utf-8")
+    load_dotenv(tmp_path / ".env")
+    import os
+
+    assert os.environ["CLAUDE_EFFORT"] == "low"
