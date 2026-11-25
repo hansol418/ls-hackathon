@@ -52,6 +52,11 @@ export function CaseWorkspace({
   const isCarryOver = item.kind === "carry_over";
   const rows = activeRequirements(state);
   const confirmedCount = rows.filter((req) => confirmedVerdictOf(state, req.id)).length;
+  // 다시 분석은 새 실행을 만든다. 예시 화면은 판정을 다시 내지 않고, 규칙대로 재사용 인정만 미입력으로 돌린다.
+  function reanalyze() {
+    dispatch({ type: "reanalyze" });
+    setNotice("다시 분석했어요. 재사용 인정 값은 미입력으로 돌아갔어요(이전 값은 확정 이력에 남아요).");
+  }
   const find = (id?: string) => state.requirements.find((req) => req.id === id);
   const selected = find(selectedId);
 
@@ -88,6 +93,16 @@ export function CaseWorkspace({
     (req) => req.verdict === "satisfied" && req.bulkExclude.length > 0 && !confirmedVerdictOf(state, req.id),
   );
 
+  const panel = panelOpen && (
+    <EvidencePanel
+      requirement={selected}
+      currentVerdict={selected ? currentVerdictOf(state, selected) : undefined}
+      confirmed={selected ? Boolean(confirmedVerdictOf(state, selected.id)) : false}
+      onConfirm={setConfirmId}
+      onClose={() => setPanelOpen(false)}
+    />
+  );
+
   return (
     <>
       <PageHeader
@@ -96,14 +111,14 @@ export function CaseWorkspace({
         action={<KindBadge kind={item.kind} />}
       />
 
-      <div role="tablist" aria-label="검토 건 단계" className="mb-4 flex flex-wrap gap-1 border-b border-line">
+      <div role="tablist" aria-label="검토 건 단계" className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-line">
         {tabs.map(([key, label]) => (
           <button
             key={key}
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`h-11 border-b-2 px-4 text-[13px] ${
+            className={`h-11 shrink-0 border-b-2 px-4 text-[13px] ${
               tab === key ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-fg"
             }`}
           >
@@ -113,9 +128,9 @@ export function CaseWorkspace({
         <button
           onClick={() => setPanelOpen((open) => !open)}
           aria-pressed={panelOpen}
-          className="ml-auto h-11 px-3 text-[13px] text-muted hover:text-fg"
+          className="ml-auto h-11 shrink-0 px-3 text-[13px] text-muted hover:text-fg"
         >
-          {panelOpen ? "근거·챗봇 닫기" : "근거·챗봇 열기"}
+          {panelOpen ? "근거 닫기" : "근거 열기"}
         </button>
       </div>
 
@@ -151,19 +166,15 @@ export function CaseWorkspace({
               onBulk={() => setBulkOpen(true)}
               onReuse={(id, value) => dispatch({ type: "record_reuse", requirementId: id, reuse: value, at: stamp() })}
               onNotice={setNotice}
+              onReanalyze={reanalyze}
+              panel={panel}
             />
           )}
           {tab === "outputs" && <OutputsTab state={state} />}
           {tab === "log" && <HistoryTab state={state} onReopen={(req) => setReopenId(req.id)} />}
           {tab === "process" && <ProcessTab confirmed={confirmedCount} total={rows.length} />}
         </div>
-        {panelOpen && (
-          <EvidencePanel
-            requirement={selected}
-            currentVerdict={selected ? currentVerdictOf(state, selected) : undefined}
-            onClose={() => setPanelOpen(false)}
-          />
-        )}
+        {tab !== "matrix" && panel}
       </div>
 
       <ConfirmDialog requirement={find(confirmId)} onClose={() => setConfirmId(undefined)} onSubmit={confirmSingle} />

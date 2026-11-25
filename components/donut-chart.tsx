@@ -1,19 +1,21 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import type { VerdictCounts } from "@/lib/types";
 import { VERDICT_ORDER, totalOf } from "@/lib/mock-data";
 import { VERDICT_META } from "./verdict";
 
-const SIZE = 160;
-const STROKE = 22;
+const SIZE = 190;
+const STROKE = 24;
 const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-// 판정 4종 도넛. 색만으로 구분하지 않도록 옆 범례에 이름과 건수를 함께 적는다.
-export function DonutChart({ counts }: { counts: VerdictCounts }) {
+// 판정 4종 도넛. 색만으로 구분하지 않도록 옆 범례에 이름과 건수를 함께 적는다. 범례 줄을 누르면 그 판정이 있는 검토 건 목록으로 간다.
+export function DonutChart({ counts, linkable = true }: { counts: VerdictCounts; linkable?: boolean }) {
   const total = totalOf(counts);
   let offset = 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-6">
       <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
         <svg
           width={SIZE}
@@ -59,27 +61,46 @@ export function DonutChart({ counts }: { counts: VerdictCounts }) {
         </div>
       </div>
 
-      <ul className="min-w-44 flex-1 space-y-2">
+      <ul className="w-full space-y-1">
         {VERDICT_ORDER.map((key) => {
           const meta = VERDICT_META[key];
           const percent = total === 0 ? 0 : Math.round((counts[key] / total) * 100);
           return (
-            <li key={key} className="flex items-center justify-between gap-3">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium"
-                style={{ color: meta.fg, background: meta.bg }}
-              >
-                {meta.icon}
-                {meta.label}
-              </span>
-              <span className="num text-sm">
-                <strong className="font-semibold">{counts[key]}건</strong>
-                <span className="ml-2 text-muted">{percent}%</span>
-              </span>
+            <li key={key}>
+              <Row linkable={linkable} href={`/reviews?verdict=${key}`}>
+                <span className="flex items-center justify-between gap-3">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium"
+                    style={{ color: meta.fg, background: meta.bg }}
+                  >
+                    {meta.icon}
+                    {meta.label}
+                  </span>
+                  <span className="num text-sm">
+                    <strong className="text-lg font-semibold">{counts[key]}건</strong>
+                    <span className="ml-2 text-muted">{percent}%</span>
+                  </span>
+                </span>
+                <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
+                  <span className="block h-full rounded-full" style={{ width: `${percent}%`, background: meta.bar }} />
+                </span>
+              </Row>
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+// 관리자는 남의 검토 건 목록으로 갈 수 없으므로 링크 없이 줄만 보여 준다.
+function Row({ linkable, href, children }: { linkable: boolean; href: string; children: ReactNode }) {
+  const cls = "-mx-3 block rounded-lg px-3 py-2";
+  return linkable ? (
+    <Link href={href} className={`${cls} hover:bg-bg`}>
+      {children}
+    </Link>
+  ) : (
+    <div className={cls}>{children}</div>
   );
 }

@@ -7,7 +7,7 @@ export function ReasonChips({ reasons }: { reasons: Reason[] }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       {reasons.map((reason) => (
-        <span key={reason} className="rounded border border-line px-1.5 py-0.5 text-[11px] text-muted">
+        <span key={reason} className="whitespace-nowrap rounded border border-line px-1.5 py-0.5 text-[11px] text-muted">
           {REASON_LABEL[reason]}
         </span>
       ))}

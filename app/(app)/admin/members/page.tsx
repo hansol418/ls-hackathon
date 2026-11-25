@@ -1,6 +1,7 @@
+import { APP_NAME } from "@/lib/app-name";
 import { MembersView } from "@/components/members-view";
 
-export const metadata = { title: "구성원 · 요구↔시험 대조 도구" };
+export const metadata = { title: `구성원 · ${APP_NAME}` };
 
 export default function MembersPage() {
   return <MembersView />;

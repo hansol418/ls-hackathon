@@ -6,7 +6,7 @@ import { KindBadge, VerdictBar } from "./verdict";
 // 홈과 검토 건 목록이 같이 쓰는 표. 데이터가 없어도 표의 틀은 그대로 보인다.
 export function CaseTable({ cases }: { cases: ReviewCase[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className="overflow-x-auto card">
       <table className="w-full min-w-[720px] border-collapse text-[13px]">
         <thead>
           <tr className="border-b border-line text-left text-xs text-muted">
@@ -31,7 +31,7 @@ export function CaseTable({ cases }: { cases: ReviewCase[] }) {
             return (
               <tr key={item.id} className="border-b border-line last:border-b-0 hover:bg-accent-soft">
                 <td className="h-10 px-4">
-                  <Link href={`/cases/${item.id}`} className="font-medium text-accent hover:underline">
+                  <Link href={`/reviews/${item.id}`} className="font-medium text-accent hover:underline">
                     {item.title}
                   </Link>
                 </td>
