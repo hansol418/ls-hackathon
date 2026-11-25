@@ -72,7 +72,7 @@ function ReopenForm({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (n
     <form onSubmit={submit} className="space-y-4">
       <p className="text-sm text-muted">
         다시 열면 새 확정 이력이 생겨요. 이전 확정과 AI 원본은 지워지지 않아요. 다시 분석이 필요하면 새 문서를 올리고
-        &quot;다시 분석&quot;을 눌러 주세요.
+        &quot;다시 분석&quot;을 눌러 주세요(다시 분석하면 재사용 인정 값은 미입력으로 돌아가요).
       </p>
       <label className="block text-xs text-muted">
         다시 여는 이유 (필수)

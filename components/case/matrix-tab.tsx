@@ -87,7 +87,7 @@ export function MatrixTab({ state, kind, selectedId, onSelect, onConfirm, onBulk
           </button>
           <button
             type="button"
-            onClick={() => onNotice("다시 분석은 새 문서가 있을 때 새 실행을 만들어요(예시 화면에서는 동작하지 않아요).")}
+            onClick={() => onNotice("다시 분석은 새 문서가 있을 때 새 실행을 만들어요. 다시 분석하면 재사용 인정 값은 미입력으로 돌아가요(이전 값은 확정 이력에 남아요). 예시 화면에서는 동작하지 않아요.")}
             className="h-9 rounded-md border border-line px-3 text-[13px] hover:bg-bg"
           >
             다시 분석

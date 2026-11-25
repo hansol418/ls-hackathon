@@ -72,15 +72,15 @@ const LIFE = "Electrical life 50 A @800 VDC";
 
 export const mockCriteria: CriteriaRow[] = [
   relay("c1", INSULATION, "insulation_resistance", "MOhm", { min: 100, minInclusive: true }),
-  relay("c2", INSULATION, "voltage", "V", { value: 1000 }),
-  relay("c3", DIELECTRIC, "dielectric_voltage", "Vrms", { min: 3000, minInclusive: true }),
+  relay("c2", INSULATION, "applied_voltage", "V", { value: 1000 }),
+  relay("c3", DIELECTRIC, "applied_voltage", "Vrms", { min: 3000, minInclusive: true }),
   relay("c4", DIELECTRIC, "duration", "min", { min: 1, minInclusive: true }),
   relay("c5", DIELECTRIC, "leakage_current", "mA", { value: 10 }),
-  relay("c6", VIBRATION, "vibration_freq", "Hz", { min: 10, minInclusive: true, max: 1000, maxInclusive: true }),
-  relay("c7", VIBRATION, "vibration_accel", "g", { min: 1.0, minInclusive: true }),
+  relay("c6", VIBRATION, "frequency", "Hz", { min: 10, minInclusive: true, max: 1000, maxInclusive: true }),
+  relay("c7", VIBRATION, "acceleration", "g", { min: 1.0, minInclusive: true }),
   relay("c8", VIBRATION, "duration", "h", { min: 8, minInclusive: true }),
   relay("c9", LIFE, "current", "A", { value: 50 }),
-  relay("c10", LIFE, "voltage", "V", { value: 800 }),
+  relay("c10", LIFE, "supply_voltage", "V", { value: 800 }),
   relay("c11", LIFE, "operations", "count", { min: 3000, minInclusive: true }),
   relay("c12", "Ambient operating conditions", "temperature", "degC", { min: -40, minInclusive: true, max: 85, maxInclusive: true }),
 ];
