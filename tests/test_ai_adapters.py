@@ -276,14 +276,14 @@ def test_explainer_returns_explanation_with_conditions():
 
 # ---------------- 설정 ----------------
 def test_blank_env_values_fall_back_to_defaults(monkeypatch):
-    for name in ("ENGINE_AI_MODEL", "ENGINE_AI_EFFORT", "GEMINI_MODEL"):
+    for name in ("ENGINE_AI_EFFORT",):
         monkeypatch.setenv(name, "")
     assert ClaudeSettings.from_env() == ClaudeSettings(model="claude-opus-5-5", effort="medium")
     assert GeminiSettings.from_env() == GeminiSettings(model="gemini-3.8-flash")
 
 
-def test_env_values_override_defaults(monkeypatch):
+def test_models_are_fixed_even_if_env_says_otherwise(monkeypatch):
     monkeypatch.setenv("ENGINE_AI_MODEL", "claude-sonnet-5-5")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-x")
-    assert ClaudeSettings.from_env().model == "claude-sonnet-5-5"
-    assert GeminiSettings.from_env().model == "gemini-x"
+    assert ClaudeSettings.from_env().model == "claude-opus-5-5"
+    assert GeminiSettings.from_env().model == "gemini-3.8-flash"
