@@ -1,13 +1,13 @@
-# 판정 기준표 시드 v0.1 (`judgement_criteria`)
+# 판정 기준표 시드 v0.2 (`judgement_criteria`)
 
 > 작성 김정현 + Claude, 2026-11-25 · 한솔 요청(PR #13 리뷰 4번): 판정 기준표를 ERD `judgement_criteria` 칸에 맞춰 시드로 바로 넣을 수 있게
-> 상태: **v0.1 초안.** Spec에서 조건 키 목록이 확정되면 맞춰 고친다(새 `version_label`로 추가).
+> 상태: **v0.2** (11/25). 한솔 님 Spec 결정(Slack 17:38)대로 조건 키를 엔진 Spec 부록 A 이름으로 바꿨다. `version_label` = `v0.2-2026-11-25`. v0.1 파일은 지웠다(git 이력에 있음).
 
 ## 파일
 | 파일 | 용도 |
 |---|---|
-| `judgement_criteria_seed_v0.1.csv` | **DB에 넣는 시드.** ERD 칸 그대로(`id`, `created_at`은 DB가 만든다). 참·거짓은 `true`/`false`, 빈칸은 NULL |
-| `judgement_criteria_seed_v0.1.xlsx` | 사람이 검토하는 판. 시드 칸 + 1차 기준 ID·시험명(한)·메모, 요약 시트(부품군·근거 수준·조건 키별 행 수) |
+| `judgement_criteria_seed_v0.2.csv` | **DB에 넣는 시드.** ERD 칸 그대로(`id`, `created_at`은 DB가 만든다). 참·거짓은 `true`/`false`, 빈칸은 NULL |
+| `judgement_criteria_seed_v0.2.xlsx` | 사람이 검토하는 판. 시드 칸 + 1차 기준 ID·시험명(한)·메모, 요약 시트(부품군·근거 수준·조건 키별 행 수) |
 
 ## 한눈에
 - **130행** = 조건 하나에 한 행. 한 시험(예: 열충격 −40/+85 ℃, 100사이클)은 조건마다 행이 나뉜다(`temperature` 1행 + `cycles` 1행). 같은 시험은 `standard` + `clause`가 같다
@@ -26,11 +26,26 @@
 | 확인 수준 직접 확인·확인 / 검색 | `confirmed` / `researched` |
 | 에어컨 클러치 코일 평가기준 값(6행: E-V08, E-V09, E-I02, K-T07, K-T09, M-V03) | **뺐다.** 시연 부품(EV 릴레이·와이퍼)이 아니다. 1차 엑셀에는 그대로 있다 |
 
-## 한솔 님이 Spec에서 정해 주실 것
-1. **`part_family = 'common'`**: 부품과 무관한 규격 값(ISO 16750 코드 등)에 쓰려고 넣었다. 엔진은 `part_family IN (<부품>, 'common')`으로 조회하면 된다. ERD 예시(`ev_relay or wiper_motor`)에 없는 값이라 허용 여부를 정해 주세요
-2. **새 조건 키:** 정답셋 모양 4.1 목록 밖의 키를 썼다. `contact_voltage_drop`, `operate_time`, `release_time`, `dielectric_voltage`, `leakage_current`, `shock_accel`, `pulse_duration`, `axes_count`, `operations`, `field_strength`, `transient_emission_voltage`. Spec의 조건 키 목록에 넣을지 정해 주세요
-3. **`dielectric_voltage`의 단위 `Vrms`:** 교류 실효값이다. 직류(VDC) 시험과 자동 변환하지 않는다(확인 필요: 단위 변환 불가로 넘김). 샘플의 확인 필요 갭이 이 경우다
-4. **`axes_count`:** 진동 축(X·Y·Z)은 숫자 칸에 목록을 담을 수 없어 개수(3)로 넣었다. 축 이름은 메모에 있다. 빠진 축을 짚는 판정은 `missing_items`로 한다
+## v0.1 → v0.2 바뀐 키 (11/25 Spec 결정)
+| v0.1 | v0.2 (엔진 이름) | 행 수 |
+|---|---|---|
+| `vibration_accel`, `shock_accel` | `acceleration` | 11 |
+| `vibration_freq` | `frequency` | 4 |
+| `dielectric_voltage` | `applied_voltage` (단위 `Vrms`로 교류 구분) | 2 |
+| `voltage` (공급 범위, 정격 전압, 전기 수명·차단의 부하 전압, 시험 전압 UA·UB) | `supply_voltage` | 15 |
+| `voltage` (절연 측정 전압, 장시간 과전압, 점프 스타트, 역극성) | `applied_voltage` | 5 |
+
+- 값·근거·행 수(130)는 그대로다. 키 이름만 바뀌었다
+- 그대로 둔 키: `cycles`(온도 사이클 등 반복 사이클), `operations`(개폐 횟수)는 이미 나뉘어 있었다. `standard`는 `{id, edition, code}` 채택(A4)
+
+## Spec 결정 (한솔 11/25 17:38)
+1. **`part_family = 'common'`**: 동의. 엔진 1차는 기준표를 쓰지 않고 2차에 `IN (<부품>, 'common')`으로 연결
+2. **엔진에 없던 키**(`humidity`, `coil_voltage`, `pickup_voltage`, `contact_voltage_drop`, `operate_time`, `release_time`, `ip_code`, `chemicals`, `operating_mode`)는 이 이름 그대로 엔진 부록 A에 추가
+3. **단위:** 영문 코드(`degC`, `MOhm`, `m_s2`, `pctRH`, `count`, `g`)와 기호(℃, MΩ, G)를 엔진이 모두 받는다. 교류 `Vrms` ↔ 직류는 바꾸지 않는다(확인 필요: 단위 변환 불가)
+
+## 아직 확인할 것
+- 한솔 님 목록에 없던 키: `axes_count`(진동 축 수), `transient_emission_voltage`, `noise`, `sample_size`, `insulation_resistance`. 부록 A에 있는지 확인 필요
+- 진동 축: 정답셋(개발용 세트)은 목록 `axes: ["X","Y","Z"]`, 시드는 숫자 칸에 목록을 못 담아 `axes_count: 3`. ERD `value`가 숫자 칸이라 이렇게 뒀다. 엔진이 축 이름 목록을 기준표에서 읽어야 하면 칸 모양을 정해야 한다
 
 ## 정답셋과의 관계
 - 이 표는 **엔진이 조회하는 기준값**이다. 정답 라벨은 이 표로 자동 계산하지 않고 판정 기준서(라벨링 지침서)로 사람이 붙인다(순환 검증 방지). 같은 공개 출처를 쓰는 것은 괜찮다
