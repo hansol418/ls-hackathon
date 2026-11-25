@@ -5,12 +5,14 @@ extract(문서 → 요구·시험 항목) → match(짝) → judge(판정, AI �
 """
 
 from dataclasses import asdict
+from typing import Literal
 from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel
 
 from engine.adapters import analysis_json as out
 from engine.adapters.ai_factory import build_asker, build_test_cache, cache_tag
@@ -22,6 +24,7 @@ from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
 from engine.adapters.excel_outputs import outputs_to_xlsx
+from engine.adapters.chat_factory import build_chat_deps
 from engine.adapters.save_factory import StoreSettingsMissing, build_output_deps, build_save_deps
 from engine.domain.codes import RULE_VERSION
 from engine.usecases.analyze import AnalysisFailed, VerdictRecord, explain_records, match_items
@@ -30,6 +33,7 @@ from engine.usecases.judge_only import InvalidJudgeInput, judge_extracted
 from engine.usecases.case_ports import AnalysisExists, AuthRequired, CaseNotFound, DocumentsInvalid, StoreFailed
 from engine.usecases.ports import EnginePorts
 from engine.usecases.case_outputs import NoAnalysisYet, OutputDeps, case_outputs
+from engine.usecases.chat import ChatDeps, ChatLimitReached, ChatTurn, EmptyQuestion, ask
 from engine.usecases.save_analysis import SaveDeps, analyze_and_save
 
 # 경로에 /api/py 접두어를 붙이는 이유: Vercel에서 rewrite된 요청이 원래 경로를 그대로 가지고 들어오고,
@@ -108,6 +112,16 @@ def _no_analysis(_: Request, error: NoAnalysisYet) -> JSONResponse:
     return _error(409, "NO_ANALYSIS", "case_id", ("성공한 분석이 없어 결과물을 만들 판정이 없습니다", "먼저 분석을 실행해 주세요."))
 
 
+@app.exception_handler(ChatLimitReached)
+def _chat_limit(_: Request, error: ChatLimitReached) -> JSONResponse:
+    return _error(429, "CHAT_LIMIT", "오늘 질문 수", (str(error), "내일 다시 물어 주세요."))
+
+
+@app.exception_handler(EmptyQuestion)
+def _empty_question(_: Request, error: EmptyQuestion) -> JSONResponse:
+    return _error(400, "INPUT_INVALID", "body.question", (str(error), "질문을 적어 다시 보내 주세요."))
+
+
 def engine_ports() -> tuple[EnginePorts, FallbackAsker]:
     """요청마다 AI 호출기를 만든다. 로컬은 .env를 읽고, 배포는 Vercel 환경변수를 쓴다. 시험에서는 가짜로 바꿔 끼운다."""
     load_dotenv(ROOT / ".env")
@@ -129,6 +143,12 @@ def output_deps() -> OutputDeps:
     """결과물 부품(Supabase만). 시험에서는 가짜로 바꿔 끼운다."""
     load_dotenv(ROOT / ".env")
     return build_output_deps()
+
+
+def chat_deps() -> ChatDeps:
+    """챗봇 부품(Claude + Supabase). 시험에서는 가짜로 바꿔 끼운다."""
+    load_dotenv(ROOT / ".env")
+    return build_chat_deps()
 
 
 @app.get("/api/py/health")
@@ -237,6 +257,25 @@ def case_outputs_xlsx(case_id: str, authorization: str | None = Header(default=N
     name = quote(f"{outputs.title}-결과물.xlsx")
     return Response(outputs_to_xlsx(outputs), media_type=_XLSX,
                     headers={"Content-Disposition": f"attachment; filename=\"outputs.xlsx\"; filename*=UTF-8''{name}"})
+
+
+class ChatTurnIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    question: str
+    history: list[ChatTurnIn] = []
+
+
+@app.post("/api/py/cases/{case_id}/chat")
+def case_chat(case_id: str, body: ChatRequest, authorization: str | None = Header(default=None),
+              deps: ChatDeps = Depends(chat_deps)) -> JSONResponse:
+    """업무 위키 챗봇(LangGraph ReAct, Spec-chatbot). 판정을 바꾸지 못하고 근거와 함께 답한다(IA CHAT-01)."""
+    history = [ChatTurn(turn.role, turn.content) for turn in body.history]
+    result = ask(case_id, _bearer(authorization), body.question, history, deps)
+    return JSONResponse({"answer": result.answer, "sources": result.sources, "steps": result.steps})
 
 
 def _bearer(authorization: str | None) -> str | None:
