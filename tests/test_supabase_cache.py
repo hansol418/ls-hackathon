@@ -94,3 +94,11 @@ def test_factory_falls_back_to_file_cache_when_a_setting_is_missing(monkeypatch,
     monkeypatch.setenv(missing, "")
     monkeypatch.setenv("ENGINE_CACHE_DIR", str(tmp_path))
     assert isinstance(build_test_cache(), FileTestItemCache)
+
+
+def test_factory_strips_pasted_whitespace_from_supabase_settings(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", " https://proj.supabase.co\n")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", f"{SECRET}\n")
+    cache = build_test_cache()
+    assert cache.endpoint == "https://proj.supabase.co/rest/v1/test_item_extractions"
+    assert cache.rest._secret == SECRET

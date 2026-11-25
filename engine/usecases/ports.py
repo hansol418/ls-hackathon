@@ -103,6 +103,14 @@ class TestItemCache(Protocol):
     def put(self, key: str, items: Sequence[ExtractedTestItem]) -> None: ...
 
 
+class ProviderLog(Protocol):
+    """AI 제공사 사용 기록. 나눠 부른 한 단계 안에서 제공사가 섞였는지만 묻는다(엔진 속도 2차 FR-113)."""
+
+    def mark(self) -> int: ...
+
+    def mixed_since(self, mark: int) -> bool: ...
+
+
 @dataclass(frozen=True)
 class EnginePorts:
     reader: DocumentReader
@@ -111,3 +119,4 @@ class EnginePorts:
     explainer: Explainer
     test_cache: TestItemCache | None = None
     cache_tag: str = ""  # AI 제공사·모델·지시문 버전. 바뀌면 저장된 결과를 쓰지 않는다
+    providers: ProviderLog | None = None

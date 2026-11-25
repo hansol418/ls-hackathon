@@ -17,8 +17,12 @@ from engine.adapters.test_item_cache import FileTestItemCache
 
 
 def build_asker() -> FallbackAsker:
-    """Claude 설정(.env)이 없으면 SettingMissing. Gemini 설정이 없으면 대체 없이 Claude만 쓴다."""
-    claude = ClaudeAsker(anthropic.Anthropic(), ClaudeSettings.from_env())
+    """Claude 설정(.env)이 없으면 SettingMissing. Gemini 설정이 없으면 대체 없이 Claude만 쓴다.
+
+    키는 required_env로 앞뒤 공백을 지워 넘긴다. 배포 환경변수에 붙여 넣다 줄바꿈이 들어가면 HTTP 머리글에 넣을 수 없어
+    Claude가 '연결 실패'로 끝났다(2026-11-25 배포 실측)."""
+    anthropic_key = required_env("ANTHROPIC_API_KEY", "sk-ant-...")
+    claude = ClaudeAsker(anthropic.Anthropic(api_key=anthropic_key), ClaudeSettings.from_env())
     try:
         gemini = GeminiAsker(genai.Client(api_key=required_env("GEMINI_API_KEY", "...")), GeminiSettings.from_env())
     except SettingMissing:
@@ -40,7 +44,8 @@ def default_cache_dir() -> Path:
 
 def build_test_cache() -> SupabaseTestItemCache | FileTestItemCache:
     """SUPABASE_URL과 SUPABASE_SECRET_KEY가 둘 다 있으면 Supabase(배포·팀 공용), 아니면 파일(로컬)."""
-    url, secret = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SECRET_KEY", "")
+    url = os.environ.get("SUPABASE_URL", "").strip()
+    secret = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
     if url and secret:
         return SupabaseTestItemCache(url, secret)
     return FileTestItemCache(default_cache_dir())

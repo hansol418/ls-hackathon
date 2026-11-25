@@ -7,7 +7,7 @@ import base64
 import binascii
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from engine.usecases.analyze import AnalysisRequest
 from engine.usecases.ports import DocumentInput
@@ -44,3 +44,23 @@ class ExtractRequest(BaseModel):
             requirement_document=self.requirement_document.to_domain("body.requirement_document"),
             test_documents=tuple(d.to_domain(f"body.test_documents.{i}") for i, d in enumerate(self.test_documents)),
         )
+
+
+class RequirementsExtractRequest(BaseModel):
+    """요구 문서만 읽기(엔진 속도 2차 FR-110). 화면은 시험 문서 읽기와 동시에 보내 요구사항 목록을 먼저 띄운다."""
+
+    case_kind: Literal["same_project", "carry_over"]
+    requirement_document: DocumentIn
+
+    def to_domain(self) -> DocumentInput:
+        return self.requirement_document.to_domain("body.requirement_document")
+
+
+class TestsExtractRequest(BaseModel):
+    """시험 문서만 읽기(FR-111). 시험 문서가 하나도 없으면 읽을 것이 없으니 400으로 알린다."""
+
+    case_kind: Literal["same_project", "carry_over"]
+    test_documents: list[DocumentIn] = Field(min_length=1)
+
+    def to_domain(self) -> tuple[DocumentInput, ...]:
+        return tuple(d.to_domain(f"body.test_documents.{i}") for i, d in enumerate(self.test_documents))

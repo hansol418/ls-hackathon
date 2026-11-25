@@ -181,6 +181,35 @@ def test_fallback_without_secondary_reports_credential_failure():
         FallbackAsker(ScriptedAsker("claude:x", [AiCredentialFailed("401")]), None)(PROMPT, SCHEMA)
 
 
+def test_fallback_reports_mixed_providers_since_a_mark():
+    """나눠 부르던 단계 안에서 키가 만료돼 제공사가 바뀐 경우(엔진 속도 2차 FR-113)."""
+    primary = ScriptedAsker("claude:x", [{"n": 1}, AiCredentialFailed("401")])
+    asker = FallbackAsker(primary, ScriptedAsker("gemini:y", [{"n": 2}, {"n": 3}]))
+    mark = asker.mark()
+    asker(PROMPT, SCHEMA)
+    assert not asker.mixed_since(mark)
+    asker(PROMPT, SCHEMA)
+    assert asker.mixed_since(mark)
+    rerun = asker.mark()
+    asker(PROMPT, SCHEMA)
+    assert not asker.mixed_since(rerun)
+
+
+def test_fallback_records_each_provider_once_under_concurrent_calls():
+    from concurrent.futures import ThreadPoolExecutor
+
+    class Echo:
+        label = "claude:x"
+
+        def __call__(self, prompt, schema):
+            return {"n": 1}
+
+    asker = FallbackAsker(Echo(), None)
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(lambda _: asker(PROMPT, SCHEMA), range(200)))
+    assert asker.providers_used() == ("claude:x",)
+
+
 # ---------------- 조건 뽑기·짝짓기·설명 ----------------
 REQ_CHUNK = TextChunk(SourceLocation("D-REQ-A", section="4.1"), "4.1 The relay shall withstand 30 temperature cycles between -40 °C and +85 °C.")
 TEST_CHUNK = TextChunk(SourceLocation("D-DVPR-A", sheet="DVP&R", row=8), "DV-02 | 온도사이클시험 | -40 ℃ ↔ +85 ℃, 15사이클 | 합")

@@ -11,7 +11,21 @@
     "section": "3.1",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "온도 -40 ℃, 24 h, 시험 후 절연·동작 확인"
+   "conditions_summary_ko": "온도 -40 ℃, 24 h, 시험 후 절연·동작 확인",
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": -40,
+     "unit": "degC"
+    },
+    {
+     "key": "duration",
+     "min": 24,
+     "max": 24,
+     "unit": "h"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_ENV_020",
@@ -23,7 +37,21 @@
     "section": "3.2",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "-40 ↔ +85 ℃, 30사이클"
+   "conditions_summary_ko": "-40 ↔ +85 ℃, 30사이클",
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "cycles",
+     "min": 30,
+     "max": 30,
+     "unit": "count"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_ELE_010",
@@ -35,7 +63,20 @@
     "section": "3.3",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "절연저항 ≥100 MΩ @1,000 VDC (HV-LV, HV-HV)"
+   "conditions_summary_ko": "절연저항 ≥100 MΩ @1,000 VDC (HV-LV, HV-HV)",
+   "conditions": [
+    {
+     "key": "insulation_resistance",
+     "min": 100,
+     "unit": "MOhm"
+    },
+    {
+     "key": "applied_voltage",
+     "min": 1000,
+     "max": 1000,
+     "unit": "V"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_ELE_020",
@@ -47,7 +88,26 @@
     "section": "3.4",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "내전압 3,000 Vrms, 1분, 누설 ≤10 mA"
+   "conditions_summary_ko": "내전압 3,000 Vrms, 1분, 누설 ≤10 mA",
+   "conditions": [
+    {
+     "key": "applied_voltage",
+     "min": 3000,
+     "max": 3000,
+     "unit": "Vrms"
+    },
+    {
+     "key": "duration",
+     "min": 1,
+     "max": 1,
+     "unit": "min"
+    },
+    {
+     "key": "leakage_current",
+     "max": 10,
+     "unit": "mA"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_MECH_010",
@@ -59,7 +119,35 @@
     "section": "3.5",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "진동(기능) 10~1,000 Hz 1.0 G, X·Y·Z 각 8 h"
+   "conditions_summary_ko": "진동(기능) 10~1,000 Hz 1.0 G, X·Y·Z 각 8 h",
+   "conditions": [
+    {
+     "key": "frequency",
+     "min": 10,
+     "max": 1000,
+     "unit": "Hz"
+    },
+    {
+     "key": "acceleration",
+     "min": 1.0,
+     "max": 1.0,
+     "unit": "g"
+    },
+    {
+     "key": "duration",
+     "min": 8,
+     "max": 8,
+     "unit": "h"
+    },
+    {
+     "key": "axes",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ]
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_MECH_020",
@@ -71,7 +159,35 @@
     "section": "3.6",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "진동(내구) 10~200 Hz(10 Hz 계단) 4.5 G, X·Y·Z 각 4 h + 시험 후 재측정"
+   "conditions_summary_ko": "진동(내구) 10~200 Hz(10 Hz 계단) 4.5 G, X·Y·Z 각 4 h + 시험 후 재측정",
+   "conditions": [
+    {
+     "key": "frequency",
+     "min": 10,
+     "max": 200,
+     "unit": "Hz"
+    },
+    {
+     "key": "acceleration",
+     "min": 4.5,
+     "max": 4.5,
+     "unit": "g"
+    },
+    {
+     "key": "duration",
+     "min": 4,
+     "max": 4,
+     "unit": "h"
+    },
+    {
+     "key": "axes",
+     "items": [
+      "X",
+      "Y",
+      "Z"
+     ]
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_MECH_030",
@@ -83,7 +199,37 @@
     "section": "3.7",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "충격 기능 20 G 11 ms / 파괴 50 G 9 ms"
+   "conditions_summary_ko": "충격 기능 20 G 11 ms / 파괴 50 G 9 ms",
+   "conditions": [
+    {
+     "key": "acceleration",
+     "min": 196,
+     "max": 196,
+     "unit": "m_s2",
+     "group": "functional"
+    },
+    {
+     "key": "pulse_duration",
+     "min": 11,
+     "max": 11,
+     "unit": "ms",
+     "group": "functional"
+    },
+    {
+     "key": "acceleration",
+     "min": 490,
+     "max": 490,
+     "unit": "m_s2",
+     "group": "destructive"
+    },
+    {
+     "key": "pulse_duration",
+     "min": 9,
+     "max": 9,
+     "unit": "ms",
+     "group": "destructive"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_LIFE_010",
@@ -95,7 +241,15 @@
     "section": "3.8",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "기계적 수명 ≥200,000회"
+   "conditions_summary_ko": "기계적 수명 ≥200,000회",
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 200000,
+     "max": 200000,
+     "unit": "count"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_LIFE_020",
@@ -107,7 +261,33 @@
     "section": "3.9",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "전기적 수명 50 A @800 VDC 3,000회, 시료 3개 고장 0"
+   "conditions_summary_ko": "전기적 수명 50 A @800 VDC 3,000회, 시료 3개 고장 0",
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 3000,
+     "max": 3000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "min": 50,
+     "max": 50,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "min": 800,
+     "max": 800,
+     "unit": "V"
+    },
+    {
+     "key": "sample_size",
+     "min": 3,
+     "max": 3,
+     "unit": "count"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_ELE_030",
@@ -119,7 +299,31 @@
     "section": "3.10",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "차단 1,000 A @450 VDC 1회, 검증 방법: 시험"
+   "conditions_summary_ko": "차단 1,000 A @450 VDC 1회, 검증 방법: 시험",
+   "conditions": [
+    {
+     "key": "current",
+     "min": 1000,
+     "max": 1000,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "min": 450,
+     "max": 450,
+     "unit": "V"
+    },
+    {
+     "key": "operations",
+     "min": 1,
+     "max": 1,
+     "unit": "count"
+    },
+    {
+     "key": "verification_method",
+     "value": "test"
+    }
+   ]
   },
   {
    "requirement_id": "REQ_A_ELE_040",
@@ -131,7 +335,142 @@
     "section": "3.11",
     "version": "Rev.B"
    },
-   "conditions_summary_ko": "단시간 통전 225 A, 2분 (35 mm², 주위 85 ℃, 온도상승 65 K 이하)"
+   "conditions_summary_ko": "단시간 통전 225 A, 2분 (35 mm², 주위 85 ℃, 온도상승 65 K 이하)",
+   "conditions": [
+    {
+     "key": "current",
+     "min": 225,
+     "max": 225,
+     "unit": "A"
+    },
+    {
+     "key": "duration",
+     "min": 2,
+     "max": 2,
+     "unit": "min"
+    },
+    {
+     "key": "temperature",
+     "min": 85,
+     "max": 85,
+     "unit": "degC"
+    }
+   ]
+  },
+  {
+   "requirement_id": "REQ_A_ENV_030",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand high-temperature storage at +85 °C for 48 h.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001",
+    "section": "3.12",
+    "version": "Rev.B"
+   },
+   "conditions_summary_ko": "온도 +85 ℃, 48 h",
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": 85,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "duration",
+     "min": 48,
+     "max": 48,
+     "unit": "h"
+    }
+   ]
+  },
+  {
+   "requirement_id": "REQ_A_LIFE_030",
+   "category": "electrical",
+   "text_original": "Electrical life shall be at least 5,000 operations at 20 A, 600 V DC (resistive load).",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001",
+    "section": "3.13",
+    "version": "Rev.B"
+   },
+   "conditions_summary_ko": "저항 부하 20 A, 600 V DC, 5,000회",
+   "conditions": [
+    {
+     "key": "operations",
+     "min": 5000,
+     "max": 5000,
+     "unit": "count"
+    },
+    {
+     "key": "current",
+     "min": 20,
+     "max": 20,
+     "unit": "A"
+    },
+    {
+     "key": "supply_voltage",
+     "min": 600,
+     "max": 600,
+     "unit": "V"
+    }
+   ]
+  },
+  {
+   "requirement_id": "REQ_A_ELE_050",
+   "category": "electrical",
+   "text_original": "The relay shall withstand 2,500 Vrms for 1 min between coil and contacts with a leakage current of 1 mA or less.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001",
+    "section": "3.14",
+    "version": "Rev.B"
+   },
+   "conditions_summary_ko": "코일-접점 간 2,500 Vrms 1분, 누설전류 1 mA 이하",
+   "conditions": [
+    {
+     "key": "applied_voltage",
+     "min": 2500,
+     "max": 2500,
+     "unit": "Vrms"
+    },
+    {
+     "key": "duration",
+     "min": 1,
+     "max": 1,
+     "unit": "min"
+    },
+    {
+     "key": "leakage_current",
+     "max": 1,
+     "unit": "mA"
+    }
+   ]
+  },
+  {
+   "requirement_id": "REQ_A_ENV_040",
+   "category": "durability_env",
+   "text_original": "The relay shall withstand 100 thermal shock cycles between -40 °C and +85 °C.",
+   "language": "en",
+   "source": {
+    "document_id": "CTS-A-0001",
+    "section": "3.15",
+    "version": "Rev.B"
+   },
+   "conditions_summary_ko": "열충격 -40 ↔ +85 ℃, 100사이클",
+   "conditions": [
+    {
+     "key": "temperature",
+     "min": -40,
+     "max": 85,
+     "unit": "degC"
+    },
+    {
+     "key": "cycles",
+     "min": 100,
+     "max": 100,
+     "unit": "count"
+    }
+   ]
   }
  ]
 }
