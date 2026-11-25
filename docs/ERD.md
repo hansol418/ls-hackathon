@@ -1,5 +1,5 @@
 # ERD: 요구↔시험 대조 도구
-> 상태: **설계안(PRD 전 초안)** · 작성 이한솔 + Claude(2026-11-25, 원준 리뷰 반영) · 용어는 [GLOSSARY.md](../GLOSSARY.md)를 따른다
+> 상태: **적용됨**(Supabase `ls-hackathon`, 2026-11-25, 마이그레이션 0001~0005) · 작성 이한솔 + Claude(2026-11-25, 원준 리뷰 반영) · 용어는 [GLOSSARY.md](../GLOSSARY.md)를 따른다
 > DB: Supabase(Postgres). PRD가 아직 없어 F번호 대신 [문제정의.md](문제정의.md)의 결과물·판정 원칙과 [판정결과-모양.md](판정결과-모양.md)를 근거로 쓴다. PRD가 나오면 F번호로 바꾼다.
 
 ## 1. ER 다이어그램
@@ -136,6 +136,11 @@ erDiagram
         uuid confirmed_by FK
         timestamptz confirmed_at
     }
+    test_item_extractions {
+        text cache_key PK "sha256 + AI label + prompt version"
+        jsonb items
+        timestamptz created_at
+    }
 ```
 
 ## 2. 개체 설명
@@ -151,6 +156,7 @@ erDiagram
 | matches | 요구사항 ↔ 시험 항목 짝(② 짝짓기) | 판정결과-모양 4절 | 아니요 |
 | verdicts | AI·규칙이 낸 판정 원본(③ 판정·이유) | 판정결과-모양 5절, "AI 원본은 지우지 않는다" | 아니요 |
 | confirmations | 확정 이력(판정 확정, 재사용 인정, 다시 검토 열기) | 판정결과-모양 6절, adoption D1·D3 | 아니요. 추가만 한다 |
+| test_item_extractions | 성적서 추출 저장소: 같은 성적서(파일 지문)·같은 AI 설정이면 저장한 시험 항목을 다시 쓴다. 다른 테이블과 관계 없음(검토 건과 무관한 엔진 내부 저장소) | 2026-11-25 속도 결정 ①, "성적서는 오래 가지고 있어야"(한솔) | 서버만. 열쇠가 같으면 덮어쓴다 |
 
 ## 3. 키와 관계
 - 모든 기본 키는 `uuid`(`gen_random_uuid()`). 사람이 읽는 번호(`req_code`, `test_code`)는 검토 건 안에서만 유일하다.
@@ -200,12 +206,15 @@ erDiagram
 | requirements | 검토 건 owner | 서버(`ai`) / 검토 건 owner(`manual`, `created_by = auth.uid()`) | 검토 건 owner는 **제외 표시만**(`excluded_at`, `excluded_by`) | 없음 |
 | test_items, analysis_runs, matches, verdicts | 검토 건 owner | **서버만**(secret 키) | 서버만 | 서버만 |
 | confirmations | 검토 건 owner | 검토 건 owner, `confirmed_by = auth.uid()` | **없음** | **없음** |
+| test_item_extractions | **서버만** | 서버만 | 서버만 | 서버만 |
 
 - "검토 건 owner" 검사는 `exists (select 1 from review_cases c where c.id = <case_id> and c.owner_id = auth.uid())`로 쓴다.
 - RLS는 열 단위로 막지 못하므로 "제외 표시만", "제목만", "이름만" 같은 열 제한은 **update 전 트리거**로 검사한다.
 - 관리자 판별은 `profiles.role = 'admin' and is_active`. **관리자는 시스템 관리자**(구성원 초대·역할 변경·비활성화)이며 의사결정권자가 아니다. 관리자도 **남의 검토 건·문서·판정·확정 이력은 볼 수 없다**(2026-11-25 D-1 결정, 의논 기록 17번 "내 데이터만 보기"). 의사결정권자(임원)의 전체 현황 읽기 역할은 다음 단계에서 정한다. 초대 상태·역할 변경 이력은 원준의 IA PR과 함께 맞춘다.
 - 뷰를 만들면 `security_invoker = true`로 둔다.
-- 서비스(secret) 키는 서버 환경변수에만 둔다(how-we-build 8장).
+- 서비스(secret) 키는 서버 환경변수에만 둔다(how-we-build 8장). 엔진은 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`로 받고 키는 `apikey` 머리글에만 넣는다.
+- `test_item_extractions`는 RLS를 켜고 정책을 두지 않는다. 로그인 사용자·익명 키로는 못 보고 secret 키만 통과한다(보안 점검의 "정책 없음" 안내는 의도한 것).
+- 정책이 쓰는 판별 함수(`is_admin`, `owns_case`)는 API에 노출되지 않는 `private` 스키마에 두고 로그인 사용자만 실행한다. 트리거 함수는 모두에게서 실행 권한을 거둔다(0005, 보안 점검 0028·0029 반영).
 
 ## 6. 계산 값 (저장하지 않음)
 - **현재 판정:** 요구사항마다 확정 값이 있으면 그 값, 없으면(또는 다시 연 뒤 새 확정 전이면) 가장 최근 실행의 AI 판정.
@@ -219,14 +228,16 @@ erDiagram
 | `eval/` 개발용 정답셋 | DB에 넣지 않음 | 채점 코드가 파일로 읽어 엔진 출력(requirements `ai`, matches, verdicts)과 비교 |
 | 시험용 정답셋 | DB에 넣지 않음 | 정현이 따로 보관. 엔진 담당이 보지 않는다 |
 
-## 8. 마이그레이션 계획 (적용은 승인 후)
+## 8. 마이그레이션 계획 (2026-11-25 적용함)
 | 순서 | 파일 | 내용 | 되돌리기 |
 |---|---|---|---|
 | 1 | `supabase/migrations/0001_profiles_cases_documents.sql` | profiles, review_cases, documents + RLS, 열 제한 트리거 | 세 테이블 drop |
 | 2 | `supabase/migrations/0002_extraction.sql` | requirements, test_items, analysis_runs, judgement_criteria + RLS, 제외 표시 트리거 | 네 테이블 drop |
 | 3 | `supabase/migrations/0003_judgement.sql` | matches, verdicts, confirmations + RLS, 확정 이력 트리거, `case_progress` 뷰, 인덱스 | 뷰와 세 테이블 drop |
+| 4 | `supabase/migrations/0004_test_item_extractions.sql` | 성적서 추출 저장소(서버 전용) | 테이블 drop |
+| 5 | `supabase/migrations/0005_lock_function_rpc.sql` | 함수 실행 권한 정리, 판별 함수를 `private` 스키마로 | 함수를 `public`으로 되돌리고 권한 다시 부여 |
 
-- 브랜치 DB나 개발용 프로젝트에서 먼저 돌려 보고, 실제 프로젝트 적용은 따로 묻는다.
+- 새 프로젝트(빈 DB)라 바로 적용했다(한솔 승인). 적용 뒤 되돌리는 트랜잭션 안에서 가짜 사용자 둘로 접근 규칙 12개를 확인했다: 남의 검토 건·판정 0건, 캐시는 로그인 사용자에게 0건, 확정 전 재사용 인정·연구원 판정 쓰기·요구사항 원문 수정은 막힘, `case_progress`는 확정 전 1/0/1 → 확정 후 1/1/0.
 
 ## 9. 설계 메모와 한계
 - **조건을 `jsonb`로 둔 이유:** 조건 키가 부품·규격마다 달라 열로 고정하기 어렵다. 규칙 엔진은 파이썬에서 JSON을 읽어 비교하고, DB에서 조건으로 검색할 일은 적다. 대안은 `conditions` 테이블(요구사항·시험 항목 공용)이며, 조건 검색이 필요해지면 바꾼다.
@@ -240,6 +251,7 @@ erDiagram
 ## 10. 변경 이력과 열린 질문
 - 2026-11-25 초안
 - 2026-11-25 원준 리뷰(PR #6) 반영: 요구사항 연구원 편집(`origin`, `supersedes_id`, 제외 표시), 확정 이력 종류·확정 이유·빠진 조건 칸, 확정 판정 3종, 빠진 범위 경계 표기, 근거 강조 구간, 계산 값(상태·도넛), `profiles.is_active`와 관리자 최소 권한, (가) 검토 건 재사용 인정 차단, 기존 시험 결과는 검토 건마다 올림
+- 2026-11-25 Supabase 적용: 성적서 추출 저장소(`test_item_extractions`) 추가, 함수 권한 정리(0005), 상태를 적용됨으로
 - 2026-11-25 D 결정 반영: 판정 기준표 테이블(`judgement_criteria`, 로그인 사용자 공용 읽기·서버 시드), 관리자는 구성원 관리만(남의 검토 건 못 봄), 일괄 확정 제외 이유(`verdicts.bulk_exclude_reasons`), 다시 분석은 연구원이 눌러 새 실행
 - 열린 질문
   - 의사결정권자(임원) 읽기 역할을 언제 넣을지
