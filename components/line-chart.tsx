@@ -6,7 +6,9 @@ import type { WeeklyConfirmed } from "@/lib/types";
 // 부드러운 곡선 + 연한 면 + 가장 높은 지점의 말풍선(레퍼런스 "Market Value Trends" 모양). 그래프 라이브러리 없이 SVG로 그린다.
 const PAD = { left: 34, right: 16, top: 38, bottom: 30 };
 
-function smoothPath(points: Array<[number, number]>): string {
+// 곡선이 데이터 사이에서 0 아래로 꺼지거나 위로 튀지 않게 제어점의 높이를 그래프 안쪽으로 묶는다.
+function smoothPath(points: Array<[number, number]>, minY: number, maxY: number): string {
+  const clampY = (y: number) => Math.min(Math.max(y, minY), maxY);
   if (points.length < 2) return "";
   let d = `M ${points[0][0]} ${points[0][1]}`;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -15,9 +17,9 @@ function smoothPath(points: Array<[number, number]>): string {
     const p2 = points[i + 1];
     const p3 = points[i + 2] ?? p2;
     const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c1y = clampY(p1[1] + (p2[1] - p0[1]) / 6);
     const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    const c2y = clampY(p2[1] - (p3[1] - p1[1]) / 6);
     d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2[0]} ${p2[1]}`;
   }
   return d;
@@ -48,7 +50,7 @@ export function LineChart({ weeks }: { weeks: WeeklyConfirmed[] }) {
     PAD.left + (data.length === 1 ? innerW / 2 : (index / (data.length - 1)) * innerW),
     PAD.top + innerH - (item.confirmed / top) * innerH,
   ]);
-  const line = smoothPath(points);
+  const line = smoothPath(points, PAD.top, PAD.top + innerH);
   const area = points.length > 1 ? `${line} L ${points[points.length - 1][0]} ${PAD.top + innerH} L ${points[0][0]} ${PAD.top + innerH} Z` : "";
   const peakIndex = data.reduce((best, item, index) => (item.confirmed > data[best].confirmed ? index : best), 0);
   const peak = points[peakIndex];
