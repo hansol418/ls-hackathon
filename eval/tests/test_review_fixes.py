@@ -89,10 +89,11 @@ def test_dev_gold_links_with_xlsx_baseline():
     from eval.xlsx_reader import load_requirements_xlsx, load_test_rows_xlsx
 
     case_dir = Path(__file__).resolve().parents[1] / "dev" / "C-DEV-01"
-    xlsx = sorted(case_dir.glob("*.xlsx"))[0]
+    # 11/25 요구 문서와 시험 문서를 파일로 나눔(한솔 요청)
     gold_labels = load_gold(case_dir)
-    requirements = load_requirements_xlsx(xlsx)
-    engine_records = [normalize_engine(r, "C-DEV-01") for r in predict(requirements, load_test_rows_xlsx(xlsx, "DVP&R"))]
+    requirements = load_requirements_xlsx(case_dir / "CTS-A-0001 Rev.B.xlsx")
+    test_rows = load_test_rows_xlsx(case_dir / "DVPR-EVR-2026-01.xlsx", "DVP&R")
+    engine_records = [normalize_engine(r, "C-DEV-01") for r in predict(requirements, test_rows)]
     result = score(gold_labels, engine_records)
     assert len(result["joined"]["pairs"]) == 11
     assert result["joined"]["not_extracted"] == []
