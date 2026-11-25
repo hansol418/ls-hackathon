@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { CONDITION_KEY_LABEL, PART_FAMILY_LABEL, formatCriteriaRange, sourceHost, unitLabel } from "@/lib/criteria-format";
-import { LEVEL_LABEL, SEED_VERSION, mockCriteria, type EvidenceLevel } from "@/lib/mock-admin";
+import { LEVEL_LABEL, type EvidenceLevel } from "@/lib/mock-admin";
+import { listCriteria } from "@/lib/store/supabase-admin";
 import { PageHeader } from "./card";
+import { useFetched } from "./use-fetched";
 
 const LEVEL_STYLE: Record<EvidenceLevel, { fg: string; bg: string }> = {
   confirmed: { fg: "var(--ok-fg)", bg: "var(--ok-bg)" },
@@ -16,8 +18,9 @@ export function CriteriaView() {
   const [query, setQuery] = useState("");
   const text = query.trim();
   // 시드 순서가 조항별로 묶여 있으므로 걸러도 같은 조항의 조건은 이어서 보인다.
-  const rows = mockCriteria.filter((row) =>
-    [PART_FAMILY_LABEL[row.partFamily], row.standard, row.clause, row.conditionKey, CONDITION_KEY_LABEL[row.conditionKey] ?? ""].some(
+  const { data, error } = useFetched(listCriteria);
+  const rows = (data ?? []).filter((row) =>
+    [PART_FAMILY_LABEL[row.partFamily] ?? row.partFamily, row.standard, row.clause, row.conditionKey, CONDITION_KEY_LABEL[row.conditionKey] ?? ""].some(
       (value) => value.includes(text),
     ),
   );
@@ -32,8 +35,8 @@ export function CriteriaView() {
       <section className="mb-4 grid gap-3 card p-4 sm:grid-cols-3" aria-label="기준표 정보">
         <div>
           <p className="text-xs text-muted">버전</p>
-          <p className="num font-medium">{SEED_VERSION}</p>
-          <p className="mt-0.5 text-xs text-muted">정현 님 시드(GER-M100ST) 중 일부예요</p>
+          <p className="num font-medium">{data?.[0]?.version ?? (error ? "-" : "불러오는 중…")}</p>
+          <p className="mt-0.5 text-xs text-muted">정현 님 시드(GER-M100ST) 기준이에요</p>
         </div>
         <div>
           <p className="text-xs text-muted">권한</p>
@@ -66,6 +69,9 @@ export function CriteriaView() {
         className="mb-3 h-9 w-72 max-w-full rounded-md border border-line bg-surface px-3 text-[13px]"
       />
 
+      {error && (
+        <p role="alert" className="mb-3 rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">{error}</p>
+      )}
       <div className="overflow-x-auto card">
         <table className="w-full min-w-[980px] border-collapse text-[13px]">
           <thead>
@@ -84,7 +90,11 @@ export function CriteriaView() {
             {rows.length === 0 && (
               <tr>
                 <td colSpan={8} className="h-28 text-center text-muted">
-                  &quot;{text}&quot;에 맞는 기준이 없어요. 부품군(EV 릴레이), 규격, 조건 이름으로 다시 찾아 보세요.
+                  {data === null && !error
+                    ? "판정 기준표를 불러오는 중…"
+                    : text
+                      ? `"${text}"에 맞는 기준이 없어요. 부품군(EV 릴레이), 규격, 조건 이름으로 다시 찾아 보세요.`
+                      : "판정 기준표가 아직 비어 있어요."}
                 </td>
               </tr>
             )}
@@ -92,12 +102,14 @@ export function CriteriaView() {
               const firstOfClause = index === 0 || rows[index - 1].clause !== row.clause;
               return (
                 <tr key={row.id} className={`border-b border-line last:border-b-0 ${firstOfClause && index > 0 ? "border-t-2" : ""}`}>
-                  <td className="h-10 whitespace-nowrap px-4">{PART_FAMILY_LABEL[row.partFamily]}</td>
+                  <td className="h-10 whitespace-nowrap px-4">{PART_FAMILY_LABEL[row.partFamily] ?? row.partFamily}</td>
                   <td className="px-4 py-2">
                     {row.standard}
-                    <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="block text-[11px] text-muted underline">
-                      {sourceHost(row.sourceUrl)}
-                    </a>
+                    {row.sourceUrl && (
+                      <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="block text-[11px] text-muted underline">
+                        {sourceHost(row.sourceUrl)}
+                      </a>
+                    )}
                   </td>
                   <td className="px-4 py-2 text-xs text-muted">{firstOfClause ? row.clause : ""}</td>
                   <td className="px-4 py-2 font-medium">
