@@ -72,7 +72,7 @@ def test_non_satisfied_verdicts_have_no_exclusion_reasons():
 
 # ---- 설명 걸러내기 ----
 PARTIAL_REQ = Requirement("R-010", (c("temperature", -40, 85, "degC"),), text_original="The unit shall operate within -40 to +85 °C.")
-PARTIAL_TEST = TestItem("T-12", (c("temperature", 85, 85, "degC"),), text_original="고온 동작 시험 +85 ℃, 72 h, 시료 3개 — 합격")
+PARTIAL_TEST = TestItem("T-12", (c("temperature", 85, 85, "degC"), c("sample_size", 3)), text_original="고온 동작 시험 +85 ℃, 72 h, 시료 3개 — 합격")
 
 
 def guard(explanation):
@@ -143,3 +143,15 @@ def test_problem_names_unknown_supplementary_key():
 
 def test_no_problem_for_clean_explanation():
     assert problem(Explanation(text="저온 -40 ℃ 기록이 없습니다.", risk="", supplementary_test=())) is None
+
+
+# 보완 시험에는 검증 방법·시료 수처럼 요구 문장에 없어도 원문(시험 행)에 있는 조건이 붙는다(실제 Claude 결과, 2026-11-25)
+def test_supplementary_test_may_state_method_and_sample_size_from_sources():
+    explanation = Explanation(text="저온 시험이 필요합니다.", risk="", supplementary_test=(
+        c("temperature", -40, -40, "degC"), c("verification_method", value="test"), c("sample_size", 3)))
+    assert guard(explanation) == explanation
+
+
+def test_supplementary_sample_size_with_invented_number_is_dropped():
+    explanation = Explanation(text="", risk="", supplementary_test=(c("sample_size", 5),))
+    assert guard(explanation) is None

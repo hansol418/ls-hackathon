@@ -7,6 +7,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from engine.domain.codes import VERIFICATION_METHOD_KEY
 from engine.domain.models import Condition, Requirement, TestItem, Verdict
 
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -34,10 +35,11 @@ def explanation_problem(
         invented = sorted(_numbers_in(sentence) - allowed)
         if invented:
             return f"{field}에 원문에 없는 숫자 {_show(invented)}"
-    required_keys = {c.key for c in requirement.conditions}
+    # 보완 시험은 요구·짝 시험에 나온 조건과 검증 방법만 쓸 수 있다(값은 위 숫자 검사로 원문에 묶인다).
+    known_keys = {c.key for c in requirement.conditions} | {c.key for t in used_tests for c in t.conditions} | {VERIFICATION_METHOD_KEY}
     for condition in explanation.supplementary_test:
-        if condition.key not in required_keys:
-            return f"보완 시험에 요구에 없는 조건 {condition.key}"
+        if condition.key not in known_keys:
+            return f"보완 시험에 원문에 없는 조건 {condition.key}"
         invented = sorted(_condition_numbers(condition) - allowed)
         if invented:
             return f"보완 시험 {condition.key}에 원문에 없는 값 {_show(invented)}"
