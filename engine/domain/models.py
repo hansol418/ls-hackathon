@@ -25,6 +25,7 @@ class Requirement:
     requirement_id: str
     conditions: tuple[Condition, ...]
     origin: str = "ai"
+    text_original: str = ""
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,7 @@ class TestItem:
     test_item_id: str
     conditions: tuple[Condition, ...]
     result: str = RESULT_PASS
+    text_original: str = ""
 
 
 @dataclass(frozen=True)

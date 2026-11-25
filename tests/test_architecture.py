@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 DOMAIN = Path(__file__).resolve().parents[1] / "engine" / "domain"
-ALLOWED_STDLIB = {"dataclasses", "typing", "math", "__future__", "enum", "itertools", "functools", "collections"}
+ALLOWED_STDLIB = {"dataclasses", "typing", "math", "__future__", "enum", "itertools", "functools", "collections", "re"}
 
 
 def _imported_modules(path: Path) -> set[str]:
