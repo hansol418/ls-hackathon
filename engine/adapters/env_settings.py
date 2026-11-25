@@ -16,6 +16,3 @@ def required_env(name: str, example: str) -> str:
         )
     return value
 
-
-def optional_env(name: str, default: str) -> str:
-    return (os.environ.get(name) or "").strip() or default

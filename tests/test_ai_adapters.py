@@ -40,7 +40,7 @@ class FakeClaudeMessages:
 
 def claude(*replies):
     messages = FakeClaudeMessages(replies)
-    return ClaudeAsker(SimpleNamespace(beta=SimpleNamespace(messages=messages)), ClaudeSettings(model="claude-opus-5-5")), messages
+    return ClaudeAsker(SimpleNamespace(beta=SimpleNamespace(messages=messages)), ClaudeSettings(model="claude-opus-5-5", effort="medium")), messages
 
 
 def http_response(status):
@@ -279,13 +279,14 @@ def test_explainer_returns_explanation_with_conditions():
 def test_models_come_from_env(monkeypatch):
     monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-5")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash")
-    monkeypatch.delenv("CLAUDE_EFFORT", raising=False)
+    monkeypatch.setenv("CLAUDE_EFFORT", "medium")
     assert ClaudeSettings.from_env() == ClaudeSettings(model="claude-opus-5-5", effort="medium")
     assert GeminiSettings.from_env() == GeminiSettings(model="gemini-3.8-flash")
 
 
 @pytest.mark.parametrize("value", [None, "", "   "])
 def test_missing_or_blank_model_stops_with_hint(monkeypatch, value):
+    monkeypatch.setenv("CLAUDE_EFFORT", "medium")
     for name in ("CLAUDE_MODEL", "GEMINI_MODEL"):
         if value is None:
             monkeypatch.delenv(name, raising=False)
@@ -298,7 +299,13 @@ def test_missing_or_blank_model_stops_with_hint(monkeypatch, value):
         GeminiSettings.from_env()
 
 
-def test_blank_effort_uses_medium(monkeypatch):
+@pytest.mark.parametrize("value", [None, ""])
+def test_missing_or_blank_effort_stops_with_hint(monkeypatch, value):
     monkeypatch.setenv("CLAUDE_MODEL", "claude-opus-5-5")
-    monkeypatch.setenv("CLAUDE_EFFORT", "")
-    assert ClaudeSettings.from_env().effort == "medium"
+    if value is None:
+        monkeypatch.delenv("CLAUDE_EFFORT", raising=False)
+    else:
+        monkeypatch.setenv("CLAUDE_EFFORT", value)
+    with pytest.raises(SettingMissing) as raised:
+        ClaudeSettings.from_env()
+    assert "CLAUDE_EFFORT" in str(raised.value)

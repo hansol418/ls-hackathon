@@ -1,6 +1,6 @@
 """Claude 호출기: 구조화된 JSON(output_config.format)으로 받고, 실패를 AiCallFailed로 바꾼다.
 
-모델은 .env의 CLAUDE_MODEL에서만 정한다(한솔 결정 2026-11-25: 같은 설정이면 같은 모델이어야 점수를 비교할 수 있어,
+모델과 생각 깊이는 .env의 CLAUDE_MODEL·CLAUDE_EFFORT에서만 정한다(한솔 결정 2026-11-25: 같은 설정이면 같은 모델이어야 점수를 비교할 수 있어,
 코드에 기본값을 두지 않는다). 거절(refusal)에 대비해 서버 쪽 대체 모델
 (fallbacks="default")을 켠다. 키는 SDK가 환경변수(ANTHROPIC_API_KEY 등)에서 읽고, 코드·로그에 남기지 않는다.
 키 문제(401·402·403·자격 증명 없음)는 AiCredentialFailed로 구분해, 전환기가 Gemini로 넘길 수 있게 한다.
@@ -12,7 +12,7 @@ from typing import Any
 
 import anthropic
 
-from engine.adapters.env_settings import optional_env, required_env
+from engine.adapters.env_settings import required_env
 from engine.usecases.ports import AiCallFailed, AiCredentialFailed
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -23,11 +23,11 @@ _KEY_PROBLEMS = (anthropic.AuthenticationError, anthropic.PaymentRequiredError, 
 @dataclass(frozen=True)
 class ClaudeSettings:
     model: str
-    effort: str = "medium"
+    effort: str
 
     @classmethod
     def from_env(cls) -> "ClaudeSettings":
-        return cls(model=required_env("CLAUDE_MODEL", "claude-opus-5-5"), effort=optional_env("CLAUDE_EFFORT", "medium"))
+        return cls(model=required_env("CLAUDE_MODEL", "claude-opus-5-5"), effort=required_env("CLAUDE_EFFORT", "medium"))
 
 
 class ClaudeAsker:
