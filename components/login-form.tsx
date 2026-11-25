@@ -2,14 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { loginEmail } from "@/lib/login-id";
 import { browserSupabase } from "@/lib/supabase-browser";
 
-// AUTH-01: 이메일+비밀번호 기본 로그인. 소셜 로그인은 없다. 실패 이유는 구별해서 알린다(PRD F-01).
+// AUTH-01: 아이디+비밀번호 로그인(2026-11-26 한솔 결정: 회원 가입 없이 관리자가 정한 계정만). 아이디는 내부 주소로 바꿔 Supabase에 넘긴다(lib/login-id). 소셜 로그인은 없다. 실패 이유는 구별해서 알린다(PRD F-01).
 // 레퍼런스(LogRocket·UXPin·Descope): 입력은 두 칸, 비밀번호 보이기 버튼, 어느 칸이 문제인지와 다음 행동을 알리는 오류 문구.
 const ERROR_TEXT = {
-  wrong: "이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.",
+  wrong: "아이디나 비밀번호가 맞지 않아요. 다시 확인해 주세요.",
   inactive: "비활성화된 계정이에요. 관리자에게 문의해 주세요.",
-  empty: "이메일과 비밀번호를 모두 입력해 주세요.",
+  empty: "아이디와 비밀번호를 모두 입력해 주세요.",
   settings: "로그인 설정이 없어요(NEXT_PUBLIC_SUPABASE_URL·PUBLISHABLE_KEY). 관리자에게 알려 주세요.",
   network: "로그인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
 } as const;
@@ -17,21 +18,28 @@ const ERROR_TEXT = {
 type ErrorKey = keyof typeof ERROR_TEXT;
 
 export function LoginForm() {
-  const [email, setEmail] = useState("");
+  const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<ErrorKey | null>(null);
+  const [idProblem, setIdProblem] = useState("");
   const [pending, setPending] = useState(false);
   const router = useRouter();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!email.trim() || !password) return setError("empty");
+    setIdProblem("");
+    if (!userId.trim() || !password) return setError("empty");
+    const account = loginEmail(userId);
+    if (!account.ok) {
+      setError(null);
+      return setIdProblem(account.message);
+    }
     const supabase = browserSupabase();
     if (!supabase) return setError("settings");
     setPending(true);
     setError(null);
-    const result = await signIn(supabase, email.trim(), password);
+    const result = await signIn(supabase, account.email, password);
     setPending(false);
     if (result) return setError(result);
     router.replace("/");
@@ -43,15 +51,21 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <label className="block text-[13px] font-medium">
-        이메일
+        아이디
         <input
-          type="email"
+          type="text"
+          name="username"
           autoComplete="username"
-          placeholder="name@company.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="예: ieum-demo"
+          value={userId}
+          onChange={(event) => setUserId(event.target.value)}
+          aria-invalid={idProblem ? true : undefined}
+          aria-describedby={idProblem ? "login-id-problem" : undefined}
           className={fieldClass}
         />
+        {idProblem && <span id="login-id-problem" role="alert" className="mt-1 block text-xs font-normal text-[var(--missing-fg)]">{idProblem}</span>}
       </label>
       <label className="block text-[13px] font-medium">
         비밀번호
@@ -88,7 +102,7 @@ export function LoginForm() {
         {pending ? "로그인하는 중…" : "로그인"}
       </button>
       <p className="rounded-lg bg-accent-soft p-3 text-xs leading-relaxed text-muted">
-        초대를 받은 분만 쓸 수 있어요. 비밀번호를 잊었다면 관리자에게 다시 초대해 달라고 해 주세요.
+        회원 가입은 없어요. 관리자가 만들어 준 계정으로만 쓸 수 있고, 비밀번호를 잊었다면 관리자에게 다시 정해 달라고 해 주세요.
       </p>
     </form>
   );

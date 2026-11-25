@@ -36,7 +36,7 @@ export async function currentUser(): Promise<Me | null> {
   const user = data.session?.user;
   if (!user) return null;
   const { data: profile } = await client.from("profiles").select("display_name, role").eq("id", user.id).maybeSingle();
-  return { id: user.id, displayName: profile?.display_name || user.email || "연구원", role: profile?.role === "admin" ? "admin" : "researcher" };
+  return { id: user.id, displayName: profile?.display_name || user.email?.split("@")[0] || "연구원", role: profile?.role === "admin" ? "admin" : "researcher" };
 }
 
 const SUMMARY = "id, title, kind, base_product_name, created_at, requirements(id, excluded_at, verdicts(verdict), confirmations(kind, confirmed_verdict, confirmed_at))";
