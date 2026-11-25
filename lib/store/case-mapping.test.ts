@@ -1,7 +1,7 @@
 // DB 행 → 화면 모양(Spec-demo-connect FR-503·506·507, SC-501). 실행: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { caseSummary, kstMinute, sourceText, toConfirmations, toRequirements, weeklyConfirmed, type DetailRows } from "./case-mapping.ts";
+import { caseSummary, kstMinute, resultRunOf, sourceText, toConfirmations, toRequirements, weeklyConfirmed, type DetailRows } from "./case-mapping.ts";
 
 const CASE_ROW = {
   id: "c1", title: "고객 C 신규", kind: "carry_over", base_product_name: "EVR-100", created_at: "2026-11-25T15:30:00+00:00",
@@ -128,4 +128,14 @@ test("다시 분석해 판정이 여러 실행에 있으면 가장 최근 성공
     requirements: [{ id: "q1", excluded_at: null, confirmations: [],
       verdicts: [{ verdict: "missing", run_id: "run-1" }, { verdict: "satisfied", run_id: "run-2" }, { verdict: "partial", run_id: "run-3" }] }] };
   assert.deepEqual(caseSummary(row).counts, { satisfied: 1, partial: 0, missing: 0, needs_review: 0 });
+});
+
+test("보일 판정의 실행: 성공 실행이 있으면 그것, 없으면 판정 단계가 끝난 진행 중 실행(설명은 나중에 붙음)", () => {
+  const judged = { id: "run-2", status: "running" as const, stepLog: [{ step: "extract", status: "done" }, { step: "match", status: "done" }, { step: "judge", status: "done" }] };
+  const reading = { id: "run-2", status: "running" as const, stepLog: [{ step: "extract", status: "done" }] };
+  assert.equal(resultRunOf("run-1", judged), "run-1"); // 다시 분석 중에는 이전 성공 결과를 그대로 보인다
+  assert.equal(resultRunOf(undefined, judged), "run-2");
+  assert.equal(resultRunOf(undefined, reading), null);
+  assert.equal(resultRunOf(undefined, { ...judged, status: "failed" as const }), null);
+  assert.equal(resultRunOf(undefined, null), null);
 });

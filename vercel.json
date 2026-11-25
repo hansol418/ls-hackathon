@@ -8,5 +8,8 @@
       "fix/**": false
     }
   },
-  "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
+  "regions": [
+    "icn1"
+  ]
 }

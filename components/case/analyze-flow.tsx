@@ -22,11 +22,19 @@ export function AnalyzeFlow({ caseId, detail, onFinished }: { caseId: string; de
   const carryOver = detail.item.kind === "carry_over";
   const ready = uploaded || (requirementFiles.length === 1 && testFiles.length > 0);
 
+  // 분석을 기다리는 동안 단계를 읽고, 판정 단계가 끝나면 바로 대조 결과로 넘긴다(설명은 뒤에 붙는다).
   useEffect(() => {
     if (busy !== "analyze") return;
-    const timer = window.setInterval(() => void latestRun(caseId).then(setRun).catch(() => undefined), POLL_MS);
+    let shown = false;
+    const timer = window.setInterval(() => void latestRun(caseId).then((next) => {
+      setRun(next);
+      if (!shown && next?.stepLog.some((s) => s.step === "judge" && s.status === "done")) {
+        shown = true;
+        onFinished();
+      }
+    }).catch(() => undefined), POLL_MS);
     return () => window.clearInterval(timer);
-  }, [busy, caseId]);
+  }, [busy, caseId, onFinished]);
 
   const start = useCallback(async () => {
     setError("");
@@ -37,7 +45,7 @@ export function AnalyzeFlow({ caseId, detail, onFinished }: { caseId: string; de
         for (const [index, item] of files.entries()) await uploadDocument({ caseId, ...item, index }, me);
       }
       setBusy("analyze");
-      setRun({ status: "running", stepLog: [] });
+      setRun({ id: "", status: "running", stepLog: [] });
       const result = await startAnalysis(caseId);
       setRun(await latestRun(caseId));
       if (!result.ok) throw new Error(result.message);

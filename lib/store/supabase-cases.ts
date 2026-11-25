@@ -4,12 +4,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { browserSupabase } from "../supabase-browser";
 import type { CaseKind, Confirmation, Requirement, ReviewCase, WeeklyConfirmed } from "../types";
-import { caseSummary, latestSucceededRun, toConfirmations, toRequirements, weeklyConfirmed, type CaseRow, type ConfirmationRow, type DetailRows } from "./case-mapping";
+import { caseSummary, latestSucceededRun, resultRunOf, toConfirmations, toRequirements, weeklyConfirmed, type CaseRow, type ConfirmationRow, type DetailRows } from "./case-mapping";
 import type { RowRefs } from "./confirmation-rows";
 import type { RequirementChange } from "./requirement-rows";
 
 export interface Me { id: string; displayName: string; role: "researcher" | "admin" }
-export interface RunState { status: "running" | "succeeded" | "failed"; stepLog: { step: string; status: string; count?: number; seconds?: number }[] }
+export interface RunState { id: string; status: "running" | "succeeded" | "failed"; stepLog: { step: string; status: string; count?: number; seconds?: number }[] }
 export interface CaseDetail {
   item: ReviewCase;
   run: RunState | null;
@@ -68,10 +68,10 @@ async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: str
 }
 
 export async function latestRun(caseId: string): Promise<RunState | null> {
-  const [run] = await rows<{ status: RunState["status"]; step_log: RunState["stepLog"] | null }>(
-    db().from("analysis_runs").select("status, step_log").eq("case_id", caseId).order("started_at", { ascending: false }).limit(1),
+  const [run] = await rows<{ id: string; status: RunState["status"]; step_log: RunState["stepLog"] | null }>(
+    db().from("analysis_runs").select("id, status, step_log").eq("case_id", caseId).order("started_at", { ascending: false }).limit(1),
     "분석 진행 읽기");
-  return run ? { status: run.status, stepLog: run.step_log ?? [] } : null;
+  return run ? { id: run.id, status: run.status, stepLog: run.step_log ?? [] } : null;
 }
 
 export async function loadCase(caseId: string): Promise<CaseDetail | null> {
@@ -87,7 +87,7 @@ export async function loadCase(caseId: string): Promise<CaseDetail | null> {
       .select("id, test_code, text_original, result, source_location").eq("case_id", caseId), "시험 항목 읽기"),
   ]);
   const ids = requirements.map((r) => r.id);
-  const resultRunId = latestSucceededRun(caseRow.analysis_runs) ?? null;
+  const resultRunId = resultRunOf(latestSucceededRun(caseRow.analysis_runs), run);
   const [verdicts, matches, confirmations] = ids.length === 0 || !resultRunId ? [[], [], []] : await Promise.all([
     rows<DetailRows["verdicts"][number]>(client.from("verdicts").select("id, requirement_id, verdict, reasons, missing_conditions, evidence, explanation, risk, bulk_exclude_reasons").eq("run_id", resultRunId), "판정 읽기"),
     rows<DetailRows["matches"][number]>(client.from("matches").select("requirement_id, test_item_id, confidence").eq("run_id", resultRunId), "짝 읽기"),

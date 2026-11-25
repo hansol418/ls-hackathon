@@ -170,3 +170,13 @@ export function weeklyConfirmed(rows: CaseRow[], now: Date, weeks = 6): WeeklyCo
     return { label: `${label.getUTCMonth() + 1}/${label.getUTCDate()}`, confirmed: counts[i] };
   });
 }
+
+type LatestRun = { id: string; status: "running" | "succeeded" | "failed"; stepLog: { step: string; status: string }[] } | null;
+
+// 화면에 보일 판정의 실행. 성공 실행이 있으면 그것(다시 분석 중에도 이전 결과를 보인다). 첫 분석이 진행 중이면
+// 판정 단계가 끝난 순간부터 그 실행의 판정을 보인다 — 설명 단계(약 9초)를 기다리지 않고 표를 먼저 띄운다(시연 속도).
+export function resultRunOf(succeededId: string | undefined, latest: LatestRun): string | null {
+  if (succeededId) return succeededId;
+  const judged = latest?.status === "running" && latest.stepLog.some((s) => s.step === "judge" && s.status === "done");
+  return judged ? latest.id : null;
+}
