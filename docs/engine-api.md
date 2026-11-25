@@ -45,6 +45,33 @@
 
 모든 오류는 `{"error": {"code", "where", "cause", "hint"}}` 모양이고 `hint`를 그대로 보여 줘도 된다.
 
+## 결과물 (REV-02c 내보내기, REV-02d)
+분석이 성공한 검토 건이면 언제든 받는다. 확정할 때마다 다시 요청하면 최신 확정이 반영된다(저장하지 않고 그때 계산).
+
+| 요청 | 받는 것 |
+|---|---|
+| `GET /api/py/cases/{case_id}/outputs` + `Authorization: Bearer <토큰>` | JSON: `matrix`(Compliance Matrix 행), `dr_items`(부분 검증·누락), `counts`(판정별 건수), `plan`(보완 시험 계획 초안 행), `unrecorded_reuse`((나) 재사용 인정 미입력 건수, 내보내기 전 알림용) |
+| `GET /api/py/cases/{case_id}/outputs.xlsx` + 같은 머리글 | Excel 파일 하나, 시트 셋(Compliance Matrix · DR 요약 · 보완 시험 계획 초안) |
+
+- `matrix` 행: `code`, `text`, `category`, `source`, `tests`(짝 시험 번호), `verdict`(현재 판정), `reasons`, `missing`, `explanation`, `risk`, `supplementary`, `confirmed`, `confirmed_by`, `confirmed_at`, `reuse`((가)는 `null`, (나)는 `accepted`·`rejected`·`negotiating`·`unrecorded`)
+- 현재 판정 = 확정 값이 있으면 확정 값, 없으면 최근 분석의 AI 판정(다시 열기 뒤 새 확정 전이면 AI 판정)
+- 확정자 이름은 `profiles.display_name`이다. **가입할 때 이름을 넣어 주세요**(비어 있으면 사용자 번호가 나옴)
+- 오류: 401·404는 분석 요청과 같고, 분석이 성공한 적 없으면 409 `NO_ANALYSIS`
+- 브라우저에서 Excel을 받을 때는 `fetch`로 토큰을 붙여 받은 뒤 Blob으로 저장한다(링크로 열면 토큰이 안 붙음)
+
+## 업무 위키 챗봇 (CHAT-01)
+검토 건 화면의 오른쪽 패널에서 묻는다. 분석 전이어도 기준표·이력 질문은 된다. **판정은 바꾸지 못한다**(확정은 확정 단계에서).
+
+| 요청 | 받는 것 |
+|---|---|
+| `POST /api/py/cases/{case_id}/chat` + `Authorization: Bearer <토큰>`, 본문 `{"question": "…", "history": [{"role": "user"\|"assistant", "content": "…"}]}` | `{"answer", "sources", "steps"}` |
+
+- `history`는 화면이 들고 있는 앞선 대화(최근 10개까지 씀). 서버는 대화를 이어 붙여 저장하지 않고 질문·답만 `chat_messages`에 남긴다
+- `sources`: 답에 쓴 근거. `{"kind": "requirement"|"test_item", "code"}`, `{"kind": "criterion", "standard", "clause"}`, `{"kind": "history", "case_title", "code"}`. 요구·시험 번호를 누르면 근거 패널로 이어 주면 좋다
+- `steps`: 부른 도구와 입력(`[{"tool", "input"}]`). "어떻게 찾았나" 접기용
+- 한 질문 5~11초(실측, 드물게 더 김). 답이 올 때까지 "찾는 중" 표시를 권한다
+- 오류: 401·404는 분석 요청과 같음, 400 `INPUT_INVALID`(빈 질문·2,000자 초과·잘못된 role), 429 `CHAT_LIMIT`(한 사람 하루 100번, 한국 날짜 기준), 502 `AI_FAILED`(`where`: `chat`, 도구 8번 넘게 부르거나 Claude 실패)
+
 ## 저장하지 않는 단계별 API (개발·채점용, 그대로 있음)
 문서를 base64로 보내고 결과를 응답으로만 받는다(파일 합계 약 3.3 MB까지). 화면 연결에는 위의 저장하는 분석을 쓴다.
 

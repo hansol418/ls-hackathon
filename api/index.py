@@ -4,11 +4,15 @@
 extract(문서 → 요구·시험 항목) → match(짝) → judge(판정, AI 없음) → explain(설명). 화면은 판정을 먼저 보여 준다.
 """
 
+from dataclasses import asdict
+from typing import Literal
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel
 
 from engine.adapters import analysis_json as out
 from engine.adapters.ai_factory import build_asker, build_test_cache, cache_tag
@@ -19,19 +23,24 @@ from engine.adapters.contract_json import verdict_to_json
 from engine.adapters.env_settings import SettingMissing, load_dotenv
 from engine.adapters.judge_request import JudgeRequest
 from engine.adapters.readers import FileDocumentReader
-from engine.adapters.save_factory import StoreSettingsMissing, build_save_deps
+from engine.adapters.excel_outputs import outputs_to_xlsx
+from engine.adapters.chat_factory import build_chat_deps
+from engine.adapters.save_factory import StoreSettingsMissing, build_output_deps, build_save_deps
 from engine.domain.codes import RULE_VERSION
 from engine.usecases.analyze import AnalysisFailed, VerdictRecord, explain_records, match_items
 from engine.usecases.extraction import extract_all, extract_requirements_only, extract_tests_only
 from engine.usecases.judge_only import InvalidJudgeInput, judge_extracted
 from engine.usecases.case_ports import AnalysisExists, AuthRequired, CaseNotFound, DocumentsInvalid, StoreFailed
 from engine.usecases.ports import EnginePorts
+from engine.usecases.case_outputs import NoAnalysisYet, OutputDeps, case_outputs
+from engine.usecases.chat import ChatDeps, ChatLimitReached, ChatTurn, EmptyQuestion, ask
 from engine.usecases.save_analysis import SaveDeps, analyze_and_save
 
 # 경로에 /api/py 접두어를 붙이는 이유: Vercel에서 rewrite된 요청이 원래 경로를 그대로 가지고 들어오고,
 # Next.js 자체의 /api 경로와 겹치지 않게 하기 위해서다.
 app = FastAPI(docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
 ROOT = Path(__file__).resolve().parents[1]
+_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 _INPUT_HINT = "요청 JSON이 판정결과-모양.md 3·4절(요구사항·시험 항목·짝)의 모양과 같은지 확인하세요."
 
@@ -98,6 +107,21 @@ def _store_failed(_: Request, error: StoreFailed) -> JSONResponse:
     return _error(503, "STORE_FAILED", error.where, (error.cause, "잠시 뒤 다시 눌러 주세요. 계속되면 Supabase 상태를 확인해 주세요."))
 
 
+@app.exception_handler(NoAnalysisYet)
+def _no_analysis(_: Request, error: NoAnalysisYet) -> JSONResponse:
+    return _error(409, "NO_ANALYSIS", "case_id", ("성공한 분석이 없어 결과물을 만들 판정이 없습니다", "먼저 분석을 실행해 주세요."))
+
+
+@app.exception_handler(ChatLimitReached)
+def _chat_limit(_: Request, error: ChatLimitReached) -> JSONResponse:
+    return _error(429, "CHAT_LIMIT", "오늘 질문 수", (str(error), "내일 다시 물어 주세요."))
+
+
+@app.exception_handler(EmptyQuestion)
+def _empty_question(_: Request, error: EmptyQuestion) -> JSONResponse:
+    return _error(400, "INPUT_INVALID", "body.question", (str(error), "질문을 적어 다시 보내 주세요."))
+
+
 def engine_ports() -> tuple[EnginePorts, FallbackAsker]:
     """요청마다 AI 호출기를 만든다. 로컬은 .env를 읽고, 배포는 Vercel 환경변수를 쓴다. 시험에서는 가짜로 바꿔 끼운다."""
     load_dotenv(ROOT / ".env")
@@ -113,6 +137,18 @@ def save_deps() -> SaveDeps:
     """분석 결과 저장 부품. 로컬은 .env, 배포는 Vercel 환경변수. 시험에서는 가짜로 바꿔 끼운다."""
     load_dotenv(ROOT / ".env")
     return build_save_deps()
+
+
+def output_deps() -> OutputDeps:
+    """결과물 부품(Supabase만). 시험에서는 가짜로 바꿔 끼운다."""
+    load_dotenv(ROOT / ".env")
+    return build_output_deps()
+
+
+def chat_deps() -> ChatDeps:
+    """챗봇 부품(Claude + Supabase). 시험에서는 가짜로 바꿔 끼운다."""
+    load_dotenv(ROOT / ".env")
+    return build_chat_deps()
 
 
 @app.get("/api/py/health")
@@ -202,6 +238,45 @@ def analyze_explain(body: JudgeRequest, engine: tuple = Depends(engine_ports)) -
 def analyze_case(case_id: str, authorization: str | None = Header(default=None),
                  deps: SaveDeps = Depends(save_deps)) -> JSONResponse:
     """검토 건 분석을 서버에서 끝까지 돌리며 단계마다 저장한다(Spec-save-results). 화면은 그동안 저장된 표를 읽는다."""
-    token = authorization[7:] if authorization and authorization.lower().startswith("bearer ") else None
-    outcome = analyze_and_save(case_id, token, deps)
+    outcome = analyze_and_save(case_id, _bearer(authorization), deps)
     return JSONResponse({"run_id": outcome.run_id, "status": "succeeded", "counts": outcome.counts, "ai": deps.ai_summary()})
+
+
+@app.get("/api/py/cases/{case_id}/outputs")
+def case_outputs_json(case_id: str, authorization: str | None = Header(default=None),
+                      deps: OutputDeps = Depends(output_deps)) -> JSONResponse:
+    """결과물(Compliance Matrix, DR 요약, 보완 시험 계획 초안)을 화면용 JSON으로(Spec-outputs FR-307)."""
+    return JSONResponse(asdict(case_outputs(case_id, _bearer(authorization), deps)))
+
+
+@app.get("/api/py/cases/{case_id}/outputs.xlsx")
+def case_outputs_xlsx(case_id: str, authorization: str | None = Header(default=None),
+                      deps: OutputDeps = Depends(output_deps)) -> Response:
+    """세 결과물을 Excel 파일 하나(시트 셋)로(Spec-outputs FR-306)."""
+    outputs = case_outputs(case_id, _bearer(authorization), deps)
+    name = quote(f"{outputs.title}-결과물.xlsx")
+    return Response(outputs_to_xlsx(outputs), media_type=_XLSX,
+                    headers={"Content-Disposition": f"attachment; filename=\"outputs.xlsx\"; filename*=UTF-8''{name}"})
+
+
+class ChatTurnIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    question: str
+    history: list[ChatTurnIn] = []
+
+
+@app.post("/api/py/cases/{case_id}/chat")
+def case_chat(case_id: str, body: ChatRequest, authorization: str | None = Header(default=None),
+              deps: ChatDeps = Depends(chat_deps)) -> JSONResponse:
+    """업무 위키 챗봇(LangGraph ReAct, Spec-chatbot). 판정을 바꾸지 못하고 근거와 함께 답한다(IA CHAT-01)."""
+    history = [ChatTurn(turn.role, turn.content) for turn in body.history]
+    result = ask(case_id, _bearer(authorization), body.question, history, deps)
+    return JSONResponse({"answer": result.answer, "sources": result.sources, "steps": result.steps})
+
+
+def _bearer(authorization: str | None) -> str | None:
+    return authorization[7:] if authorization and authorization.lower().startswith("bearer ") else None
