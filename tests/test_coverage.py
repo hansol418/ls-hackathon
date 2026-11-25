@@ -68,10 +68,10 @@ def test_single_value_requirement_matches_single_value_test():
     assert out.status == "covered"
 
 
-def test_range_key_absent_from_all_tests_is_condition_subset_whole_range():
+def test_range_key_absent_from_all_tests_is_value_missing():
+    """판정 기준서 4-1절 R4(한솔 결정 D2, 2026-11-25): 짝 행에 그 키가 없으면 부족이 아니라 판단 불가(값 없음)."""
     out = compare_condition(cond("frequency", 10, 1000, "Hz"), {"T1": cond("duration", 8, 8, "h")})
-    assert out.reason == "condition_subset"
-    assert piece(out) == [(10, True, 1000, True)]
+    assert (out.status, out.reason, out.missing) == ("undecidable", "value_missing", ())
 
 
 # 최소 이상
@@ -173,5 +173,5 @@ def test_axes_case_and_spaces_are_ignored():
 
 def test_absent_key_outcome_is_marked_absent():
     out = compare_condition(cond("operations", 1), {"T1": cond("current", 1000, unit="A")})
-    assert (out.reason, out.absent) == ("condition_subset", True)
+    assert (out.reason, out.absent) == ("value_missing", True)
     assert compare_condition(cond("cycles", 30), {"T1": cond("cycles", 15)}).absent is False

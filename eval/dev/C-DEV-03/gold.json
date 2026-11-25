@@ -330,6 +330,45 @@
    }
   },
   {
+   "requirement_id": "3.5.4",
+   "match": {
+    "test_item_ids": [
+     "DV-D11"
+    ],
+    "hard_negatives": [
+     "DV-D10",
+     "DV-D12"
+    ]
+   },
+   "verdict": "partial",
+   "reasons": [
+    "below_criteria"
+   ],
+   "missing_conditions": [
+    {
+     "key": "current",
+     "min": 40,
+     "min_inclusive": false,
+     "max": 50,
+     "max_inclusive": true,
+     "unit": "A"
+    }
+   ],
+   "gold": {
+    "gap_id": "G-19",
+    "intended_gap": "partial:below_criteria",
+    "edge_case": [
+     "S10"
+    ],
+    "bulk_should_exclude": null,
+    "labelers": [
+     "jh"
+    ],
+    "label_status": "draft",
+    "note": "함정 사례(S10, 11/25): 50 A는 800 V 행(DV-D10·DV-D12)에만, 1,000 V는 DV-D11(40 A)에만 있다. 두 행 값을 이어 붙이면 충족처럼 보이지만 50 A·1,000 V로 시험한 행이 없다 → 부분 검증. 짝은 요구가 정한 전압 등급(1,000 V)의 수명시험 DV-D11, 빠진 조건은 전류 40 A 초과~50 A. 50 A·800 V로 시험한 DV-D10·DV-D12는 함정 행이라 hard_negatives. 판정(부분 검증)은 어느 행을 짝으로 봐도 같다"
+   }
+  },
+  {
    "requirement_id": "3.6.1",
    "match": {
     "test_item_ids": [

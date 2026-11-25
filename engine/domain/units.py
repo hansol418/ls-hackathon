@@ -87,7 +87,25 @@ _MODES: dict[str, str] = {
     "ip_code": CATEGORY,
     "chemicals": ITEMS,
     "operating_mode": CATEGORY,
+    "circuits": ITEMS,  # 측정 회로 쌍(HV-LV, HV-HV). 판정 기준서 4-1절 D4(한솔 동의 2026-11-25)
 }
+
+# 판정 기준서 4-1절 R3(S10, 한솔 결정 2026-11-25): 여러 행에 나눠 덮어도 되는 것은 (가) 범위 키의 양 끝,
+# (나) 목록 키의 항목, (다) 서로 다른 합격 기준뿐이다. 그 밖의 조건(전류·전압·횟수·시간 등 한 시험에 같이
+# 거는 조건)은 덮는 데 쓴 행마다 스스로 덮어야 한다.
+SPLIT_RANGE_KEYS = frozenset({"temperature", "humidity", "supply_voltage"})
+PASS_CRITERIA_KEYS = frozenset({
+    "insulation_resistance", "leakage_current", "contact_voltage_drop", "pickup_voltage",
+    "operate_time", "release_time", "noise",
+})
+# 요구가 값 하나일 때 더 센 시험이 덮는 범위 키(R2, 한솔 결정: 온도·습도만). 공급 전압은 저전압 동작이 핵심일 수 있어 뺀다.
+SINGLE_VALUE_STRESS_KEYS = frozenset({"temperature", "humidity"})
+# 요구 등급을 나타내는 키. S10에서 한 행만 고를 때 이 키를 덮는 행을 먼저 고른다(정답 C-DEV-03 3.5.4와 같음).
+GRADE_KEYS = ("applied_voltage", "supply_voltage", "coil_voltage")
+
+
+def may_split_across_rows(key: str) -> bool:
+    return key in SPLIT_RANGE_KEYS or key in PASS_CRITERIA_KEYS or _MODES.get(key) == ITEMS
 
 
 def comparison_mode(key: str) -> str:

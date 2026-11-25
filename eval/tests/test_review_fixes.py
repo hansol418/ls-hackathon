@@ -80,7 +80,7 @@ def test_location_key_cell_and_row_normalization():
 
 def test_dev_gold_links_with_xlsx_baseline():
     # 개발용 정답의 원문 위치는 document_id와 version을 나눠 적는다(정답셋-모양 4절).
-    # 엑셀 샘플에서 만든 기준선 출력과 요구 11개가 모두 이어져야 한다
+    # 엑셀 샘플에서 만든 기준선 출력과 요구 15개가 모두 이어져야 한다(11/25 규칙 사례 4개 추가)
     from pathlib import Path
 
     from eval.baseline_keyword import predict
@@ -95,7 +95,7 @@ def test_dev_gold_links_with_xlsx_baseline():
     test_rows = load_test_rows_xlsx(case_dir / "DVPR-EVR-2026-01.xlsx", "DVP&R")
     engine_records = [normalize_engine(r, "C-DEV-01") for r in predict(requirements, test_rows)]
     result = score(gold_labels, engine_records)
-    assert len(result["joined"]["pairs"]) == 11
+    assert len(result["joined"]["pairs"]) == 15
     assert result["joined"]["not_extracted"] == []
 
 

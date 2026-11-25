@@ -1,7 +1,7 @@
 """요구 조건 하나를 짝 시험들의 같은 키 조건과 비교한다(Spec 부록 A 비교 방식, FR-025·026·028~032)."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.domain.codes import (
     BELOW_CRITERIA,
@@ -12,7 +12,17 @@ from engine.domain.codes import (
 )
 from engine.domain.directions import tested_tokens, uncovered
 from engine.domain.models import Condition, MissingCondition
-from engine.domain.units import AT_LEAST, AT_MOST, ITEMS, UnitUnconvertible, comparison_mode, from_base, to_base, unit_kind
+from engine.domain.units import (
+    AT_LEAST,
+    AT_MOST,
+    ITEMS,
+    SINGLE_VALUE_STRESS_KEYS,
+    UnitUnconvertible,
+    comparison_mode,
+    from_base,
+    to_base,
+    unit_kind,
+)
 
 COVERED = "covered"
 SHORTFALL = "shortfall"
@@ -27,7 +37,7 @@ class ConditionOutcome:
     reason: str | None = None
     missing: tuple[MissingCondition, ...] = ()
     covering_test_ids: tuple[str, ...] = ()
-    absent: bool = False  # 짝 시험 어디에도 이 조건 키가 없음
+    absent: bool = False  # 짝 시험 어디에도 이 조건 키가 없음(판단 불가: 값 없음, 판정 기준서 4-1절 R4)
 
 
 def compare_condition(required: Condition, tests: Mapping[str, Condition | Sequence[Condition]]) -> ConditionOutcome:
@@ -92,9 +102,9 @@ def _comparable_intervals(required: Condition, kind: str, present: dict) -> tupl
 
 
 def _absent(required: Condition) -> ConditionOutcome:
-    low, high = _bounds(required)
-    gap = MissingCondition(key=required.key, min=low, max=high, unit=required.unit)
-    return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=True)
+    """짝 행에 그 키가 아예 없다. "안 했다"인지 "안 적었다"인지 문서로 모르니 부족으로 단정하지 않는다
+    (판정 기준서 4-1절 R4, 한솔 결정 D2 2026-11-25). 다른 부족이 없으면 확인 필요가 된다."""
+    return ConditionOutcome(UNDECIDABLE, VALUE_MISSING, absent=True)
 
 
 def _missing(required: Condition, gap: tuple[float, bool, float, bool]) -> MissingCondition:
@@ -133,6 +143,9 @@ def _compare_at_most(required: Condition, intervals: dict[str, list[Interval]]) 
 def _compare_range(required: Condition, intervals: dict[str, list[Interval]]) -> ConditionOutcome:
     """범위는 양 끝을 시험했으면 덮었다고 본다(라벨링 S2: 끝을 다른 행에서 각각 시험해도 충족, 더 센 끝도 인정)."""
     low, high = _base_interval(required)
+    side = _stress_side(required.key, low) if low == high else None
+    if side:
+        return _compare_single_stress(required, intervals, side)
     alone = [t for t, spans in intervals.items() if any(a <= low and b >= high for a, b in spans)]
     if alone:
         return ConditionOutcome(COVERED, covering_test_ids=(alone[0],))
@@ -143,6 +156,40 @@ def _compare_range(required: Condition, intervals: dict[str, list[Interval]]) ->
     gaps = _gaps(low, high, _merge([span for spans in intervals.values() for span in spans]))
     ends = [g for g in gaps if (g[0] == low and g[1]) or (g[2] == high and g[3])]
     return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, tuple(_missing(required, gap) for gap in ends))
+
+
+def _stress_side(key: str, value: float) -> str | None:
+    """값 하나인 온도·습도 요구가 시험 스트레스면 어느 쪽이 센지(판정 기준서 4-1절 R2, 한솔 결정 D1).
+    온도는 상온대(15~35 ℃) 밖일 때만 스트레스로 본다. "20 ℃에서 동작 시간 측정" 같은 측정 조건은 같은 값이어야 한다.
+    상온대 경계는 2026-11-25 Claude가 정한 값이다(개발용 세트의 측정 조건 20 ℃, 스트레스 −40·85 ℃를 가른다)."""
+    if key not in SINGLE_VALUE_STRESS_KEYS:
+        return None
+    if key == "humidity":
+        return "high"
+    if value < _ROOM_LOW:
+        return "low"
+    return "high" if value > _ROOM_HIGH else None
+
+
+_ROOM_LOW, _ROOM_HIGH = 15.0, 35.0
+
+
+def _compare_single_stress(required: Condition, intervals: dict[str, list[Interval]], side: str) -> ConditionOutcome:
+    """고온·고습은 같거나 높은 시험이, 저온은 같거나 낮은 시험이 덮는다. 약하면 기준값 미달."""
+    needed = _base_interval(required)[0]
+    if side == "high":
+        reach = {test_id: max(b for _, b in spans) for test_id, spans in intervals.items()}
+        meeting = [t for t, value in reach.items() if value >= needed]
+        best = max(reach.values())
+        gap = (best, False, needed, True)
+    else:
+        reach = {test_id: min(a for a, _ in spans) for test_id, spans in intervals.items()}
+        meeting = [t for t, value in reach.items() if value <= needed]
+        best = min(reach.values())
+        gap = (needed, True, best, False)
+    if meeting:
+        return ConditionOutcome(COVERED, covering_test_ids=(meeting[0],))
+    return ConditionOutcome(SHORTFALL, BELOW_CRITERIA, (_missing(required, gap),))
 
 
 def _merge(spans: list[Interval]) -> list[Interval]:
@@ -175,6 +222,10 @@ def _gaps(low: float, high: float, merged: list[Interval]) -> list[tuple[float, 
 def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
     if not required.items:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
+    if not present:
+        return ConditionOutcome(UNDECIDABLE, VALUE_MISSING, absent=True)  # R4: 목록 키가 아예 없음
+    if required.key == "circuits":
+        required, present = _canonical_circuits(required, present)
     tested = {test_id: tested_tokens(c_item for c in conditions for c_item in c.items) for test_id, conditions in present.items()}
     tested = {test_id: items for test_id, items in tested.items() if items}
     if not tested and present:
@@ -185,5 +236,16 @@ def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
     lacking = uncovered(required.items, set().union(*tested.values()) if tested else set())
     if lacking:
         gap = MissingCondition(key=required.key, items=lacking)
-        return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=not present)
+        return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,))
     return ConditionOutcome(COVERED, covering_test_ids=tuple(sorted(tested)))
+
+
+def _canonical_circuits(required: Condition, present: dict) -> tuple[Condition, dict]:
+    """회로 쌍은 순서를 따지지 않는다(LV-HV = HV-LV). 표기 언어는 지시문이 영어로 맞춘다."""
+    def pair(item: str) -> str:
+        return "-".join(sorted(part.strip().upper() for part in item.split("-")))
+
+    def canonical(condition: Condition) -> Condition:
+        return replace(condition, items=tuple(pair(item) for item in condition.items))
+
+    return canonical(required), {test_id: tuple(canonical(c) for c in conditions) for test_id, conditions in present.items()}
