@@ -101,4 +101,4 @@ def test_factory_strips_pasted_whitespace_from_supabase_settings(monkeypatch):
     monkeypatch.setenv("SUPABASE_SECRET_KEY", f"{SECRET}\n")
     cache = build_test_cache()
     assert cache.endpoint == "https://proj.supabase.co/rest/v1/test_item_extractions"
-    assert cache._headers["apikey"] == SECRET
+    assert cache.rest._secret == SECRET

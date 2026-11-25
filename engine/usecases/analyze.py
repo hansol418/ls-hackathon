@@ -44,8 +44,7 @@ def analyze(request: AnalysisRequest, ports: EnginePorts, explain: bool = True) 
         raise ValueError(f"검토 건 종류는 {CASE_KINDS} 중 하나여야 한다: {request.case_kind!r}")
     requirements, test_items, errors = extract_all(request, ports)
     matches = match_items(ports, [r.requirement for r in requirements], [t.test_item for t in test_items])
-    tests_by_id = {record.test_item.test_item_id: record.test_item for record in test_items}
-    verdicts = tuple(_judge_one(record.requirement, matches, tests_by_id) for record in requirements)
+    verdicts = judge_all(requirements, test_items, matches)
     result = AnalysisResult(request.case_kind, requirements, test_items, verdicts, errors)
     return explain_verdicts(result, ports) if explain else result
 
@@ -55,6 +54,14 @@ def match_items(ports: EnginePorts, requirements: Sequence[Requirement], test_it
     if not requirements or not test_items:
         return {}
     return call_ai("match", lambda: ports.matcher.match(list(requirements), list(test_items)))
+
+
+def judge_all(
+    requirements: Sequence[RequirementRecord], test_items: Sequence[TestItemRecord], matches: dict[str, MatchResult]
+) -> tuple[VerdictRecord, ...]:
+    """판정(규칙, AI 없음). 분석 응답과 분석 결과 저장이 같은 판정을 쓴다."""
+    tests_by_id = {record.test_item.test_item_id: record.test_item for record in test_items}
+    return tuple(_judge_one(record.requirement, matches, tests_by_id) for record in requirements)
 
 
 def _judge_one(requirement: Requirement, matches: dict, tests_by_id: dict) -> VerdictRecord:
