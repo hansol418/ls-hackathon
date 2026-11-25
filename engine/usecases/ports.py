@@ -12,6 +12,10 @@ class AiCallFailed(Exception):
     """AI 호출이 실패했거나 응답이 약속한 형식이 아니다. 메시지는 원인이다."""
 
 
+class AiCredentialFailed(AiCallFailed):
+    """키 문제(인증 실패·크레딧 소진·권한 없음·자격 증명 없음). 이때만 대체 AI 제공사로 넘어간다."""
+
+
 @dataclass(frozen=True)
 class SourceLocation:
     document_id: str

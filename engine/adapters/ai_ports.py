@@ -1,17 +1,19 @@
-"""ports.py의 Extractor·Matcher·Explainer를 Claude로 구현한다. 응답은 받은 뒤 코드가 한 번 더 검사한다."""
+"""ports.py의 Extractor·Matcher·Explainer를 AI 호출기(asker)로 구현한다. 제공사(Claude·Gemini)는 모른다.
+
+응답은 받은 뒤 코드가 한 번 더 검사한다.
+"""
 
 import json
 from collections.abc import Sequence
-from typing import Any
 
-from engine.adapters import claude_prompts as prompts
-from engine.adapters.claude_call import ClaudeSettings, ask_json
+from engine.adapters import ai_prompts as prompts
+from engine.adapters.ai_fallback import Asker
 from engine.adapters.contract_json import condition_from_json, missing_condition_to_json
 from engine.domain.explanation_guard import Explanation
 from engine.domain.models import Match, Requirement, TestItem, Verdict
 from engine.usecases.ports import AiCallFailed, ExtractedRequirement, ExtractedTestItem, MatchResult, TextChunk
 
-__all__ = ["ClaudeExplainer", "ClaudeExtractor", "ClaudeMatcher", "ClaudeSettings"]
+__all__ = ["AiExplainer", "AiExtractor", "AiMatcher"]
 
 
 def _chunks_prompt(chunks: Sequence[TextChunk]) -> str:
@@ -24,9 +26,9 @@ def _quote(raw: dict, chunk: TextChunk) -> str:
     return quote if quote and quote in chunk.text else chunk.text
 
 
-class ClaudeExtractor:
-    def __init__(self, client: Any, settings: ClaudeSettings) -> None:
-        self.client, self.settings = client, settings
+class AiExtractor:
+    def __init__(self, ask: Asker) -> None:
+        self.ask = ask
 
     def extract_requirements(self, chunks: Sequence[TextChunk]) -> list[ExtractedRequirement]:
         rows = self._extract(chunks, (prompts.EXTRACT_REQUIREMENTS_SYSTEM, "requirements", prompts.REQUIREMENT_EXTRA))
@@ -45,7 +47,7 @@ class ClaudeExtractor:
             return []
         system, list_name, extra = spec
         schema = prompts.extraction_schema(list_name, extra)
-        reply = ask_json(self.client, self.settings, (system, _chunks_prompt(chunks)), schema)
+        reply = self.ask((system, _chunks_prompt(chunks)), schema)
         rows = []
         for raw in reply.get(list_name, []):
             index = raw.get("chunk_index")
@@ -59,9 +61,9 @@ def _conditions(raw: dict) -> tuple:
     return tuple(condition_from_json(c) for c in raw.get("conditions", []))
 
 
-class ClaudeMatcher:
-    def __init__(self, client: Any, settings: ClaudeSettings) -> None:
-        self.client, self.settings = client, settings
+class AiMatcher:
+    def __init__(self, ask: Asker) -> None:
+        self.ask = ask
 
     def match(self, requirements: Sequence[Requirement], test_items: Sequence[TestItem]) -> dict[str, MatchResult]:
         payload = {
@@ -69,7 +71,7 @@ class ClaudeMatcher:
             "test_items": [{"test_item_id": t.test_item_id, "text": t.text_original} for t in test_items],
         }
         user = json.dumps(payload, ensure_ascii=False)
-        reply = ask_json(self.client, self.settings, (prompts.MATCH_SYSTEM, user), prompts.MATCH_SCHEMA)
+        reply = self.ask((prompts.MATCH_SYSTEM, user), prompts.MATCH_SCHEMA)
         known_tests = {t.test_item_id for t in test_items}
         by_requirement = {row.get("requirement_id"): row.get("candidates", []) for row in reply.get("requirements", [])}
         results = {}
@@ -90,9 +92,9 @@ def _match_result(raw_candidates: list[dict], known_tests: set[str]) -> MatchRes
     return MatchResult(tuple(as_match(c) for c in ranked if c.get("is_match")), tuple(as_match(c) for c in ranked))
 
 
-class ClaudeExplainer:
-    def __init__(self, client: Any, settings: ClaudeSettings) -> None:
-        self.client, self.settings = client, settings
+class AiExplainer:
+    def __init__(self, ask: Asker) -> None:
+        self.ask = ask
 
     def explain(self, requirement: Requirement, verdict: Verdict, used_tests: Sequence[TestItem]) -> Explanation:
         payload = {
@@ -103,7 +105,7 @@ class ClaudeExplainer:
             "tests": [t.text_original for t in used_tests],
         }
         user = json.dumps(payload, ensure_ascii=False)
-        reply = ask_json(self.client, self.settings, (prompts.EXPLAIN_SYSTEM, user), prompts.EXPLAIN_SCHEMA)
+        reply = self.ask((prompts.EXPLAIN_SYSTEM, user), prompts.EXPLAIN_SCHEMA)
         return Explanation(
             text=reply.get("text", ""),
             risk=reply.get("risk", ""),
