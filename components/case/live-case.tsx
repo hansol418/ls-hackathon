@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { confirmationRows } from "@/lib/store/confirmation-rows";
 import { downloadOutputs, startReanalysis } from "@/lib/store/supabase-analysis";
 import { requirementChange } from "@/lib/store/requirement-rows";
-import { loadCase, saveConfirmations, saveRequirementChange, type CaseDetail } from "@/lib/store/supabase-cases";
+import { latestRun, loadCase, saveConfirmations, saveRequirementChange, type CaseDetail } from "@/lib/store/supabase-cases";
 import type { CaseAction, CaseState } from "@/lib/case-state";
 import { PageHeader } from "../card";
 import { useMe } from "../me-context";
@@ -69,6 +69,7 @@ export function LiveCase({ id }: { id: string }) {
     },
   };
   const lastFailed = detail.run?.status === "failed" ? detail.run.stepLog.find((s) => s.status === "failed") : undefined;
+  const explaining = detail.run?.status === "running" && detail.run.id === detail.resultRunId;
   return (
     <>
       {lastFailed && (
@@ -76,8 +77,24 @@ export function LiveCase({ id }: { id: string }) {
           마지막 다시 분석이 실패해 이전 결과를 보여 줘요({(lastFailed as { error?: string }).error ?? lastFailed.step}). 잠시 뒤 다시 분석을 눌러 주세요.
         </p>
       )}
+      {explaining && <ExplainingNotice caseId={id} onDone={reload} />}
       {/* 다시 분석이 끝나면 새 판정으로 처음부터 그린다(화면 상태는 실행마다 새로) */}
-      <CaseWorkspace key={detail.resultRunId} item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />
+      <CaseWorkspace key={`${detail.resultRunId}-${explaining ? "explaining" : "done"}`} item={detail.item} initialRequirements={detail.requirements} initialTab="matrix" live={live} />
     </>
+  );
+}
+
+// 판정이 끝나 표는 띄웠고 설명(빠진 조건의 위험·보완 시험)은 아직 붙는 중. 끝나면 다시 읽어 설명까지 보인다.
+function ExplainingNotice({ caseId, onDone }: { caseId: string; onDone: () => void }) {
+  useEffect(() => {
+    const timer = window.setInterval(() => void latestRun(caseId).then((run) => {
+      if (run && run.status !== "running") onDone();
+    }).catch(() => undefined), 2000);
+    return () => window.clearInterval(timer);
+  }, [caseId, onDone]);
+  return (
+    <p role="status" className="mb-3 rounded-md bg-accent-soft px-3 py-2 text-[13px] text-accent">
+      판정은 끝났어요. 빠진 조건의 설명·위험·보완 시험을 붙이는 중이에요(보통 10초 안). 확정은 지금 해도 돼요.
+    </p>
   );
 }
