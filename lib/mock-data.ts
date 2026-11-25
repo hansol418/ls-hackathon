@@ -7,7 +7,7 @@ export const mockCases: ReviewCase[] = [
     title: "고객 A 신규 요구 (1,000 V급)",
     kind: "carry_over",
     baseProduct: "EVR-M100 (1,000 V / 100 A급, 가상)",
-    counts: { satisfied: 6, partial: 4, missing: 1, needs_review: 1 },
+    counts: { satisfied: 5, partial: 4, missing: 1, needs_review: 2 },
     confirmed: 0,
     updatedAt: "2026-11-25",
   },

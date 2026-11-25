@@ -69,6 +69,12 @@ export function EvidencePanel({
               <ReasonChips reasons={requirement.reasons} />
             </div>
             <p className="text-sm">{requirement.text}</p>
+            {requirement.reasons.includes("edition_incomparable") && (
+              <p className="rounded-md bg-bg p-3 text-[13px] text-muted">
+                요구가 정한 규격판과 시험의 판이 달라요. 시험 값이 같아도 충족으로 보지 않고, 연구원이 판 사이의 변경점을
+                보고 정해요(옛 판의 &quot;합&quot;을 새 판 요구의 충족으로 옮기지 않아요).
+              </p>
+            )}
 
             <section>
               <h3 className="mb-1 text-xs text-muted">
