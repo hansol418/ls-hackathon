@@ -139,7 +139,15 @@ def _escaped(gold, engine):
     return _is_gap(gold["verdict"]) and engine["verdict"] == codes.SATISFIED and engine["bulk_eligible_part"]
 
 
-def verdict_metrics(pairs):
+def _with_unextracted_gaps(groups, not_extracted, item):
+    """엔진이 뽑지 못한 검증 갭을 검출 실패로 더한다(한솔 결정 11/25: 검출률 분모에 넣기)."""
+    for gold in not_extracted:
+        if _is_gap(gold["verdict"]):
+            groups[gold["case_id"]].append(item)
+    return groups
+
+
+def verdict_metrics(pairs, not_extracted=()):
     def detected(gold, engine):
         return (int(engine["verdict"] != codes.SATISFIED), 1) if _is_gap(gold["verdict"]) else None
 
@@ -160,8 +168,10 @@ def verdict_metrics(pairs):
         return (int(engine["verdict"] == codes.PARTIAL), 1) if gold["verdict"] == codes.PARTIAL else None
 
     return [
-        make_metric("detection_rate", "검출률", _by_case(pairs, detected)),
-        make_metric("miss_rate", "미검률", _by_case(pairs, missed)),
+        make_metric("detection_rate", "검출률",
+                    _with_unextracted_gaps(_by_case(pairs, detected), not_extracted, (0, 1))),
+        make_metric("miss_rate", "미검률",
+                    _with_unextracted_gaps(_by_case(pairs, missed), not_extracted, (1, 1))),
         make_metric("false_call_rate", "과검률", _by_case(pairs, false_call)),
         make_metric("needs_review_rate", "확인 필요 비율",
                     _by_case(pairs, lambda g, e: (int(e["verdict"] == codes.NEEDS_REVIEW), 1))),
@@ -205,7 +215,7 @@ def score(gold_labels, engine_records, k_values=(1, 3)):
     metrics = (
         extraction_metrics(joined)
         + matching_metrics(pairs, k_values)
-        + verdict_metrics(pairs)
+        + verdict_metrics(pairs, joined["not_extracted"])
         + reason_summary["metrics"]
         + condition_metrics(pairs)
         + bulk_exclusion_metrics(pairs)

@@ -148,7 +148,7 @@
    ],
    "missing_conditions": [
     {
-     "key": "voltage",
+     "key": "applied_voltage",
      "min": 500,
      "min_inclusive": false,
      "max": 1000,
@@ -183,7 +183,7 @@
    ],
    "missing_conditions": [
     {
-     "key": "dielectric_voltage",
+     "key": "applied_voltage",
      "min": 2500,
      "min_inclusive": false,
      "max": 3000,
@@ -368,7 +368,7 @@
    ],
    "missing_conditions": [
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "min": 450,
      "min_inclusive": false,
      "max": 800,

@@ -138,7 +138,7 @@
      "unit": "MOhm"
     },
     {
-     "key": "voltage",
+     "key": "applied_voltage",
      "value": 1000,
      "unit": "V"
     }
@@ -157,7 +157,7 @@
    },
    "conditions": [
     {
-     "key": "dielectric_voltage",
+     "key": "applied_voltage",
      "min": 3000,
      "unit": "Vrms"
     },
@@ -234,13 +234,13 @@
    },
    "conditions": [
     {
-     "key": "vibration_freq",
+     "key": "frequency",
      "min": 10,
      "max": 1000,
      "unit": "Hz"
     },
     {
-     "key": "vibration_accel",
+     "key": "acceleration",
      "min": 1.0,
      "unit": "g"
     },
@@ -272,13 +272,13 @@
    },
    "conditions": [
     {
-     "key": "vibration_freq",
+     "key": "frequency",
      "min": 10,
      "max": 200,
      "unit": "Hz"
     },
     {
-     "key": "vibration_accel",
+     "key": "acceleration",
      "min": 4.5,
      "unit": "g"
     },
@@ -310,7 +310,7 @@
    },
    "conditions": [
     {
-     "key": "shock_accel",
+     "key": "acceleration",
      "min": 196,
      "unit": "m_s2",
      "group": "functional"
@@ -322,7 +322,7 @@
      "group": "functional"
     },
     {
-     "key": "shock_accel",
+     "key": "acceleration",
      "min": 490,
      "unit": "m_s2",
      "group": "destructive"
@@ -377,7 +377,7 @@
      "unit": "A"
     },
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "value": 800,
      "unit": "V"
     },
@@ -406,7 +406,7 @@
      "unit": "A"
     },
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "value": 450,
      "unit": "V"
     },

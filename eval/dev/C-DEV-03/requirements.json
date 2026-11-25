@@ -91,7 +91,7 @@
    },
    "conditions": [
     {
-     "key": "shock_accel",
+     "key": "acceleration",
      "min": 196,
      "unit": "m_s2"
     },
@@ -135,7 +135,7 @@
      "unit": "MOhm"
     },
     {
-     "key": "voltage",
+     "key": "applied_voltage",
      "value": 1000,
      "unit": "V"
     },
@@ -158,7 +158,7 @@
    },
    "conditions": [
     {
-     "key": "dielectric_voltage",
+     "key": "applied_voltage",
      "min": 3000,
      "unit": "Vrms"
     },
@@ -275,7 +275,7 @@
      "unit": "A"
     },
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "value": 800,
      "unit": "V"
     },
@@ -313,7 +313,7 @@
      "unit": "A"
     },
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "value": 1000,
      "unit": "V"
     },
@@ -393,7 +393,7 @@
      "unit": "A"
     },
     {
-     "key": "voltage",
+     "key": "supply_voltage",
      "value": 450,
      "unit": "V"
     },

@@ -33,6 +33,24 @@ def test_detection_counts_needs_review_as_detected(verdict_case):
     assert value(result, "miss_rate") == pytest.approx(1 - detection["value"])
 
 
+def test_unextracted_gap_counts_as_missed_in_detection():
+    """엔진이 뽑지 못한 검증 갭은 검출률 분모에 들어가 놓침으로 센다(한솔 결정 11/25)."""
+    gold_labels = [
+        gold("R1", "1", "partial", reasons=["below_criteria"]), gold("R2", "2", "missing"),
+        gold("R3", "3", "satisfied"), gold("R4", "4", "satisfied"),
+    ]
+    engine_records = [engine("E1", "1", "partial"), engine("E3", "3", "satisfied")]  # R2(갭)·R4(충족) 못 뽑음
+    result = score(gold_labels, engine_records)
+    detection = metric_by_key(result, "detection_rate")
+    miss = metric_by_key(result, "miss_rate")
+    assert (detection["numerator"], detection["denominator"]) == (1, 2)
+    assert (miss["numerator"], miss["denominator"]) == (1, 2)
+    # 과검률·유출은 엔진이 판정을 낸 요구만 본다
+    false_call = metric_by_key(result, "false_call_rate")
+    assert (false_call["numerator"], false_call["denominator"]) == (0, 1)
+    assert result["escape_count"] == 0
+
+
 def test_false_call_denominator_is_gold_satisfied(verdict_case):
     false_call = metric_by_key(score(*verdict_case), "false_call_rate")
     assert (false_call["numerator"], false_call["denominator"]) == (2, 3)
