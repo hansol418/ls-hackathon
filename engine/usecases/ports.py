@@ -1,0 +1,94 @@
+"""바깥이 구현할 인터페이스와 경계를 넘는 값. 실제 구현은 engine/adapters(파일 읽기, Claude)에 둔다."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol
+
+from engine.domain.explanation_guard import Explanation
+from engine.domain.models import Condition, Match, Requirement, TestItem, Verdict
+
+
+class AiCallFailed(Exception):
+    """AI 호출이 실패했거나 응답이 약속한 형식이 아니다. 메시지는 원인이다."""
+
+
+@dataclass(frozen=True)
+class SourceLocation:
+    document_id: str
+    page: int | None = None
+    section: str | None = None
+    sheet: str | None = None
+    row: int | None = None
+    cell: str | None = None
+
+
+@dataclass(frozen=True)
+class DocumentInput:
+    document_id: str
+    filename: str
+    content: bytes
+
+
+@dataclass(frozen=True)
+class TextChunk:
+    location: SourceLocation
+    text: str
+
+
+@dataclass(frozen=True)
+class ReadResult:
+    chunks: tuple[TextChunk, ...]
+    error_code: str | None = None
+    cause: str = ""
+    hint: str = ""
+
+
+@dataclass(frozen=True)
+class ExtractedRequirement:
+    source: SourceLocation
+    text_original: str
+    conditions: tuple[Condition, ...]
+    category: str
+    language: str
+
+
+@dataclass(frozen=True)
+class ExtractedTestItem:
+    source: SourceLocation
+    text_original: str
+    conditions: tuple[Condition, ...]
+    result: str
+
+
+@dataclass(frozen=True)
+class MatchResult:
+    """matches는 AI가 짝이라고 본 것, candidates는 채점용 상위 후보(최대 3개)."""
+
+    matches: tuple[Match, ...]
+    candidates: tuple[Match, ...]
+
+
+class DocumentReader(Protocol):
+    def read(self, document: DocumentInput) -> ReadResult: ...
+
+
+class Extractor(Protocol):
+    def extract_requirements(self, chunks: Sequence[TextChunk]) -> list[ExtractedRequirement]: ...
+
+    def extract_test_items(self, chunks: Sequence[TextChunk]) -> list[ExtractedTestItem]: ...
+
+
+class Matcher(Protocol):
+    def match(self, requirements: Sequence[Requirement], test_items: Sequence[TestItem]) -> dict[str, MatchResult]: ...
+
+
+class Explainer(Protocol):
+    def explain(self, requirement: Requirement, verdict: Verdict, used_tests: Sequence[TestItem]) -> Explanation: ...
+
+
+@dataclass(frozen=True)
+class EnginePorts:
+    reader: DocumentReader
+    extractor: Extractor
+    matcher: Matcher
+    explainer: Explainer
