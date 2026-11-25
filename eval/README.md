@@ -28,6 +28,7 @@ python -m pytest eval/tests -q
 | `io.py`, `xlsx_reader.py` | JSON·샘플 엑셀 읽기 (파일을 여는 곳은 여기뿐) |
 | `baseline_keyword.py` | 비교 기준선: 낱말 겹침이 기준 이상이면 충족, 아니면 누락 |
 | `report.py` | 한국어 마크다운 보고서 CLI |
+| `agreement_kappa.py` | 평가자 간 일치도(판정 기준서 6절): 두 번째 평가자용 빈 라벨 양식 만들기, 채운 양식과 정답 비교(kappa, 판정·짝·이유 일치, 논의한 요구 뺀 값). 양식 엑셀은 이 파일이 직접 연다 |
 
 ## 지표
 
