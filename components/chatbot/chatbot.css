@@ -75,6 +75,10 @@
 /* 폰에서는 하단 메뉴(높이 약 4rem) 위로 로봇 버튼을 올린다. 열린 창은 같은 오른쪽 아래 기준점을 쓴다 */
 @media (max-width: 767px) {
   .chatbot-root:not(.open) { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  /* 폰에서는 로봇을 줄이고(104 → 72px), 본문 아래에 로봇 높이만큼 여백을 둬 마지막 카드의 "판정 확정" 버튼을
+     로봇이 가리지 않게 한다(원준 11/26 제보). 여백은 하단 메뉴(4.5rem) + 로봇(약 6.5rem) */
+  .chatbot-fab-img { width: 72px; height: 72px; }
+  body:has(.chatbot-root) main#main { padding-bottom: calc(11rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 520px) {
   .chatbot-root { right: max(12px, env(safe-area-inset-right)); }
