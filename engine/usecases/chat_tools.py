@@ -117,7 +117,11 @@ def lookup_criteria(context: ChatContext, standard: str | None = None, keyword: 
 
 
 def search_history(context: ChatContext, query: str) -> dict:
+    """검색어가 없으면 최근 확정한 것부터 보여 준다('지난번엔 어떻게 했지?'처럼 특정 요구를 말하지 않는 질문)."""
     terms = _terms(query)
+    if not terms:
+        recent = sorted(context.history, key=lambda h: h.confirmed_at, reverse=True)
+        return {"history": [asdict(h) for h in recent[:_LIMIT]]}
     hits = sorted(((_score(terms, h.requirement_text), h) for h in context.history), key=lambda x: -x[0])
     return {"history": [asdict(h) for score, h in hits if score][:_LIMIT]}
 

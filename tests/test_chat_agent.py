@@ -63,3 +63,14 @@ def test_endless_tool_calls_are_cut_off():
     with pytest.raises(AnalysisFailed) as raised:
         LangGraphChatAgent(model).answer("계속 찾아", [], context())
     assert raised.value.stage == "chat"
+
+
+def test_list_results_become_sources_but_only_codes_the_answer_mentions():
+    model = fake(call("list_requirements", {"verdict": ""}), AIMessage(content="부분 검증은 R-002 한 건입니다.\n근거: R-002"))
+    result = LangGraphChatAgent(model).answer("부분 검증은?", [], context())
+    assert result.sources == [{"kind": "requirement", "code": "R-002"}]
+
+
+def test_search_hits_not_used_in_the_answer_are_not_sources():
+    model = fake(call("search_documents", {"query": "insulation storage"}), AIMessage(content="단가는 찾을 수 없습니다."))
+    assert LangGraphChatAgent(model).answer("단가는?", [], context()).sources == []

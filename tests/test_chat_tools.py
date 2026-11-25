@@ -83,3 +83,7 @@ def test_tools_say_when_there_is_no_analysis_yet():
 def test_tool_names_are_read_only():
     assert set(tools.READ_ONLY_TOOLS) == {"search_documents", "lookup_requirement", "list_requirements", "lookup_test_item",
                                           "lookup_criteria", "search_history", "explain_reason"}
+
+
+def test_search_history_without_words_returns_recent_confirmations():
+    assert tools.search_history(context(), "")["history"][0]["requirement_code"] == "R-003"

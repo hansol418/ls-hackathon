@@ -49,7 +49,8 @@ class LangGraphChatAgent:
             raise AnalysisFailed("chat", f"챗봇 AI 호출 실패({type(error).__name__})",
                                  "잠시 뒤 다시 물어 주세요. 계속되면 서버의 Claude 설정을 확인해 주세요.") from error
         new = state["messages"][len(messages):]
-        return ChatAnswer(_final_text(new), _sources(new), _steps(new))
+        answer = _final_text(new)
+        return ChatAnswer(answer, _sources(new, answer), _steps(new))
 
 
 def _react_graph(model, tools: list[StructuredTool]):
@@ -99,7 +100,8 @@ def _tools(context: ChatContext) -> list[StructuredTool]:
         return as_json(chat_tools.lookup_criteria(context, standard or None, keyword or None, condition_key or None))
 
     def search_history(query: str) -> str:
-        """같은 사용자의 다른 검토 건에서 확정한 판정을 요구 문장 단어로 찾는다('지난번 비슷한 건'). 영어 검색어를 넣어라."""
+        """같은 사용자의 다른 검토 건에서 확정한 판정을 요구 문장 단어로 찾는다('지난번 비슷한 건'). 영어 검색어를 넣어라.
+        어떤 요구인지 질문에 없으면 query를 비워 최근 확정 이력부터 보고 답하라(되묻기 전에 먼저 찾는다)."""
         return as_json(chat_tools.search_history(context, query))
 
     def explain_reason(code: str) -> str:
@@ -124,19 +126,29 @@ def _steps(messages: list) -> list[dict]:
     return [{"tool": call["name"], "input": call["args"]} for m in messages if isinstance(m, AIMessage) for call in m.tool_calls]
 
 
-def _sources(messages: list) -> list[dict]:
-    """도구 결과에서 근거로 쓸 요구·시험·기준표 행을 모은다(중복 없이, 나온 순서대로)."""
+def _sources(messages: list, answer: str) -> list[dict]:
+    """도구 결과 중 답에 실제로 쓴 요구·시험·기준표 행만 근거로 모은다(중복 없이, 나온 순서대로).
+    검색에 걸렸지만 답에 나오지 않은 행까지 근거로 보이면 화면에서 근거가 부풀어 보인다."""
     found: list[dict] = []
     for message in messages:
         if isinstance(message, ToolMessage):
             for source in _sources_in(_parse(message.content)):
-                if source not in found:
+                if source not in found and _mentioned(source, answer):
                     found.append(source)
     return found
 
 
+def _mentioned(source: dict, answer: str) -> bool:
+    if source["kind"] != "criterion":
+        return source["code"] in answer
+    clause = source["clause"]
+    number = clause.split()[0] if clause[:1].isdigit() else clause  # 조항 번호가 있으면 번호로, 없으면 이름 전체로
+    return clause in answer or number in answer
+
+
 def _sources_in(result: dict) -> list[dict]:
     sources = [{"kind": r["kind"], "code": r["code"]} for r in result.get("results", [])]
+    sources += [{"kind": "requirement", "code": r["code"]} for r in result.get("requirements", [])]
     if result.get("found") and "verdict" in result:
         sources.append({"kind": "requirement", "code": result["code"]})
         sources += [{"kind": "test_item", "code": t["code"]} for t in result.get("tests", [])]
