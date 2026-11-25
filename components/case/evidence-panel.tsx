@@ -76,6 +76,14 @@ export function EvidencePanel({
               </p>
             )}
 
+            {requirement.explanation && <p className="text-[13px]">{requirement.explanation}</p>}
+            {requirement.risk && (
+              <p className="rounded-md bg-bg p-3 text-[13px]">
+                <span className="font-medium">위험: </span>
+                {requirement.risk}
+              </p>
+            )}
+
             <section>
               <h3 className="mb-1 text-xs text-muted">
                 요구 원문 · {requirement.requirementEvidence.doc} {requirement.requirementEvidence.where}

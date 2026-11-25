@@ -91,6 +91,8 @@ export interface Requirement {
   requirementEvidence: Evidence;
   testEvidence?: Evidence;
   note?: string;
+  explanation?: string; // ERD verdicts.explanation: 판정 설명 한두 문장(분석 단계에서 붙음)
+  risk?: string; // ERD verdicts.risk: 이대로 두면 생기는 위험 한 줄
   supersedes?: string; // 연구원이 고친 수정본이 가리키는 원본 요구사항 id
 }
 

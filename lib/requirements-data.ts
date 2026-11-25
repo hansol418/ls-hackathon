@@ -105,6 +105,8 @@ export const exampleRequirements: Requirement[] = [
     verdict: "partial",
     reasons: ["condition_subset"],
     missing: [{ key: "axes", missing_items: ["X", "Y"] }],
+    explanation: "요구는 X·Y·Z 세 방향인데 시험은 Z축 한 방향만 했어요.",
+    risk: "X·Y축 진동 시험 없이 통과로 보이면 검증 갭이 유출될 수 있어요.",
     matchConfidence: 0.88,
     bulkExclude: [],
     requirementEvidence: {
