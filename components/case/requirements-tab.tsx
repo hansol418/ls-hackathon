@@ -2,6 +2,7 @@
 
 import type { Requirement } from "@/lib/types";
 import { PlusIcon } from "../icons";
+import { UploadZone } from "../upload-zone";
 
 function originLabel(req: Requirement): string {
   if (req.supersedes) return `수정본 (${req.supersedes} 고침)`;
@@ -24,17 +25,11 @@ export function RequirementsTab({
 
   return (
     <div className="space-y-4">
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-line bg-surface p-4">
-        <div>
-          <p className="font-medium">고객 A 요구 문서.docx</p>
-          <p className="text-xs text-muted">
-            문서를 올리면 AI가 요구사항을 뽑아요. 이 화면은 예시라 올리기는 동작하지 않아요.
-          </p>
-        </div>
-        <button type="button" disabled className="h-10 rounded-md border border-line px-4 text-muted opacity-60">
-          문서 올리기
-        </button>
-      </section>
+      <UploadZone
+        title="요구 문서"
+        hint="고객이 보낸 요구 문서를 올리면 AI가 요구사항을 뽑아요. 예시 화면이라 실제로 올리지는 않고, 형식과 용량만 검사해요."
+        initial={[{ name: "고객 A 요구 문서.docx", sizeMb: 0.4, state: "ok", message: "요구사항 12개를 읽었어요." }]}
+      />
 
       <div className="flex items-center justify-between">
         <p className="num text-sm text-muted">
@@ -50,7 +45,7 @@ export function RequirementsTab({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className="overflow-x-auto card">
         <table className="w-full min-w-[640px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">

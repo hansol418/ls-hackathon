@@ -11,7 +11,7 @@ export function OutputsTab({ state }: { state: CaseState }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-line bg-surface p-4">
+      <section className="card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[15px] font-semibold">DR 요약 (한 장)</h2>
           <span className="num text-sm text-muted">검증 갭 {gaps.length}건</span>
@@ -45,7 +45,7 @@ export function OutputsTab({ state }: { state: CaseState }) {
         <p className="mt-3 text-xs text-muted">화면과 Excel 시트로 내보내요. 이 화면은 예시라 파일은 만들지 않아요.</p>
       </section>
 
-      <section className="rounded-lg border border-line bg-surface p-4">
+      <section className="card p-4">
         <h2 className="mb-2 text-[15px] font-semibold">보완 시험 계획 초안</h2>
         {gaps.length === 0 ? (
           <p className="text-muted">보완할 시험이 없어요.</p>

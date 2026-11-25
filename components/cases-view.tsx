@@ -3,7 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { mockCases, totalOf } from "@/lib/mock-data";
-import type { CaseKind, ReviewCase } from "@/lib/types";
+import type { CaseKind, ReviewCase, Verdict } from "@/lib/types";
+import { VERDICT_META } from "./verdict";
 import { CaseTable } from "./case-table";
 import { PageHeader } from "./card";
 import { PlusIcon } from "./icons";
@@ -22,8 +23,13 @@ const FILTERS: Array<[Filter, string]> = [
 export function CasesView() {
   const searchParams = useSearchParams();
   const [cases, setCases] = useState<ReviewCase[]>(mockCases);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>(searchParams.get("status") === "pending" ? "pending" : "all");
+  // 홈 숫자 카드에서 넘어오면 그 판정이 있는 검토 건만 보인다(IA HOME-01).
+  const verdictParam = searchParams.get("verdict");
+  const [verdict, setVerdict] = useState<Verdict | null>(
+    verdictParam && verdictParam in VERDICT_META ? (verdictParam as Verdict) : null,
+  );
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [dialogOpen, setDialogOpen] = useState(searchParams.get("new") === "1");
 
   function create(input: NewCaseInput) {
@@ -42,6 +48,7 @@ export function CasesView() {
 
   const visible = cases.filter((item) => {
     if (query && !item.title.includes(query.trim())) return false;
+    if (verdict && item.counts[verdict] === 0) return false;
     if (filter === "pending") return item.confirmed < totalOf(item.counts);
     return filter === "all" || item.kind === filter;
   });
@@ -50,6 +57,7 @@ export function CasesView() {
     <>
       <PageHeader
         title="검토 건"
+        eyebrow="업무"
         description="종류를 고르고 문서를 올려 요구와 시험을 대조합니다."
         action={
           <button
@@ -78,6 +86,18 @@ export function CasesView() {
             {label}
           </button>
         ))}
+        {verdict && (
+          <button
+            type="button"
+            onClick={() => setVerdict(null)}
+            aria-label={`${VERDICT_META[verdict].label} 필터 해제`}
+            className="inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-[13px]"
+            style={{ color: VERDICT_META[verdict].fg }}
+          >
+            {VERDICT_META[verdict].icon}
+            {VERDICT_META[verdict].label}이 있는 건 ✕
+          </button>
+        )}
         <input
           type="search"
           value={query}

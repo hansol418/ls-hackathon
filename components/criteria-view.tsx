@@ -26,12 +26,36 @@ export function CriteriaView() {
     <>
       <PageHeader
         title="판정 기준표"
+        eyebrow="기준"
         description="판정에 쓰는 시험 조건 기준값이에요. 읽기만 할 수 있고, 값은 정현 님이 넣어요."
       />
-      <p className="mb-3 rounded-md bg-bg p-3 text-xs text-muted">
-        아래는 정현 님 시드 v0.1(GER-M100ST) 중 일부예요. 같은 시험의 조건은 같은 조항으로 묶여 있어요. 근거 수준은 확인(원문을 열어 대조) / 조사(요약만 봄) /
-        가정(공개된 값 없음)이고, 가정 값은 판정에 쓰기 전에 원문을 확인해야 해요.
-      </p>
+      <section className="mb-4 grid gap-3 card p-4 sm:grid-cols-3" aria-label="기준표 정보">
+        <div>
+          <p className="text-xs text-muted">버전</p>
+          <p className="num font-medium">v0.1-2026-11-25</p>
+          <p className="mt-0.5 text-xs text-muted">정현 님 시드(GER-M100ST) 중 일부예요</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">권한</p>
+          <p className="font-medium">읽기 전용</p>
+          <p className="mt-0.5 text-xs text-muted">값은 정현 님이 시드로 넣고, 바뀌면 새 버전으로 추가돼요</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">근거 수준</p>
+          <p className="mt-1 flex flex-wrap gap-1.5">
+            {(Object.keys(LEVEL_STYLE) as EvidenceLevel[]).map((key) => (
+              <span
+                key={key}
+                className="rounded-md px-2 py-0.5 text-xs font-medium"
+                style={{ color: LEVEL_STYLE[key].fg, background: LEVEL_STYLE[key].bg }}
+              >
+                {LEVEL_LABEL[key]}
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 text-xs text-muted">확인=원문 대조, 조사=요약만 봄, 가정=공개값 없음(판정에 쓰기 전에 원문 확인)</p>
+        </div>
+      </section>
 
       <input
         type="search"
@@ -42,11 +66,11 @@ export function CriteriaView() {
         className="mb-3 h-9 w-72 max-w-full rounded-md border border-line bg-surface px-3 text-[13px]"
       />
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className="overflow-x-auto card">
         <table className="w-full min-w-[980px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">
-              <th className="h-10 px-4 font-medium">부품군</th>
+              <th className="h-10 whitespace-nowrap px-4 font-medium">부품군</th>
               <th className="h-10 px-4 font-medium">규격·출처</th>
               <th className="h-10 px-4 font-medium">조항</th>
               <th className="h-10 px-4 font-medium">조건</th>
@@ -59,8 +83,8 @@ export function CriteriaView() {
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="h-24 text-center text-muted">
-                  찾는 기준이 없어요.
+                <td colSpan={8} className="h-28 text-center text-muted">
+                  &quot;{text}&quot;에 맞는 기준이 없어요. 부품군(EV 릴레이), 규격, 조건 이름으로 다시 찾아 보세요.
                 </td>
               </tr>
             )}
@@ -68,7 +92,7 @@ export function CriteriaView() {
               const firstOfClause = index === 0 || rows[index - 1].clause !== row.clause;
               return (
                 <tr key={row.id} className={`border-b border-line last:border-b-0 ${firstOfClause && index > 0 ? "border-t-2" : ""}`}>
-                  <td className="h-10 px-4">{PART_FAMILY_LABEL[row.partFamily]}</td>
+                  <td className="h-10 whitespace-nowrap px-4">{PART_FAMILY_LABEL[row.partFamily]}</td>
                   <td className="px-4 py-2">
                     {row.standard}
                     <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="block text-[11px] text-muted underline">

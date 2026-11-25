@@ -13,6 +13,12 @@ export const exampleRequirements: Requirement[] = [
     matchConfidence: 0.96,
     // 회로 쌍을 행마다 나눠 시험한 경우라 행을 합쳐 충족으로 본다. 합친 충족은 일괄 확정에서 뺀다.
     bulkExclude: ["combined_rows"],
+    conditions: [
+      { label: "회로 쌍 HV-LV", met: true, note: "T-03" },
+      { label: "회로 쌍 HV-HV", met: true, note: "T-18" },
+      { label: "측정 전압 1,000 V DC", met: true, note: "두 행 모두" },
+      { label: "절연저항 100 MΩ 이상", met: true, note: "610·640 MΩ" },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "4.2절",
@@ -51,6 +57,11 @@ export const exampleRequirements: Requirement[] = [
     missing: [],
     matchConfidence: 0.74,
     bulkExclude: ["confidence_below_threshold"],
+    conditions: [
+      { label: "인가 전압 3,000 Vrms", met: true },
+      { label: "인가 시간 1분", met: true },
+      { label: "누설 전류 10 mA 이하", met: true },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "4.3절",
@@ -78,6 +89,10 @@ export const exampleRequirements: Requirement[] = [
     missing: [{ key: "temperature", min: -40, min_inclusive: true, max: 85, max_inclusive: false, unit: "degC" }],
     matchConfidence: 0.93,
     bulkExclude: [],
+    conditions: [
+      { label: "저온 -40 ℃", met: false, note: "시험 없음" },
+      { label: "고온 +85 ℃", met: true, note: "72 h 합격" },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "5.1절",
@@ -109,6 +124,10 @@ export const exampleRequirements: Requirement[] = [
     ],
     matchConfidence: 0.9,
     bulkExclude: [],
+    conditions: [
+      { label: "과전압 18 V", met: false, note: "16 V로 시험" },
+      { label: "시간 60분", met: false, note: "30분만 시험" },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "5.4절",
@@ -138,6 +157,13 @@ export const exampleRequirements: Requirement[] = [
     risk: "X·Y축 진동 시험 없이 통과로 보이면 검증 갭이 유출될 수 있어요.",
     matchConfidence: 0.88,
     bulkExclude: [],
+    conditions: [
+      { label: "주파수 10~1,000 Hz", met: true },
+      { label: "가속도 1.0 G", met: true },
+      { label: "방향 X축", met: false, note: "시험 없음" },
+      { label: "방향 Y축", met: false, note: "시험 없음" },
+      { label: "방향 Z축 8시간", met: true },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "5.6절",
@@ -167,6 +193,9 @@ export const exampleRequirements: Requirement[] = [
     risk: "100,000회 초과 구간이 시험되지 않았는데 합쳐서 통과로 오해할 수 있어요.",
     matchConfidence: 0.91,
     bulkExclude: [],
+    conditions: [
+      { label: "횟수 200,000회", met: false, note: "100,000회까지만" },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "6.1절",
@@ -294,6 +323,9 @@ export const exampleRequirements: Requirement[] = [
     missing: [{ key: "sample_size", min: 3, min_inclusive: false, max: 6, max_inclusive: true, unit: "count" }],
     matchConfidence: 0.92,
     bulkExclude: [],
+    conditions: [
+      { label: "시료 수 6개 이상", met: false, note: "3개로 시험" },
+    ],
     requirementEvidence: {
       doc: "고객 A 요구 문서",
       where: "8.1절",

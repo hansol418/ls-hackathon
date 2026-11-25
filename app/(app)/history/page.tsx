@@ -1,6 +1,7 @@
+import { APP_NAME } from "@/lib/app-name";
 import { HistoryView } from "@/components/history-view";
 
-export const metadata = { title: "확정 이력 · 요구↔시험 대조 도구" };
+export const metadata = { title: `확정 이력 · ${APP_NAME}` };
 
 export default function HistoryPage() {
   return <HistoryView />;

@@ -1,6 +1,7 @@
+import { APP_NAME } from "@/lib/app-name";
 import { CriteriaView } from "@/components/criteria-view";
 
-export const metadata = { title: "판정 기준표 · 요구↔시험 대조 도구" };
+export const metadata = { title: `판정 기준표 · ${APP_NAME}` };
 
 export default function CriteriaPage() {
   return <CriteriaView />;

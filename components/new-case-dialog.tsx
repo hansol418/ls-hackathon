@@ -51,7 +51,7 @@ export function NewCaseDialog({
       ref={ref}
       onClose={onClose}
       aria-labelledby="new-case-title"
-      className="m-auto w-[min(92vw,480px)] rounded-lg border border-line bg-surface p-0 text-fg"
+      className="m-auto w-[min(92vw,480px)] card p-0 text-fg"
     >
       <form onSubmit={submit} className="space-y-4 p-5">
         <h2 id="new-case-title" className="text-[15px] font-semibold">

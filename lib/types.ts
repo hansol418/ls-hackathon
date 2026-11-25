@@ -82,6 +82,13 @@ export interface TestEvidence extends Evidence {
   covers?: string; // 이 행이 덮은 조건 한 줄(예: "+85 ℃ 구간")
 }
 
+// 조건 하나의 충족 여부. 판정은 이 목록이 아니라 규칙(코드)이 내고, 화면은 보여 주기만 한다.
+export interface ConditionCheck {
+  label: string;
+  met: boolean;
+  note?: string;
+}
+
 export interface Requirement {
   id: string;
   text: string;
@@ -95,6 +102,7 @@ export interface Requirement {
   usedTestItemIds?: string[]; // 엔진 used_test_item_ids: 판정에 쓴 시험 항목
   engineNotes?: string[]; // 엔진 notes: 판단하지 못한 조건 메모(예: unit_unconvertible)
   candidates?: MatchCandidate[]; // 엔진 candidates: 채점용, 화면에 그리지 않는다
+  conditions?: ConditionCheck[]; // 요구의 조건을 하나씩 확인한 결과(레퍼런스: Docsie 조건별 확인)
   requirementEvidence: Evidence;
   testEvidence?: TestEvidence[];
   note?: string;

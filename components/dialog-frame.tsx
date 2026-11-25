@@ -31,7 +31,7 @@ export function DialogFrame({
       onClose={onClose}
       aria-label={title}
       style={{ width: `min(94vw, ${width}px)` }}
-      className="m-auto rounded-lg border border-line bg-surface p-0 text-fg"
+      className="m-auto card p-0 text-fg"
     >
       <div className="space-y-4 p-5">
         <h2 className="text-[15px] font-semibold">{title}</h2>

@@ -1,4 +1,5 @@
 import { exampleBaseDocs } from "@/lib/requirements-data";
+import { UploadZone } from "../upload-zone";
 
 // REV-02b 2 기반 제품((나)만): 기반 제품 이름을 적고, 그 제품의 기존 시험 결과를 이 검토 건에 올린다.
 export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
@@ -6,7 +7,7 @@ export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-line bg-surface p-4">
+      <section className="card p-4">
         <label className="block text-xs text-muted">
           기반 제품 이름
           <input
@@ -20,27 +21,20 @@ export function BaseProductTab({ baseProduct }: { baseProduct?: string }) {
         </p>
       </section>
 
-      <section className="rounded-lg border border-line bg-surface p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold">올린 기존 시험 결과</h2>
-          <button type="button" disabled className="h-9 rounded-md border border-line px-3 text-muted opacity-60">
-            문서 올리기
-          </button>
-        </div>
-        <ul className="divide-y divide-line">
-          {exampleBaseDocs.map((doc) => (
-            <li key={doc.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span className="font-medium">{doc.name}</span>
-              <span className="num text-xs text-muted">
-                {doc.version} · 시험 항목 {doc.items}개
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="num mt-3 rounded-md bg-bg p-3 text-sm">
-          요약: 문서 {exampleBaseDocs.length}개, 시험 항목 {items}개. 이 요약을 보고 기반 제품이 맞는지 확인해요.
-        </p>
-      </section>
+      <UploadZone
+        title="기존 시험 결과"
+        hint="기반 제품의 시험 문서(DVP&R, 성적서)를 올려요. 올린 뒤에는 문서·버전·시험 항목 수 요약으로 기반 제품이 맞는지 확인해요."
+        initial={exampleBaseDocs.map((doc) => ({
+          name: doc.name,
+          sizeMb: 0.3,
+          state: "ok" as const,
+          message: `${doc.version} · 시험 항목 ${doc.items}개를 읽었어요.`,
+        }))}
+      />
+
+      <p className="num card p-4 text-sm">
+        요약: 문서 {exampleBaseDocs.length}개, 시험 항목 {items}개. 이 요약을 보고 기반 제품이 맞는지 확인해요.
+      </p>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function HistoryView() {
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className="overflow-x-auto card">
         <table className="w-full min-w-[720px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-xs text-muted">

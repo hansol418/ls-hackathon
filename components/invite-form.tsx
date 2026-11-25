@@ -21,7 +21,8 @@ export function InviteForm({ email }: { email: string }) {
     }
   }
 
-  const fieldClass = "mt-1 h-11 w-full rounded-md border border-line bg-bg px-3 text-fg";
+  const fieldClass =
+    "mt-1.5 h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-[14px] text-fg outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/25";
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
@@ -56,7 +57,7 @@ export function InviteForm({ email }: { email: string }) {
       )}
       <button
         type="submit"
-        className="h-11 w-full rounded-md bg-accent text-[14px] font-medium text-on-accent hover:opacity-90"
+        className="h-11 w-full rounded-lg bg-accent text-[14px] font-semibold text-on-accent hover:opacity-90"
       >
         비밀번호 정하고 시작하기
       </button>
