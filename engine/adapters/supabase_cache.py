@@ -5,39 +5,25 @@ Vercel 함수는 파일이 요청 사이에 남지 않아 DB(test_item_extractio
 비밀 키는 apikey 머리글에만 넣는다(새 sb_secret_ 키는 Authorization에 넣으면 거절된다).
 """
 
-import json
 import logging
-import urllib.error
-import urllib.parse
-import urllib.request
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
+from engine.adapters.supabase_rest import RestError, Send, SupabaseRest, _send
 from engine.adapters.test_item_cache import item_from_json, item_to_json
 from engine.usecases.ports import ExtractedTestItem
 
 TABLE = "test_item_extractions"
-_TIMEOUT_SECONDS = 10
 _HINT = "SUPABASE_URL·SUPABASE_SECRET_KEY와 마이그레이션 0004 적용 여부를 확인하세요. 이번 분석은 AI로 새로 읽습니다."
 log = logging.getLogger(__name__)
-
-Send = Callable[[urllib.request.Request], bytes]
-
-
-def _send(request: urllib.request.Request) -> bytes:
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
-        return response.read()
 
 
 class SupabaseTestItemCache:
     def __init__(self, base_url: str, secret_key: str, send: Send = _send) -> None:
-        self.endpoint = f"{base_url.rstrip('/')}/rest/v1/{TABLE}"
-        self._headers = {"apikey": secret_key, "Content-Type": "application/json"}
-        self._send = send
+        self.rest = SupabaseRest(base_url, secret_key, send)
+        self.endpoint = f"{self.rest.base_url}/rest/v1/{TABLE}"
 
     def get(self, key: str) -> list[ExtractedTestItem] | None:
-        query = urllib.parse.urlencode({"cache_key": f"eq.{key}", "select": "items"})
-        request = urllib.request.Request(f"{self.endpoint}?{query}", headers=self._headers, method="GET")
-        rows = self._call(request, "읽기")
+        rows = self._call("읽기", "GET", query={"cache_key": f"eq.{key}", "select": "items"})
         if not rows:
             return None
         try:
@@ -47,17 +33,14 @@ class SupabaseTestItemCache:
             return None
 
     def put(self, key: str, items: Sequence[ExtractedTestItem]) -> None:
-        body = json.dumps({"cache_key": key, "items": [item_to_json(i) for i in items]}, ensure_ascii=False)
-        headers = self._headers | {"Prefer": "resolution=merge-duplicates,return=minimal"}
-        request = urllib.request.Request(self.endpoint, data=body.encode("utf-8"), headers=headers, method="POST")
-        self._call(request, "저장")
+        body = {"cache_key": key, "items": [item_to_json(i) for i in items]}
+        self._call("저장", "POST", body=body, headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
 
-    def _call(self, request: urllib.request.Request, action: str) -> list | None:
+    def _call(self, action: str, method: str, **kwargs) -> list | None:
         try:
-            raw = self._send(request)
-            return json.loads(raw) if raw else None
-        except urllib.error.HTTPError as error:
-            log.warning("%s %s 실패: HTTP %s %s. %s", TABLE, action, error.code, error.reason, _HINT)
-        except (urllib.error.URLError, TimeoutError, ValueError) as error:
+            return self.rest.call(method, f"/rest/v1/{TABLE}", **kwargs)
+        except RestError as error:
+            log.warning("%s %s 실패: %s. %s", TABLE, action, error, _HINT)
+        except ValueError as error:
             log.warning("%s %s 실패: %s. %s", TABLE, action, type(error).__name__, _HINT)
         return None
