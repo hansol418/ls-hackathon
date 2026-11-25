@@ -26,10 +26,15 @@ def jaccard(left, right):
 def reason_metrics(pairs):
     """이유 정확도(Jaccard 평균)와 이유 코드별 정밀도·검출률."""
     both = _both_partial(pairs)
-    jaccard_items = defaultdict(list)
+    jaccard_items, inclusion_items = defaultdict(list), defaultdict(list)
     for gold, engine in both:
         jaccard_items[gold["case_id"]].append((jaccard(gold["reasons"], engine["reasons"]), 1))
-    metrics = [make_metric("reason_accuracy", "이유 정확도", jaccard_items, kind="mean")]
+        # 채점 규칙 3(11/25): 정답 이유를 엔진이 모두 냈는가(포함 여부) + 집합 일치도(Jaccard)
+        inclusion_items[gold["case_id"]].append((int(set(gold["reasons"]) <= set(engine["reasons"])), 1))
+    metrics = [
+        make_metric("reason_accuracy", "이유 정확도", jaccard_items, kind="mean"),
+        make_metric("reason_inclusion", "이유 포함률", inclusion_items),
+    ]
 
     seen_codes = {reason for gold, engine in both for reason in gold["reasons"] + engine["reasons"]}
     ordered_codes = [code for code in codes.PARTIAL_REASONS] + sorted(seen_codes - set(codes.PARTIAL_REASONS))

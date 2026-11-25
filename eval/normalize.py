@@ -28,14 +28,29 @@ def _place_of(source):
     section = source.get("section")
     if section not in (None, ""):
         cleaned = _SECTION_PREFIX.sub("", str(section).strip()).replace(" ", "")
-        return f"section:{cleaned.rstrip('.')}"
+        place = f"section:{cleaned.rstrip('.')}"
+        # 한 절에 요구(shall 문장)가 여럿이면 셀·문장 번호로 나눈다. 없으면 절만 쓴다
+        cell = source.get("cell")
+        if cell not in (None, ""):
+            place += f"|cell:{_plain(cell)}"
+        return place
     for field in ("page", "cell", "row"):
         value = source.get(field)
         if value not in (None, ""):
             sheet = source.get("sheet")
-            prefix = f"{sheet}!" if sheet and field != "page" else ""
-            return f"{field}:{prefix}{str(value).strip()}"
+            prefix = f"{str(sheet).strip()}!" if sheet and field != "page" else ""
+            return f"{field}:{prefix}{_plain(value)}"
     return None
+
+
+def _plain(value):
+    """위치 값 정리: 앞뒤 공백 제거, 12와 12.0과 "12"를 같게."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    text = str(value).strip()
+    if text.endswith(".0") and text[:-2].lstrip("-").isdigit():
+        text = text[:-2]
+    return text
 
 
 def _id_list(values):
@@ -139,7 +154,9 @@ def normalize_engine(record, case_id=""):
         "missing_conditions": list(record.get("missing_conditions") or []),
         "candidates": candidates,
         "matches": chosen,
-        "bulk_exclude_reasons": sorted(set(record.get("bulk_exclude_reasons") or [])),
+        # 칸이 없으면 None(일괄 확정 대상인지 모름), 빈 목록이면 일괄 확정 대상
+        "bulk_exclude_reasons": (None if record.get("bulk_exclude_reasons") is None
+                                 else sorted(set(record["bulk_exclude_reasons"]))),
     }
 
 

@@ -23,6 +23,14 @@ def aggregate_split(records):
         for test_id, confidence in record["candidates"]:
             best_confidence[test_id] = max(confidence, best_confidence.get(test_id, confidence))
     candidates = sorted(best_confidence.items(), key=lambda entry: -entry[1])
+    # 일괄 확정은 조각마다 따로 일어난다. 충족 조각 중 하나라도 제외 사유가 빈 목록이면
+    # 그 조각은 연구원 확인 없이 확정될 수 있다(유출 후보)
+    satisfied_parts = [record for record in records if record["verdict"] == codes.SATISFIED]
+    bulk_eligible_part = any(record["bulk_exclude_reasons"] == [] for record in satisfied_parts)
+    bulk_unknown = (not bulk_eligible_part
+                    and any(record["bulk_exclude_reasons"] is None for record in satisfied_parts))
+    all_parts_excluded = bool(satisfied_parts) and all(
+        set(record["bulk_exclude_reasons"] or []) - {codes.CONFIDENCE_BELOW_THRESHOLD} for record in satisfied_parts)
     return {
         "case_id": records[0]["case_id"],
         "requirement_ids": [record["requirement_id"] for record in records],
@@ -31,7 +39,10 @@ def aggregate_split(records):
         "missing_conditions": [cond for record in records for cond in record["missing_conditions"]],
         "candidates": candidates,
         "matches": sorted({test_id for record in records for test_id in record["matches"]}),
-        "bulk_exclude_reasons": sorted({code for record in records for code in record["bulk_exclude_reasons"]}),
+        "bulk_exclude_reasons": sorted({code for record in records for code in (record["bulk_exclude_reasons"] or [])}),
+        "bulk_eligible_part": bulk_eligible_part,
+        "bulk_unknown": bulk_unknown,
+        "all_parts_excluded_wo_confidence": all_parts_excluded,
     }
 
 
@@ -123,6 +134,11 @@ def _is_gap(verdict):
     return verdict in (codes.PARTIAL, codes.MISSING)
 
 
+def _escaped(gold, engine):
+    """유출 = 검증 갭 ∧ 엔진 충족 ∧ 일괄 확정 대상인 충족 조각이 있음."""
+    return _is_gap(gold["verdict"]) and engine["verdict"] == codes.SATISFIED and engine["bulk_eligible_part"]
+
+
 def verdict_metrics(pairs):
     def detected(gold, engine):
         return (int(engine["verdict"] != codes.SATISFIED), 1) if _is_gap(gold["verdict"]) else None
@@ -136,8 +152,9 @@ def verdict_metrics(pairs):
     def escape(gold, engine):
         if not _is_gap(gold["verdict"]):
             return None
-        escaped = engine["verdict"] == codes.SATISFIED and not engine["bulk_exclude_reasons"]
-        return (int(escaped), 1)
+        if engine["verdict"] == codes.SATISFIED and engine["bulk_unknown"]:
+            return None  # 제외 사유 칸이 없어 일괄 확정 대상인지 모른다 → result["escape_unknown"]
+        return (int(_escaped(gold, engine)), 1)
 
     def partial_hit(gold, engine):
         return (int(engine["verdict"] == codes.PARTIAL), 1) if gold["verdict"] == codes.PARTIAL else None
@@ -164,8 +181,10 @@ def bulk_exclusion_metrics(pairs):
     def agrees(gold, engine):
         if gold["bulk_should_exclude"] is None or engine["verdict"] != codes.SATISFIED:
             return None
-        engine_excludes = bool(set(engine["bulk_exclude_reasons"]) - {codes.CONFIDENCE_BELOW_THRESHOLD})
-        return (int(engine_excludes == gold["bulk_should_exclude"]), 1)
+        if engine["bulk_unknown"]:
+            return None
+        # 쪼갠 요구는 충족 조각이 모두 제외돼야 "엔진이 제외했다"로 본다
+        return (int(engine["all_parts_excluded_wo_confidence"] == gold["bulk_should_exclude"]), 1)
 
     return [make_metric("bulk_exclusion_accuracy", "일괄 제외 정확도", _by_case(pairs, agrees))]
 
@@ -196,8 +215,9 @@ def score(gold_labels, engine_records, k_values=(1, 3)):
         "per_reason": reason_summary["per_reason"],
         "confusion": matrix,
         "kappa": cohen_kappa(matrix, codes.VERDICTS),
-        "escape_count": sum(1 for g, e in pairs if _is_gap(g["verdict"]) and e["verdict"] == codes.SATISFIED
-                            and not e["bulk_exclude_reasons"]),
+        "escape_count": sum(1 for g, e in pairs if _escaped(g, e)),
+        "escape_unknown": [(g, e) for g, e in pairs if _is_gap(g["verdict"]) and e["verdict"] == codes.SATISFIED
+                           and e["bulk_unknown"]],
         "gold_needs_review": [(g, e) for g, e in pairs if g["verdict"] == codes.NEEDS_REVIEW],
         "edge_cases": [(g, e) for g, e in pairs if g.get("edge_case")],
         "joined": joined,

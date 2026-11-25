@@ -89,7 +89,9 @@ def headline_lines(result):
         f"- **과검률** {_percent(by_key['false_call_rate']['value'])} ({_count(by_key['false_call_rate'])})",
         f"- **미검률** {_percent(by_key['miss_rate']['value'])}",
         f"- **유출** {result['escape_count']}건 (검증 갭 대비 {_percent(by_key['escape_rate']['value'])})",
-    ]
+    ] + ([f"- 유출 여부를 모르는 검증 갭 {len(result['escape_unknown'])}건"
+          " (엔진 충족인데 `bulk_exclude_reasons` 칸이 없음, 유출 비율에서 뺌)"]
+         if result.get("escape_unknown") else [])
 
 
 def detail_lines(result):
