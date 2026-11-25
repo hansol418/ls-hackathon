@@ -1,5 +1,7 @@
 # 판정 기준표 시드 v0.2 (`judgement_criteria`)
 
+> 다시 만들기: [`../tools/build_criteria_seed.py`](../tools/build_criteria_seed.py)(명령은 [tools/README](../tools/README.md)). 다시 만든 CSV는 이 폴더 파일과 같다(11/25 확인)
+
 > 작성 김정현 + Claude, 2026-11-25 · 한솔 요청(PR #13 리뷰 4번): 판정 기준표를 ERD `judgement_criteria` 칸에 맞춰 시드로 바로 넣을 수 있게
 > 상태: **v0.2** (11/25). 한솔 님 Spec 결정(Slack 17:38)대로 조건 키를 엔진 Spec 부록 A 이름으로 바꿨다. `version_label` = `v0.2-2026-11-25`. v0.1 파일은 지웠다(git 이력에 있음).
 
