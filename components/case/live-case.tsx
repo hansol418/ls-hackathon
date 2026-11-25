@@ -54,6 +54,8 @@ export function LiveCase({ id }: { id: string }) {
   const live = {
     initialConfirmations: detail.confirmations,
     initialReuseResetAt: detail.reuseResetAt,
+    documents: detail.documents,
+    testItemCount: detail.testItemCount,
     persist: async (action: CaseAction, state: CaseState) => {
       const change = requirementChange(action, state, detail.refs, { userId: me.id, caseId: id, now: new Date().toISOString() });
       if (change) return saveRequirementChange(change, detail.refs);

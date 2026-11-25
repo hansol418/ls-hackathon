@@ -15,6 +15,7 @@ export interface CaseDetail {
   run: RunState | null;
   resultRunId: string | null; // 화면에 보이는 판정의 실행(가장 최근 성공 실행). 없으면 아직 결과가 없다
   documents: { side: string; file_name: string }[];
+  testItemCount: number;
   requirements: Requirement[];
   confirmations: Confirmation[];
   reuseResetAt: number; // 이 수만큼 앞선 확정 이력의 재사용 인정은 지난 실행 것이라 현재 값으로 치지 않는다(ERD 4절)
@@ -96,7 +97,7 @@ export async function loadCase(caseId: string): Promise<CaseDetail | null> {
   const verdictIdOf = new Map(verdicts.map((v) => [v.requirement_id, v.id]));
   const refs: RowRefs = Object.fromEntries(requirements.map((r) => [r.req_code, { requirementId: r.id, verdictId: verdictIdOf.get(r.id) ?? null }]));
   return {
-    item: caseSummary(caseRow), run, resultRunId, documents,
+    item: caseSummary(caseRow), run, resultRunId, documents, testItemCount: tests.length,
     requirements: toRequirements({ requirements, tests, verdicts, matches }),
     confirmations: toConfirmations(confirmations, codeById), refs,
     reuseResetAt: reuseResetIndex(confirmations, codeById, caseRow.analysis_runs?.find((r) => r.id === resultRunId)?.started_at),

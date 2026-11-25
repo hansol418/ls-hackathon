@@ -35,6 +35,8 @@ function stamp(): string {
 export interface LiveCase {
   initialConfirmations: Confirmation[];
   initialReuseResetAt: number;
+  documents: { side: string; file_name: string }[];
+  testItemCount: number;
   persist: (action: CaseAction, state: CaseState) => Promise<void>;
   download: () => Promise<void>;
   reanalyze: () => Promise<void>; // 끝나면 바깥(LiveCase)이 새 판정으로 다시 그린다
@@ -198,13 +200,19 @@ export function CaseWorkspace({
         <div className="min-w-0 flex-1">
           {tab === "requirements" && (
             <RequirementsTab
+              documents={live?.documents.filter((d) => d.side === "requirement").map((d) => d.file_name)}
               requirements={state.requirements}
               onAdd={() => setReqDialog({ mode: "add" })}
               onEdit={(id) => setReqDialog({ mode: "edit", id })}
               onToggleExclude={(id) => void apply({ type: "toggle_exclude", requirementId: id }, `${id}의 제외 표시를 바꿨어요.`)}
             />
           )}
-          {tab === "base" && <BaseProductTab baseProduct={item.baseProduct} />}
+          {tab === "base" && (
+            <BaseProductTab
+              baseProduct={item.baseProduct}
+              live={live && { documents: live.documents.filter((d) => d.side === "test").map((d) => d.file_name), testItems: live.testItemCount }}
+            />
+          )}
           {tab === "matrix" && (
             <MatrixTab
               state={state}
