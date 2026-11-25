@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { mockCriteria, mockMembers } from "@/lib/mock-admin";
+import { mockMembers } from "@/lib/mock-admin";
+import { listCriteria } from "@/lib/store/supabase-admin";
 import { AdminIcon, CriteriaIcon, HistoryIcon } from "./icons";
 import { AdminDashboard } from "./admin-dashboard";
 import { useRole } from "./role-context";
+import { useLoaded } from "./use-loaded";
 
 // 홈은 역할마다 다르다(IA: 관리자는 시스템 관리자라 남의 검토 건·문서·판정을 보지 않는다).
 // 연구원은 자기 검토 건의 현황을, 관리자는 구성원과 판정 기준표 현황을 본다.
@@ -25,6 +27,7 @@ function AdminStat({ label, value, hint, icon, href }: { label: string; value: s
 }
 
 function AdminHome() {
+  const { data: criteria } = useLoaded(listCriteria);
   const count = (status: "active" | "invited" | "inactive") => mockMembers.filter((member) => member.status === status).length;
   return (
     <>
@@ -46,8 +49,8 @@ function AdminHome() {
         <AdminStat label="비활성" value={`${count("inactive")}명`} hint="확정 이력은 그대로 남아요" icon={<AdminIcon width={18} height={18} />} href="/admin/members" />
         <AdminStat
           label="판정 기준표"
-          value="v0.1"
-          hint={`예시 ${mockCriteria.length}행 · 읽기 전용`}
+          value={criteria?.[0]?.version.split("-")[0] ?? "-"}
+          hint={criteria ? `${criteria.length}행 · 읽기 전용` : "불러오는 중…"}
           icon={<CriteriaIcon width={18} height={18} />}
           href="/criteria"
         />
