@@ -27,7 +27,8 @@ class ClaudeSettings:
 
     @classmethod
     def from_env(cls) -> "ClaudeSettings":
-        return cls(model=os.environ.get("ENGINE_AI_MODEL", DEFAULT_MODEL), effort=os.environ.get("ENGINE_AI_EFFORT", "medium"))
+        # .env에 "ENGINE_AI_MODEL="처럼 빈 값으로 적혀 있어도 기본값을 쓴다.
+        return cls(model=os.environ.get("ENGINE_AI_MODEL") or DEFAULT_MODEL, effort=os.environ.get("ENGINE_AI_EFFORT") or "medium")
 
 
 class ClaudeAsker:

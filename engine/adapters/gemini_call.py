@@ -24,7 +24,7 @@ class GeminiSettings:
 
     @classmethod
     def from_env(cls) -> "GeminiSettings":
-        return cls(model=os.environ.get("GEMINI_MODEL", DEFAULT_MODEL))
+        return cls(model=os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL)
 
 
 class GeminiAsker:

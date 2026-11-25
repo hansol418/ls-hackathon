@@ -272,3 +272,18 @@ def test_explainer_returns_explanation_with_conditions():
     explanation = AiExplainer(asker_returning(reply)).explain(REQS[0], Verdict("R-001", "partial", ("below_criteria",)), [TESTS[0]])
     assert explanation.text.startswith("30회")
     assert explanation.supplementary_test == (Condition("cycles", min=30.0),)
+
+
+# ---------------- 설정 ----------------
+def test_blank_env_values_fall_back_to_defaults(monkeypatch):
+    for name in ("ENGINE_AI_MODEL", "ENGINE_AI_EFFORT", "GEMINI_MODEL"):
+        monkeypatch.setenv(name, "")
+    assert ClaudeSettings.from_env() == ClaudeSettings(model="claude-opus-5-5", effort="medium")
+    assert GeminiSettings.from_env() == GeminiSettings(model="gemini-3.8-flash")
+
+
+def test_env_values_override_defaults(monkeypatch):
+    monkeypatch.setenv("ENGINE_AI_MODEL", "claude-sonnet-5-5")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-x")
+    assert ClaudeSettings.from_env().model == "claude-sonnet-5-5"
+    assert GeminiSettings.from_env().model == "gemini-x"
