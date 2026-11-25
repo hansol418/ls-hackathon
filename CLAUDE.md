@@ -2,7 +2,7 @@
 
 ## 프로젝트
 - 주제·사용자: 미정 (정해지면 한 줄로 채운다)
-- 스택: 미정
+- 스택: 화면 Next.js(TypeScript) + 엔진·챗봇 Python(Vercel Python 함수, FastAPI) + Supabase(로그인·DB·파일), 배포 Vercel. 근거는 `docs/adr/0001-stack-nextjs-python-supabase.md`
 - 실행: 미정 / 시험: 미정 (스택이 정해지면 실제로 돌려 본 명령만 적는다)
 
 ## 소통
