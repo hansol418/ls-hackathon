@@ -5,6 +5,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from engine.domain.coverage import normalized_item
+from engine.domain.units import CATEGORY, RANGE, UnitUnconvertible, comparison_mode, to_base, unit_kind
+
 GAP_VERDICTS = ("partial", "missing")
 # 정답셋-모양 6절: 요구를 쪼갠 경우 가장 나쁜 판정을 그 요구의 판정으로 본다.
 WORST_FIRST = ("missing", "partial", "needs_review", "satisfied")
@@ -99,13 +102,19 @@ def _extraction_scores(joined: list[dict], engine: dict) -> dict[str, Any]:
 
 
 def _condition_key(condition: dict) -> tuple:
-    def number(value):
-        return None if value is None else round(float(value), 6)
-
-    unit = condition.get("unit") or ""
-    unit = "" if unit == "count" else unit
-    return (condition["key"], number(condition.get("min")), number(condition.get("max")), unit,
-            tuple(condition.get("items") or ()), condition.get("value"))
+    """표기가 달라도 뜻이 같으면 같은 키가 되게 한다: 단위는 기준 단위로 바꾸고(같은 물리량끼리만),
+    범위 비교 조건의 값 하나는 min=max로 채우고, 축은 +X/-X를 X로 본다."""
+    key = condition["key"]
+    low, high = condition.get("min"), condition.get("max")
+    if comparison_mode(key) == RANGE and (low is None) != (high is None):
+        low = high = low if low is not None else high
+    try:
+        kind = unit_kind(key, condition.get("unit") or None)
+        low, high = (None if v is None else round(to_base(key, float(v), condition.get("unit")), 6) for v in (low, high))
+    except UnitUnconvertible:
+        kind = f"raw:{condition.get('unit')}"
+    items = tuple(sorted({normalized_item(i) for i in condition.get("items") or ()}))
+    return (key, low, high, kind, items, condition.get("value") if comparison_mode(key) == CATEGORY else None)
 
 
 def _test_id_map(gold_test_items: Sequence[dict], engine: dict) -> dict[str, str]:

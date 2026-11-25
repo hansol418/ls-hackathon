@@ -88,6 +88,7 @@ def to_results_json(result: AnalysisResult, asker: FallbackAsker, seconds: float
         row = verdict_to_json(record.verdict, record.bulk_exclude_reasons)
         row["candidates"] = [{"test_item_id": m.test_item_id, "confidence": m.confidence} for m in record.candidates]
         row["explanation"] = asdict(record.explanation) if record.explanation else None
+        row["explanation_note"] = record.explanation_note
         verdicts.append(row)
     return {
         "case_kind": result.case_kind,

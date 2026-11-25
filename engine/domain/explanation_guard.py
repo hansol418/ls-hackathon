@@ -22,15 +22,30 @@ class Explanation:
 def guard_explanation(
     explanation: Explanation, verdict: Verdict, requirement: Requirement, used_tests: Sequence[TestItem]
 ) -> Explanation | None:
+    return None if explanation_problem(explanation, verdict, requirement, used_tests) else explanation
+
+
+def explanation_problem(
+    explanation: Explanation, verdict: Verdict, requirement: Requirement, used_tests: Sequence[TestItem]
+) -> str | None:
+    """설명을 버려야 하는 이유. 없으면 None. 걸러진 이유를 결과에 남겨 지시문을 고칠 근거로 쓴다."""
     allowed = _allowed_numbers(verdict, requirement, used_tests)
-    for sentence in (explanation.text, explanation.risk):
-        if not _numbers_in(sentence) <= allowed:
-            return None
+    for field, sentence in (("text", explanation.text), ("risk", explanation.risk)):
+        invented = sorted(_numbers_in(sentence) - allowed)
+        if invented:
+            return f"{field}에 원문에 없는 숫자 {_show(invented)}"
     required_keys = {c.key for c in requirement.conditions}
     for condition in explanation.supplementary_test:
-        if condition.key not in required_keys or not _condition_numbers(condition) <= allowed:
-            return None
-    return explanation
+        if condition.key not in required_keys:
+            return f"보완 시험에 요구에 없는 조건 {condition.key}"
+        invented = sorted(_condition_numbers(condition) - allowed)
+        if invented:
+            return f"보완 시험 {condition.key}에 원문에 없는 값 {_show(invented)}"
+    return None
+
+
+def _show(numbers: list[float]) -> str:
+    return ", ".join(f"{n:g}" for n in numbers)
 
 
 def _allowed_numbers(verdict: Verdict, requirement: Requirement, used_tests: Sequence[TestItem]) -> set[float]:

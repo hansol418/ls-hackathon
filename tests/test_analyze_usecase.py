@@ -105,12 +105,14 @@ def test_invented_number_in_explanation_becomes_no_explanation():
     _, partial = run(explainer=FakeExplainer(text="90회 시험이 필요합니다.")).verdicts
     assert partial.verdict.verdict == "partial"
     assert partial.explanation is None
+    assert "90" in partial.explanation_note
 
 
 def test_explainer_failure_keeps_verdict():
     _, partial = run(explainer=FakeExplainer(fail=True)).verdicts
     assert partial.verdict.verdict == "partial"
     assert partial.explanation is None
+    assert "시간 초과" in partial.explanation_note
 
 
 def test_matcher_failure_reports_stage_cause_and_hint():

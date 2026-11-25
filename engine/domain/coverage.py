@@ -172,22 +172,22 @@ def _gaps(low: float, high: float, merged: list[Interval]) -> list[tuple[float, 
 def _compare_items(required: Condition, present: dict) -> ConditionOutcome:
     if not required.items:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    tested = {test_id: {_item(item) for c in conditions for item in c.items} for test_id, conditions in present.items()}
+    tested = {test_id: {normalized_item(item) for c in conditions for item in c.items} for test_id, conditions in present.items()}
     tested = {test_id: items for test_id, items in tested.items() if items}
     if not tested and present:
         return ConditionOutcome(UNDECIDABLE, VALUE_MISSING)
-    wanted = {_item(item) for item in required.items}
+    wanted = {normalized_item(item) for item in required.items}
     alone = [t for t, items in tested.items() if wanted <= items]
     if alone:
         return ConditionOutcome(COVERED, covering_test_ids=(alone[0],))
     union = set().union(*tested.values()) if tested else set()
-    lacking = tuple(item for item in required.items if _item(item) not in union)
+    lacking = tuple(item for item in required.items if normalized_item(item) not in union)
     if lacking:
         gap = MissingCondition(key=required.key, items=lacking)
         return ConditionOutcome(SHORTFALL, CONDITION_SUBSET, (gap,), absent=not present)
     return ConditionOutcome(COVERED, covering_test_ids=tuple(t for t in tested if wanted & tested[t]))
 
 
-def _item(item: str) -> str:
+def normalized_item(item: str) -> str:
     # 방향 표기 "+X", "-X", "±X"는 같은 축 X로 본다(실제 Claude 결과에서 나온 표기).
     return item.strip().lstrip("+-±").strip().upper()

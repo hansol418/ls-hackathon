@@ -161,3 +161,39 @@ def test_engine_test_item_ids_are_joined_to_gold_by_source_location():
     with_join = score_case(GOLD_REQUIREMENTS, labels, result, gold_tests)
     # R1의 짝(T-001 = DV-01)이 이어지면서 1개 더 맞는다. R4(T4)는 원래부터 맞다.
     assert (without_join["match_at_1"].numerator, with_join["match_at_1"].numerator) == (1, 2)
+
+
+# 조건 정확도는 표기가 아니라 뜻으로 비교한다(실제 Claude 결과에서 나온 차이, 2026-11-25)
+@pytest.mark.parametrize(
+    ("gold", "engine"),
+    [
+        ({"key": "temperature", "min": -40, "max": -40, "unit": "degC"}, {"key": "temperature", "min": -40, "max": None, "unit": "°C"}),
+        ({"key": "cycles", "min": 30, "unit": "count"}, {"key": "cycles", "min": 30.0, "unit": None}),
+        ({"key": "insulation_resistance", "min": 100, "unit": "MΩ"}, {"key": "insulation_resistance", "min": 0.1, "unit": "GΩ"}),
+        ({"key": "applied_voltage", "min": 1000, "unit": "V"}, {"key": "applied_voltage", "min": 1000, "unit": "VDC"}),
+        ({"key": "axes", "items": ["X", "Y"]}, {"key": "axes", "items": ["+X", "-X", "Y"]}),
+    ],
+)
+def test_condition_accuracy_compares_meaning_not_notation(gold, engine):
+    scores = _one_condition_case(gold, engine)
+    assert scores["condition_accuracy"].numerator == 1
+
+
+@pytest.mark.parametrize(
+    ("gold", "engine"),
+    [
+        ({"key": "applied_voltage", "min": 3000, "unit": "Vrms"}, {"key": "applied_voltage", "min": 3000, "unit": "VDC"}),
+        ({"key": "cycles", "min": 30}, {"key": "cycles", "min": 15}),
+        ({"key": "leakage_current", "max": 10, "unit": "mA"}, {"key": "leakage_current", "min": 10, "unit": "mA"}),
+    ],
+)
+def test_condition_accuracy_still_catches_real_differences(gold, engine):
+    assert _one_condition_case(gold, engine)["condition_accuracy"].numerator == 0
+
+
+def _one_condition_case(gold_condition, engine_condition):
+    gold_requirements = [{"requirement_id": "R1", "source": src("1"), "conditions": [gold_condition]}]
+    labels = [{"requirement_id": "R1", "match": {"test_item_ids": []}, "verdict": "missing", "reasons": []}]
+    engine = {"requirements": [{"requirement_id": "E1", "source": src("1"), "conditions": [engine_condition]}],
+              "verdicts": [_v("E1", "missing")]}
+    return score_case(gold_requirements, labels, engine)

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from engine.domain.bulk import bulk_exclude_reasons
 from engine.domain.codes import SATISFIED
-from engine.domain.explanation_guard import Explanation, guard_explanation
+from engine.domain.explanation_guard import Explanation, explanation_problem
 from engine.domain.judge import judge_requirement
 from engine.domain.models import Match, Requirement, TestItem, Verdict
 from engine.usecases.ports import (
@@ -65,6 +65,7 @@ class VerdictRecord:
     bulk_exclude_reasons: tuple[str, ...]
     candidates: tuple[Match, ...]
     explanation: Explanation | None
+    explanation_note: str | None = None  # 설명이 없을 때 그 이유(AI 실패, 걸러짐)
 
 
 @dataclass(frozen=True)
@@ -133,20 +134,23 @@ def _judge_one(ports: EnginePorts, requirement: Requirement, matches: dict, test
     found = matches.get(requirement.requirement_id, MatchResult((), ()))
     known = tuple(m for m in found.matches if m.test_item_id in tests_by_id)
     verdict = judge_requirement(requirement, known, tests_by_id)
-    explanation = None
+    explanation, note = None, None
     if verdict.verdict != SATISFIED:
         used_tests = [tests_by_id[t] for t in verdict.used_test_ids]
-        explanation = _explain(ports, requirement, verdict, used_tests)
-    return VerdictRecord(verdict, bulk_exclude_reasons(verdict, requirement), found.candidates[:3], explanation)
+        explanation, note = _explain(ports, requirement, verdict, used_tests)
+    return VerdictRecord(verdict, bulk_exclude_reasons(verdict, requirement), found.candidates[:3], explanation, note)
 
 
-def _explain(ports: EnginePorts, requirement: Requirement, verdict: Verdict, used_tests: list[TestItem]) -> Explanation | None:
-    # 설명은 판정의 보조라서, 실패하면 판정은 그대로 두고 "설명 없음"으로 둔다.
+def _explain(
+    ports: EnginePorts, requirement: Requirement, verdict: Verdict, used_tests: list[TestItem]
+) -> tuple[Explanation | None, str | None]:
+    # 설명은 판정의 보조라서, 실패하거나 걸러지면 판정은 그대로 두고 "설명 없음"과 그 이유를 남긴다.
     try:
         explanation = ports.explainer.explain(requirement, verdict, used_tests)
-    except AiCallFailed:
-        return None
-    return guard_explanation(explanation, verdict, requirement, used_tests)
+    except AiCallFailed as error:
+        return None, f"설명 AI 실패: {error}"
+    problem = explanation_problem(explanation, verdict, requirement, used_tests)
+    return (None, f"설명 걸러짐: {problem}") if problem else (explanation, None)
 
 
 def _call_ai(stage: str, call):

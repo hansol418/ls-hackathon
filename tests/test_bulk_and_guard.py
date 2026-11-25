@@ -120,3 +120,26 @@ def test_thousands_separator_matches_source_number():
 def test_empty_explanation_is_kept():
     explanation = Explanation(text="", risk="", supplementary_test=())
     assert guard(explanation) == explanation
+
+
+# ---- 걸러진 이유 (실제 Claude에서 설명 4개가 이유 없이 빠져, 원인을 보려고 추가) ----
+from engine.domain.explanation_guard import explanation_problem  # noqa: E402
+
+
+def problem(explanation):
+    verdict = judged(PARTIAL_REQ, [PARTIAL_TEST])
+    return explanation_problem(explanation, verdict, PARTIAL_REQ, [PARTIAL_TEST])
+
+
+def test_problem_names_invented_number():
+    reason = problem(Explanation(text="저온 -55 ℃ 시험이 필요합니다.", risk="", supplementary_test=()))
+    assert "55" in reason and "text" in reason
+
+
+def test_problem_names_unknown_supplementary_key():
+    reason = problem(Explanation(text="", risk="", supplementary_test=(c("humidity", 95, 95, "%RH"),)))
+    assert "humidity" in reason
+
+
+def test_no_problem_for_clean_explanation():
+    assert problem(Explanation(text="저온 -40 ℃ 기록이 없습니다.", risk="", supplementary_test=())) is None
