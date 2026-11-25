@@ -21,7 +21,7 @@
 | 실행 환경 | Windows 11 로컬: `.venv/Scripts/python -m uvicorn api.index:app --port 8000` + `npm run dev`. 배포는 Vercel Python 함수 |
 | 프로젝트 형태 | 웹 API(Vercel 함수) + 채점 CLI |
 | 성능 목표 | 정하지 않음. 분석 한 번의 단계별 시간을 측정해 기록한다(Q-6) |
-| **새로 들이는 것** | 4개, 모두 **Ask first**(5장): `anthropic`(Claude 호출), `openpyxl`(Excel 읽기), `python-docx`(Word 읽기), `pypdf`(텍스트 PDF 읽기). 버전은 설치 승인 때 PyPI에서 확인해 고정한다 [확인 필요] |
+| **새로 들이는 것** | **Ask first**(5장). 설치함(한솔 승인 2026-11-25): `anthropic==2.14.0`(Claude 호출), `google-genai==3.6.1`(Claude 키 문제 때 대체로 Gemini 호출). 정현과 데이터 형식 합의 뒤 결정: `openpyxl`(Excel 읽기), `python-docx`(Word 읽기), `pypdf`(텍스트 PDF 읽기) |
 
 ## 2. 구조와 파일
 ### 파일 트리 (신규·변경만)
@@ -139,11 +139,12 @@ DB 변경 없음. ERD.md의 `requirements`·`test_items`·`matches`·`verdicts`�
 | 단계 | 내용 |
 |---|---|
 | Always | 시험 먼저, 단계 끝에 전체 pytest 통과 확인, 용어집 말 사용, 판정결과-모양 계약과 같은 키, 파일 300줄·함수 40줄 상한 |
-| Ask first | 새 라이브러리 4개(`anthropic`, `openpyxl`, `python-docx`, `pypdf`), Claude 모델 선택, 공개 계약(JSON 키·오류 코드) 변경, Vercel 환경변수 등록, 푸시·PR |
+| Ask first | 남은 새 라이브러리(`openpyxl`, `python-docx`, `pypdf`), AI 모델 변경, 공개 계약(JSON 키·오류 코드) 변경, Vercel 환경변수 등록, 푸시·PR |
 | Never | AI 키를 코드·로그·결과·커밋에 남기기, 시험용 세트를 엔진 담당 환경에 두기, 정답 라벨을 엔진 규칙으로 만들기, 효성 원본 자료 사용 |
 
 - **새 라이브러리 이유와 대안:** `openpyxl`(DVP&R Excel, 대안: 없음에 가깝다. CSV로 받게 하면 현업 양식과 멀어진다), `python-docx`(Word 요구 문서, 대안: Word를 PDF로 바꿔 받기), `pypdf`(텍스트 PDF, 대안: `pdfplumber`는 표에 강하지만 더 무겁다), `anthropic`(Claude 공식 SDK, 대안: 이미 있는 httpx로 API 직접 호출. 재시도·형식 검사를 직접 짜야 한다).
-- **비밀 키:** `ANTHROPIC_API_KEY`는 로컬 `.env`(git 무시)와 Vercel 서버 환경변수에만 둔다. 키가 없으면 `AI_KEY_MISSING` 오류로 알린다. 로그에는 키·문서 원문을 남기지 않는다.
+- **AI 제공사 전환:** Claude 키 문제(401·402·403·자격 증명 없음)일 때만 Gemini로 넘어가고, 한 분석 안에서는 돌아가지 않는다. 쓴 제공사를 결과에 남긴다(ADR 0001).
+- **비밀 키:** `ANTHROPIC_API_KEY`·`GEMINI_API_KEY`는 로컬 `.env`(git 무시, 이름만 `.env.example`)와 Vercel 서버 환경변수에만 둔다. 키가 없으면 `AI_KEY_MISSING` 오류로 알린다. 로그에는 키·문서 원문을 남기지 않는다.
 - **속도·용량·비용:** 근거 있는 값 없음. 단계별 시간과 호출당 토큰을 측정해 기록한다. Python 함수 묶음 500 MB 이하(ADR 0001)는 단계 F에서 설치 크기를 보고 확인한다.
 - **지금 돌아가는 것 보호:** `/api/py/health` 시험, `test_dependency_files`(pyproject와 requirements를 같게), lint·build를 단계마다 돌린다. 판정 결과는 `rule_version`이 같으면 같아야 한다.
 - **되돌리기:** 단계마다 로컬 커밋이라 `git revert`로 한 단계씩 되돌린다. API 경로 추가는 기존 경로를 바꾸지 않는다.
