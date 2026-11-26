@@ -56,3 +56,47 @@ html.is-presenting .lj-fit { max-width: none; display: none; }
 html.is-presenting .lj-fit.is-current { display: block; }
 html.is-presenting:not(.is-pointer) { cursor: none; }
 html.is-presenting:not(.is-pointer) .lj-present-bar { opacity: 0; pointer-events: none; }
+
+/* v2: 인터뷰 세 칸 */
+.lj-ivs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.lj-iv { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-6); border-top: var(--stroke) solid var(--blue-700); display: flex; flex-direction: column; gap: var(--space-2); }
+.lj-iv__tag { color: var(--blue-700); }
+.lj-iv__row { display: grid; grid-template-columns: 64px 1fr; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--hairline) solid var(--rule-soft); }
+.lj-iv__row .t-label { color: var(--ink-muted); letter-spacing: 0; }
+
+/* v2: 공통점·차이·반영 세 단 */
+.lj-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.lj-col { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-6); }
+.lj-col > .t-label { color: var(--blue-700); margin-bottom: var(--space-3); }
+.lj-col--key { background: var(--blue-700); color: var(--on-blue); }
+.lj-col--key > .t-label { color: var(--on-blue-muted); }
+.lj-col__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.lj-col__list li { display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; }
+.lj-col__list li::before { content: ""; width: 6px; height: 6px; flex: none; background: currentColor; transform: translateY(-3px); }
+.lj-src { font-size: 12px; font-weight: 700; color: var(--blue-700); background: var(--blue-100); border-radius: var(--radius-pill); padding: 1px 8px; }
+
+/* v2: 문제 정의(왼쪽) + 예시 표(오른쪽) */
+.lj-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: center; }
+.lj-def { margin: 0; display: flex; flex-direction: column; }
+.lj-def > div { display: grid; grid-template-columns: 104px 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--hairline) solid var(--rule-soft); }
+.lj-def > div:first-child { border-top: var(--stroke) solid var(--rule); }
+.lj-def dt { color: var(--blue-700); padding-top: 3px; }
+.lj-def dd { margin: 0; }
+
+/* v2: 고치는 길 네 칸 */
+.lj-flow--short .lj-flow__step { min-height: 120px; }
+.lj-fixes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
+.lj-fix { background: var(--mist); border-radius: var(--radius-sm); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+.lj-fix .t-label { color: var(--blue-700); letter-spacing: 0; }
+
+/* v2: 검증 체계 작은 숫자 */
+.lj-mstats { display: flex; flex-direction: column; gap: var(--space-4); }
+.lj-mstat { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: var(--space-4); border-top: var(--stroke) solid var(--rule); padding-top: var(--space-3); }
+.lj-mstat__value { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: var(--blue-700); font-variant-numeric: tabular-nums; line-height: 1; }
+.lj-mstat__value small { font-size: 18px; margin-left: 2px; }
+.lj-slide .lj-two .lj-bars { align-self: stretch; }
+
+/* v2: 파일럿 요청 띠 */
+.lj-slide .lj-ask { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-6); background: var(--blue-700); color: var(--on-blue); border-radius: var(--radius-sm); padding: var(--space-4) var(--space-6); }
+.lj-ask .t-label { color: var(--on-blue-muted); }
+.lj-url[href] { text-decoration: underline; text-underline-offset: 3px; }
