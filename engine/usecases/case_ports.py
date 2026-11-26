@@ -23,7 +23,9 @@ class AnalysisExists(Exception):
     """진행 중이거나 성공한 분석 실행이 이미 있음(FR-208). status에 그 상태."""
 
     def __init__(self, status: str) -> None:
-        super().__init__(f"이 검토 건에는 이미 {status} 상태의 분석이 있습니다")
+        # 화면에 그대로 나가는 문장이라 상태 코드(running 등)는 넣지 않는다(리허설 11/26)
+        done = status == "succeeded"
+        super().__init__("이 검토 건은 이미 분석을 마쳤습니다" if done else "이 검토 건은 지금 분석하고 있습니다")
         self.status = status
 
 
