@@ -31,7 +31,7 @@ docs/engine-api.md               변경. 챗봇 요청
 - **D** LangGraph 에이전트 — 도구를 부르는 가짜 모델로 시험 먼저(SC-402·403)
 - **E** Supabase 맥락·기록 어댑터 + API(SC-405)
 - **F** 실제 질문 세트(SC-406), 기록, 묶음 병합
-- **G** 화면(FR-412~416). 원준 PR #25의 `components/chat-widget.tsx`(예시 답) 자리를 실제 챗봇으로 바꾼다. 규칙은 `lib/chatbot/`의 순수 함수(시험 먼저, `node --test`, 새 라이브러리 없음), 토큰은 `@supabase/ssr` 브라우저 세션(이미 있는 의존성)에서 읽는다. 디자인 수치·로봇 그림은 `vibecoding_project`의 `ChatDrawer`·`chat.css`·`chatimg_r.png`(한솔의 이전 프로젝트)를 따른다
+- **G** 화면(FR-412~416). 원준 PR #25의 `components/chat-widget.tsx`(예시 답) 자리를 실제 챗봇으로 바꾼다. 규칙은 `lib/chatbot/`의 순수 함수(시험 먼저, `node --test`, 새 라이브러리 없음), 토큰은 `@supabase/ssr` 브라우저 세션(이미 있는 의존성)에서 읽는다. 디자인 수치·로봇 그림은 `vibecoding_project`의 `ChatDrawer`·`chat.css`·`chatimg_r.png`(한솔의 이전 프로젝트)를 따른다. 캐릭터 그림은 2026-11-27 LS 마스코트 엘로로(`public/chatbot/ello.png`)로 바꾸고 옛 로봇 그림은 지웠다(PR #48 뒤)
 
 ## 4. 테스트 전략
 | SC | 수단 |

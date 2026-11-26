@@ -376,22 +376,124 @@
 </div>
 
 </main>
+<!-- 발표 도구: 전체 화면 버튼·장 번호. 인쇄에는 나오지 않는다 -->
+<nav class="lj-present-bar" aria-label="발표 도구">
+  <button type="button" data-go="-1" aria-label="이전 장">‹</button>
+  <span class="lj-present-bar__count" aria-live="polite"></span>
+  <button type="button" data-go="1" aria-label="다음 장">›</button>
+  <button type="button" class="lj-present-bar__full" data-full>전체 화면 (F)</button>
+</nav>
 <script>
-/* 발표용 넘기기: → · Space · PageDown은 다음 장, ← · PageUp은 이전 장으로 맞춰 스크롤한다(글자 키는 jumpup에 쓰므로 건드리지 않음) */
+/* 발표 모드: 한 번에 한 장만 화면에 맞춰 보이고 옆으로 넘긴다.
+   → · Space · Enter · PageDown = 다음, ← · PageUp = 이전, Home/End, F = 전체 화면 켜고 끄기, Esc = 나가기.
+   클릭(오른쪽 절반 다음, 왼쪽 절반 이전)과 밀기도 된다. 글자 키는 jumpup에 쓰므로 F 말고는 건드리지 않는다.
+   발표 모드가 아닐 때도 같은 키로 다음 장까지 맞춰 스크롤한다. 지금 장은 주소의 #번호로 남아 새로고침해도 이어진다. */
 (function () {
-  var NEXT = ['ArrowRight', 'ArrowDown', 'PageDown', ' '], PREV = ['ArrowLeft', 'ArrowUp', 'PageUp'];
-  function frames() { return Array.prototype.slice.call(document.querySelectorAll('.lj-fit')); }
-  function nowIndex() {
-    var list = frames(), mid = window.innerHeight / 2, best = 0, gap = Infinity;
-    list.forEach(function (f, i) { var r = f.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < gap) { gap = d; best = i; } });
+  var NEXT = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'], PREV = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.lj-fit'));
+  var bar = document.querySelector('.lj-present-bar'), count = bar.querySelector('.lj-present-bar__count');
+  var fullButton = bar.querySelector('[data-full]'), root = document.documentElement;
+  var index = 0, presenting = false, hideTimer = 0;
+
+  function clamp(i) { return Math.max(0, Math.min(frames.length - 1, i)); }
+  function nearest() {
+    var mid = window.innerHeight / 2, best = 0, gap = Infinity;
+    frames.forEach(function (f, i) { var r = f.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < gap) { gap = d; best = i; } });
     return best;
   }
+  /* 화면 비율에 맞는 가장 큰 16:9 크기. 슬라이드 배율은 LSJumpUp의 fit()이 .lj-fit 너비를 보고 다시 계산한다 */
+  function sizeStage() {
+    var w = Math.min(window.innerWidth, window.innerHeight * 16 / 9);
+    frames.forEach(function (f) { f.style.width = presenting ? w + 'px' : ''; });
+  }
+  /* 숨겨져 있던 장은 배율이 0으로 남아 있을 수 있어, 보이게 한 직후 바로 맞춘다(LSJumpUp fit()과 같은 계산) */
+  function refit(frame) {
+    var slide = frame.firstElementChild, k = frame.clientWidth / 1280;
+    if (!slide || !k) return;
+    slide.style.transform = 'scale(' + k + ')';
+    frame.style.height = (720 * k) + 'px';
+  }
+  function show(i, scroll) {
+    index = clamp(i);
+    frames.forEach(function (f, n) { f.classList.toggle('is-current', n === index); });
+    refit(frames[index]);
+    count.textContent = (index + 1) + ' / ' + frames.length;
+    if (history.replaceState) history.replaceState(null, '', '#' + (index + 1));
+    if (!presenting && scroll) frames[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function setPresenting(on) {
+    if (on === presenting) return;
+    if (on) index = nearest();
+    presenting = on;
+    root.classList.toggle('is-presenting', on);
+    fullButton.textContent = on ? '나가기 (Esc)' : '전체 화면 (F)';
+    sizeStage();
+    show(index, false);
+    if (!on) { frames.forEach(refit); frames[index].scrollIntoView({ block: 'center' }); }
+  }
+  function enter() {
+    setPresenting(true);
+    if (root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(function () { /* 전체 화면을 막는 브라우저(아이폰 등)는 발표 모드만 쓴다 */ });
+  }
+  function leave() {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    setPresenting(false);
+  }
+  function go(step) { show((presenting ? index : nearest()) + step, true); }
+
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) setPresenting(false); });
+  window.addEventListener('resize', function () { sizeStage(); if (presenting) refit(frames[index]); });
   document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target && e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.key === 'f' || e.key === 'F') { presenting ? leave() : enter(); return; }
+    if (e.key === 'Escape' && presenting) { leave(); return; }
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); show(e.key === 'Home' ? 0 : frames.length - 1, true); return; }
     var step = NEXT.indexOf(e.key) >= 0 ? 1 : PREV.indexOf(e.key) >= 0 ? -1 : 0;
     if (!step) return;
-    var list = frames(), target = list[Math.max(0, Math.min(list.length - 1, nowIndex() + step))];
     e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    go(step);
+  });
+  bar.addEventListener('click', function (e) {
+    var button = e.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-full')) { presenting ? leave() : enter(); return; }
+    go(Number(button.getAttribute('data-go')));
+  });
+  /* 발표 모드에서 슬라이드를 누르면 넘긴다. 숨은 문장을 드래그해 고를 때는 넘기지 않는다 */
+  document.querySelector('.lj-deck').addEventListener('click', function (e) {
+    if (!presenting || String(window.getSelection())) return;
+    go(e.clientX > window.innerWidth / 2 ? 1 : -1);
+  });
+  var touchX = null;
+  document.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!presenting || touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  });
+  /* 발표 중에는 마우스를 움직일 때만 도구 막대를 잠깐 보인다 */
+  document.addEventListener('mousemove', function () {
+    if (!presenting) return;
+    root.classList.add('is-pointer');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { root.classList.remove('is-pointer'); }, 1800);
+  });
+
+  /* 스크롤로 볼 때도 장 번호를 따라 바꾼다 */
+  var scrollTimer = 0;
+  window.addEventListener('scroll', function () {
+    if (presenting) return;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { show(nearest(), false); }, 120);
+  }, { passive: true });
+
+  /* 주소의 #번호로 이어 보기. 글꼴과 배율이 자리 잡은 뒤에 옮겨야 위치가 맞는다 */
+  var start = parseInt(location.hash.slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1, false);
+  if (!isNaN(start)) window.addEventListener('load', function () {
+    requestAnimationFrame(function () { if (!presenting) frames[index].scrollIntoView({ block: 'center' }); });
   });
 })();
 </script>
