@@ -100,3 +100,14 @@ html.is-presenting:not(.is-pointer) .lj-present-bar { opacity: 0; pointer-events
 .lj-slide .lj-ask { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-6); background: var(--blue-700); color: var(--on-blue); border-radius: var(--radius-sm); padding: var(--space-4) var(--space-6); }
 .lj-ask .t-label { color: var(--on-blue-muted); }
 .lj-url[href] { text-decoration: underline; text-underline-offset: 3px; }
+
+/* v3: 인터뷰 인용 카드. 말한 문장을 크게, 누가 했는지는 아래에 작게(컨설팅 인터뷰 결과 장의 흔한 구성) */
+.lj-quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.lj-quote { margin: 0; display: flex; flex-direction: column; border-top: var(--stroke) solid var(--rule); padding-top: var(--space-6); }
+.lj-quote__mark { width: 32px; height: 24px; fill: var(--blue-300); margin-bottom: var(--space-4); }
+.lj-quote__text { margin: 0; font-size: 22px; line-height: 1.45; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); min-height: 128px; }
+.lj-slide .lj-quote__context { margin-top: var(--space-4); color: var(--ink-muted); padding-left: var(--space-3); border-left: var(--stroke) solid var(--mist-deep); }
+.lj-quote__who { margin-top: var(--space-6); display: flex; align-items: center; gap: var(--space-3); }
+.lj-quote__who > span:last-child { display: flex; flex-direction: column; }
+.lj-quote__who .t-caption { color: var(--ink-muted); }
+.lj-quote__badge { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--blue-700); color: var(--on-blue); display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; }
