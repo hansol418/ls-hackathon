@@ -97,7 +97,9 @@ def _case_not_found(_: Request, error: CaseNotFound) -> JSONResponse:
 
 @app.exception_handler(AnalysisExists)
 def _analysis_exists(_: Request, error: AnalysisExists) -> JSONResponse:
-    return _error(409, "ANALYSIS_EXISTS", error.status, (str(error), "분석 중이면 끝날 때까지 기다려 주세요. 이미 분석한 건이면 대조 결과의 \"다시 분석\"(POST …/reanalyze)을 써 주세요."))
+    hint = ("대조 결과 탭의 \"다시 분석\" 버튼을 눌러 주세요." if error.status == "succeeded"
+            else "끝날 때까지 잠시 기다려 주세요. 보통 20초 안팎이고, 끝나면 결과가 저절로 뜹니다.")
+    return _error(409, "ANALYSIS_EXISTS", error.status, (str(error), hint))
 
 
 @app.exception_handler(DocumentsInvalid)

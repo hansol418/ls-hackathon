@@ -8,7 +8,9 @@ import { ChatForm } from "./chatbot/chat-form";
 import { useChatSession } from "./chatbot/use-chat-session";
 import "./chatbot/chatbot.css";
 
-const ROBOT_SRC = "/chatbot/chatimg_r.png";
+// 챗봇 캐릭터: LS 마스코트 엘로로(모자 글자 ELLO). 한솔이 생성형 AI로 만든 이미지로 2026-11-26 교체
+const ROBOT_SRC = "/chatbot/ello.png";
+const AVATAR_SRC = "/chatbot/ello-face.png"; // 대화창 머리 34px 아바타는 얼굴만 잘라 둔 이미지(몸 전체면 얼굴이 너무 작다)
 const TITLE = "업무 위키 AI 도우미";
 
 // CHAT-01 업무 위키 챗봇: 오른쪽 아래 로봇 버튼과 떠 있는 대화창(디자인·조작은 한솔의 이전 프로젝트를 따른다, 2026-11-25).
@@ -73,7 +75,7 @@ function RobotButton({ buttonRef, open, onOpen }: { buttonRef: RefObject<HTMLBut
   return (
     <button ref={buttonRef} type="button" className="chatbot-fab" aria-label={`${TITLE} 열기`} title={`${TITLE} 열기`}
       aria-expanded={open} aria-controls="chatbot-panel" onClick={onOpen}>
-      {/* 투명 PNG 한 장을 CSS로 잘라 쓴다(next/image가 크기를 줄이면 잘린 모습이 달라진다) */}
+      {/* 여백을 잘라 둔 투명 PNG 한 장을 그대로 쓴다(public/chatbot/ello.png, 416px) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={ROBOT_SRC} alt="" className="chatbot-fab-img" width={104} height={104} />
       <span className="chatbot-fab-label">AI 도우미</span>
@@ -86,7 +88,7 @@ function PanelHeader({ hasCase, onClose }: { hasCase: boolean; onClose: () => vo
     <header className="chatbot-head">
       <div className="chatbot-head-left">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ROBOT_SRC} alt="" className="chatbot-avatar" width={34} height={34} />
+        <img src={AVATAR_SRC} alt="" className="chatbot-avatar" width={34} height={34} />
         <div>
           <h2 id="chatbot-title" className="chatbot-title">{TITLE}</h2>
           <p className="chatbot-sub">{hasCase ? "이 검토 건의 문서·판정과 기준표로 답해요" : "검토 건을 열면 그 건으로 답해요"}</p>

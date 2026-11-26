@@ -37,3 +37,22 @@ html, body { margin: 0; background: var(--canvas); }
 /* 한 장 요약: 네 칸 */
 .lj-numgrid--four .lj-numitem { padding: var(--space-6); }
 .lj-numgrid--four .t-headline { font-size: 22px; }
+
+/* 발표 도구 막대: 평소에는 오른쪽 아래에 늘 보이고, 발표 모드에서는 마우스를 움직일 때만 보인다 */
+.lj-present-bar { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 50; display: flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1); border-radius: var(--radius-pill); background: var(--ink); color: var(--on-blue); font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  transition: opacity .2s; }
+.lj-present-bar button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-3); cursor: pointer; min-width: 36px; }
+.lj-present-bar button:hover { background: var(--blue-700); }
+.lj-present-bar button:focus-visible { outline: var(--stroke) solid var(--blue-300); outline-offset: 2px; }
+.lj-present-bar__full { background: var(--blue-700) !important; }
+.lj-present-bar__count { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; color: var(--on-blue-muted); }
+@media print { .lj-present-bar { display: none; } }
+
+/* 발표 모드: 한 장만 화면 가운데, 남는 곳은 어둡게. 크기는 스크립트가 .lj-fit 너비로 정하고 LSJumpUp이 배율을 맞춘다 */
+html.is-presenting, html.is-presenting body { background: var(--ink); overflow: hidden; height: 100%; }
+html.is-presenting .lj-deck { min-height: 100vh; padding: 0; gap: 0; justify-content: center; background: var(--ink); }
+html.is-presenting .lj-fit { max-width: none; display: none; }
+html.is-presenting .lj-fit.is-current { display: block; }
+html.is-presenting:not(.is-pointer) { cursor: none; }
+html.is-presenting:not(.is-pointer) .lj-present-bar { opacity: 0; pointer-events: none; }
