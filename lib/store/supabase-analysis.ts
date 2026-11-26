@@ -30,7 +30,7 @@ export async function engine(path: string, init: RequestInit = {}): Promise<Resp
   return fetch(path, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token.token}` } });
 }
 
-// 분석은 끝날 때까지 기다리는 요청이다(약 25~45초). 그동안 화면은 analysis_runs를 읽어 단계를 보인다.
+// 분석은 끝날 때까지 기다리는 요청이다(서울 서버 기준 판정까지 약 16초, 설명까지 약 22초). 그동안 화면은 analysis_runs를 읽어 단계를 보인다.
 export function startAnalysis(caseId: string) {
   return runEngine(caseId, "analyze");
 }

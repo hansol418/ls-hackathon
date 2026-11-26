@@ -57,6 +57,16 @@ def test_existing_run_is_409_with_status():
     assert response.json()["error"]["where"] == "succeeded"
 
 
+def test_existing_run_message_is_plain_korean():
+    """리허설(원준 11/26): 다시 분석을 연달아 누르면 'running', 'POST …/reanalyze'가 화면에 그대로 보였다."""
+    for status, cause_word, hint_word in (("running", "분석하고 있습니다", "기다려"), ("succeeded", "분석을 마쳤습니다", "다시 분석")):
+        use(deps(FakeStore(existing=status)))
+        error = client.post(URL, headers=AUTH).json()["error"]
+        shown = error["cause"] + error["hint"]
+        assert cause_word in error["cause"] and hint_word in error["hint"]
+        assert status not in shown and "POST" not in shown and "/reanalyze" not in shown
+
+
 def test_missing_requirement_document_is_400():
     access = FakeAccess(CaseToAnalyze("case-1", "same_project", CASE.documents[1:]))
     use(deps(access=access))

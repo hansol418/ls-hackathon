@@ -22,9 +22,14 @@ export function AnalyzeFlow({ caseId, detail, onFinished }: { caseId: string; de
   const carryOver = detail.item.kind === "carry_over";
   const ready = uploaded || (requirementFiles.length === 1 && testFiles.length > 0);
 
+  // 실행 기록이 진행 중이거나 막 끝났으면 올리기 화면으로 돌아가지 않는다.
+  // 요청이 끝난 뒤 결과를 다시 불러오는 사이에 올리기 화면이 잠깐 보이던 깜박임(리허설 11/26)을 막는다.
+  const polling = busy === "analyze" || run?.status === "running";
+  const waiting = polling || run?.status === "succeeded";
+
   // 분석을 기다리는 동안 단계를 읽고, 판정 단계가 끝나면 바로 대조 결과로 넘긴다(설명은 뒤에 붙는다).
   useEffect(() => {
-    if (busy !== "analyze") return;
+    if (!polling) return;
     let shown = false;
     const timer = window.setInterval(() => void latestRun(caseId).then((next) => {
       setRun(next);
@@ -34,7 +39,7 @@ export function AnalyzeFlow({ caseId, detail, onFinished }: { caseId: string; de
       }
     }).catch(() => undefined), POLL_MS);
     return () => window.clearInterval(timer);
-  }, [busy, caseId, onFinished]);
+  }, [polling, caseId, onFinished]);
 
   const start = useCallback(async () => {
     setError("");
@@ -57,13 +62,16 @@ export function AnalyzeFlow({ caseId, detail, onFinished }: { caseId: string; de
     }
   }, [uploaded, requirementFiles, testFiles, caseId, me, onFinished]);
 
-  if (run?.status === "failed" || busy === "analyze") {
+  if (run?.status === "failed" || waiting) {
+    const status = run?.status === "failed" && !busy ? "분석이 멈췄어요."
+      : run?.status === "succeeded" && !busy ? "분석이 끝났어요. 대조 결과를 불러오고 있어요."
+      : "분석하고 있어요. 대조 결과는 보통 20초 안팎이면 떠요. 이 화면을 닫지 말아 주세요.";
     return (
       <div aria-live="polite" className="space-y-3">
-        <p className="text-[13px] text-muted">{busy ? "분석하고 있어요. 보통 30~45초 걸려요. 이 화면을 닫지 말아 주세요." : "분석이 멈췄어요."}</p>
+        <p className="text-[13px] text-muted">{status}</p>
         <StepList steps={stepsFromRun(run)} />
         {error && <p role="alert" className="rounded-md bg-[var(--missing-bg)] px-3 py-2 text-[13px] text-[var(--missing-fg)]">{error}</p>}
-        {!busy && (
+        {!busy && run?.status === "failed" && (
           <button type="button" onClick={() => void start()} className="h-10 rounded-md border border-line bg-surface px-4 text-[13px] font-medium hover:border-accent">
             같은 문서로 다시 분석
           </button>
