@@ -1,4 +1,5 @@
-<!-- 이음 최종 발표(10분 임원 보고). 빌드: py -3.11 scripts/build_slides.py → public/slides/index.html
+<!-- 이음 최종 발표(10분 임원 보고, 15장). 흐름: 현업 인터뷰 → 공통점·차이 → 최종 문제 → 설계 → 검증 → 파일럿.
+     빌드: py -3.11 scripts/build_slides.py → public/slides/index.html
      출처 줄에는 논문·국제규격·공식 기술 문서만 단다(팀 자료는 장 안에 "팀 실측"처럼 밝힌다). -->
 <main class="lj-deck">
 
@@ -7,10 +8,10 @@
 <section class="lj-slide lj-slide--bleed lj-title-slide">
   <div class="lj-split">
     <div class="lj-split__text">
-      <p class="lj-kicker t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>LS JUMP UP BOOTCAMP · FINAL</p>
-      <h1 class="t-display">검증 갭을<br><em>미리 잇다, 이음</em></h1>
-      <p class="t-subtitle">고객 요구가 시험으로 다 증명됐는지,<br>근거와 함께 1분 안에</p>
-      <div class="lj-meta t-label"><span>이한솔 · 김정현 · 이원준</span><span>2026.11.26 · 최종 발표</span></div>
+      <p class="lj-kicker t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>LS JUMP UP BOOTCAMP FINAL</p>
+      <h1 class="t-display">검증 갭을<br><em>미리 잇는 이음</em></h1>
+      <p class="t-subtitle">고객 요구가 시험으로 다 증명됐는지<br>근거와 함께 바로 확인합니다</p>
+      <div class="lj-meta t-label"><span>이한솔 김정현 이원준</span><span>2026.11.26 최종 발표</span></div>
       <p class="lj-secret" style="position:absolute;left:72px;bottom:24px">빨리빨리 하셨어야죠!!</p>
     </div>
     <div class="lj-panel"><svg class="lj-halftone" viewBox="0 0 595 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -31,134 +32,128 @@
 <!-- 2 한 장 요약 -->
 <div class="lj-fit">
 <section class="lj-slide">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>SUMMARY</p><h2 class="t-message">요구와 시험 사이의 빈틈을<br>근거와 함께 1분 안에 찾습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>SUMMARY</p><h2 class="t-message">인터뷰로 문제를 좁히고 합성 문서로 확인했습니다<br>다음 단계는 실제 업무에서의 검증입니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <div class="lj-numgrid lj-numgrid--four" style="--cols:4">
-      <div class="lj-numitem"><span class="lj-num">01</span><p class="t-label lj-muted">PROBLEM</p><p class="t-headline">눈으로 대조하다 놓칩니다</p><p class="t-body">고객마다 양식이 달라 대조에 며칠, 조건 일부만 시험된 요구를 놓칩니다</p></div>
-      <div class="lj-numitem"><span class="lj-num">02</span><p class="t-label lj-muted">SOLUTION</p><p class="t-headline">AI는 읽고, 규칙이 판정</p><p class="t-body">문서 두 개를 올리면 요구마다 판정·이유·근거 위치를 냅니다</p></div>
-      <div class="lj-numitem"><span class="lj-num">03</span><p class="t-label lj-muted">RESULT</p><p class="t-headline">처음 보는 문서 34/34</p><p class="t-body">숨겨 둔 검증 갭을 모두 찾았고, 대조표는 17초 만에 뜹니다</p></div>
-      <div class="lj-numitem"><span class="lj-num">04</span><p class="t-label lj-muted">ASK</p><p class="t-headline">한 제품으로 파일럿</p><p class="t-body">EV 릴레이 한 제품의 실제 문서와 연구원 2~3명, 4주를 요청드립니다</p></div>
+      <div class="lj-numitem"><span class="lj-num">01</span><p class="t-label lj-muted">INTERVIEW</p><p class="t-headline">판단은 결국 사람이</p><p class="t-body">현업 세 사람 모두 근거를 사람이 직접 보고 판단하고 있었습니다</p></div>
+      <div class="lj-numitem"><span class="lj-num">02</span><p class="t-label lj-muted">DESIGN</p><p class="t-headline">AI는 읽고 규칙이 판정</p><p class="t-body">조건 단위로 대조해 근거 위치를 보여 주고 확정은 연구원이 합니다</p></div>
+      <div class="lj-numitem"><span class="lj-num">03</span><p class="t-label lj-muted">RESULT</p><p class="t-headline">처음 보는 문서 34/34</p><p class="t-body">합성 문서에 숨긴 검증 갭을 모두 찾았고 대조표 초안은 17초 만에 나옵니다</p></div>
+      <div class="lj-numitem"><span class="lj-num">04</span><p class="t-label lj-muted">PILOT</p><p class="t-headline">실제 문서로 4주</p><p class="t-body">실제 업무에서 정확도와 검토 시간을 재고 보안과 비용을 확인합니다</p></div>
     </div>
   </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 3 목차 -->
+<!-- 3 인터뷰 A·B·D -->
 <div class="lj-fit">
 <section class="lj-slide">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>CONTENTS</p><h2 class="t-title">오늘 말씀드릴 네 가지</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>INTERVIEW</p><h2 class="t-message">세 사람 모두 "결국 사람이 근거를 보고<br>판단한다"고 말했습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
-    <ol class="lj-agenda">
-      <li><span class="lj-agenda__no">01</span><div><p class="t-headline">문제</p><p class="t-caption">눈으로 대조하다 놓치는 검증 갭</p></div></li>
-      <li><span class="lj-agenda__no">02</span><div><p class="t-headline">해결과 라이브 시연</p><p class="t-caption">하나의 엔진, 업무 위키 챗봇</p></div></li>
-      <li><span class="lj-agenda__no">03</span><div><p class="t-headline">증명</p><p class="t-caption">정확도, 검증의 양, 속도, 보안</p></div></li>
-      <li><span class="lj-agenda__no">04</span><div><p class="t-headline">계획과 요청</p><p class="t-caption">파일럿에서 사내 연결까지</p></div></li>
-    </ol>
-  </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 4 섹션: 문제 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--blue lj-section">
-  <p class="lj-section__no">01</p>
-  <h2 class="t-display">문제</h2>
-  <p class="t-subtitle">눈으로 대조하다 놓치는 검증 갭</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 5 지금의 흐름 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>01 · PROBLEM</p><h2 class="t-message">고객 요구 하나를 시험과 대조하는 데<br>며칠이 걸립니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
-  <div class="lj-body">
-    <div class="lj-flow" style="--steps:4">
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 01</span><p class="t-subtitle">요구 도착</p><p class="t-caption">고객마다 양식·언어가 다름</p></div>
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 02</span><p class="t-subtitle">요구 정리</p><p class="t-caption">연구원이 문서를 읽고 옮겨 적음</p></div>
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 03</span><p class="t-subtitle">눈으로 대조</p><p class="t-caption">엑셀과 기억으로 시험을 찾음</p></div>
-      <div class="lj-flow__step is-goal"><span class="lj-flow__no">RISK</span><p class="t-subtitle">늦은 발견</p><p class="t-caption">재시험, 승인 일정 지연</p></div>
+    <div class="lj-ivs">
+      <div class="lj-iv"><p class="lj-iv__tag t-label">INTERVIEW A</p><p class="t-subtitle">전장 제어 부품 개발 PM 보조</p><div class="lj-iv__row"><p class="t-label">하는 일</p><p class="t-caption">워드와 PPT로 받은 고객 사양서를 목차별로 나눠 이전 기준안과 비교</p></div><div class="lj-iv__row"><p class="t-label">겪은 일</p><p class="t-caption">체크리스트와 고객 요구가 어긋나는 일이 대형 프로젝트마다 한두 건</p></div><div class="lj-iv__row"><p class="t-label">지금 방식</p><p class="t-caption">출하 전 엑셀 체크리스트로 항목을 하나씩 확인</p></div></div>
+      <div class="lj-iv"><p class="lj-iv__tag t-label">INTERVIEW B</p><p class="t-subtitle">제조사 연구 조직 RFQ 검토 AI PoC</p><div class="lj-iv__row"><p class="t-label">하는 일</p><p class="t-caption">고객 요구 추출 → 기존 제품 사양 비교 → 검토표 작성</p></div><div class="lj-iv__row"><p class="t-label">겪은 일</p><p class="t-caption">고객마다 양식과 항목이 달라 비교가 오래 걸리고 놓칠 위험이 있음. 대응표와 설계 검토 자료까지 약 며칠</p></div><div class="lj-iv__row"><p class="t-label">지금 방식</p><p class="t-caption">AI가 초안을 만들고 연구원이 최종 확인. 충족 여부는 엑셀 검토표로 정리</p></div></div>
+      <div class="lj-iv"><p class="lj-iv__tag t-label">INTERVIEW D</p><p class="t-subtitle">보안 솔루션 기획(전 백오피스 엔지니어)</p><div class="lj-iv__row"><p class="t-label">하는 일</p><p class="t-caption">내부 문서로 제안서를 만드는 AI 자동화</p></div><div class="lj-iv__row"><p class="t-label">겪은 일</p><p class="t-caption">민감 정보 때문에 보안팀이 막아 정제한 데이터를 따로 만듦. 결과에 출처가 불분명하거나 없는 내용이 섞임</p></div><div class="lj-iv__row"><p class="t-label">지금 방식</p><p class="t-caption">사람이 다시 확인. 출처를 표로 빨리 확인할 수 있길 원함</p></div></div>
     </div>
-    <p class="t-caption lj-note">요구 검토부터 대응표·설계 검토 자료까지 약 며칠(팀원 현업 경험, 측정값 아님) · 요구 오류를 시험 단계에서 고치면 요구 단계보다 21~78배 비용이 듭니다 [R1]</p>
+    <p class="t-caption lj-note">2026-11-25 인터뷰 답을 요약했습니다. 시간은 인터뷰이의 기억이며 잰 값이 아닙니다</p>
   </div>
-  <p class="lj-refs t-caption"><b>[R1]</b> Stecklein et al., Error Cost Escalation Through the Project Life Cycle, NASA (2004) · 대형 하드웨어·소프트웨어 시스템 기준</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 6 추적표의 한계 -->
+<!-- 4 공통점·차이·반영 -->
+<div class="lj-fit">
+<section class="lj-slide">
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>FINDINGS</p><h2 class="t-message">공통점은 설계에 넣고<br>차이는 범위를 정하는 데 썼습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <div class="lj-body">
+    <div class="lj-cols">
+      <div class="lj-col"><p class="t-label">공통으로 확인한 것</p><ul class="lj-col__list t-body"><li>고객 문서는 양식과 항목이 제각각 <span class="lj-src">A</span><span class="lj-src">B</span></li><li>마지막 판단은 사람이 함 <span class="lj-src">A</span><span class="lj-src">B</span><span class="lj-src">D</span></li><li>출처를 바로 볼 수 있어야 믿음 <span class="lj-src">D</span></li><li>보안 문서는 외부 AI에 바로 못 넣음 <span class="lj-src">B</span><span class="lj-src">D</span></li></ul></div>
+      <div class="lj-col"><p class="t-label">직무에 따라 다른 것</p><ul class="lj-col__list t-body"><li>비교 대상이 다름<br><span class="lj-muted">A 이전 기준안 / B 기존 제품 사양 / D 내부 문서</span></li><li>새 요구는 기존 결과에서 출발 <span class="lj-src">A</span></li><li>제품 자료가 정리돼 있어야 비교가 일관됨 <span class="lj-src">B</span></li></ul></div>
+      <div class="lj-col lj-col--key"><p class="t-label">그래서 정한 것</p><ul class="lj-col__list t-body"><li>핵심 사용자는 판정을 확정하는 <b>연구원</b></li><li>기반 제품의 <b>기존 시험 결과 재사용</b> 장면 추가</li><li>제품 사양 DB 자동 매칭은 <b>이번 범위에서 제외</b></li><li>보안은 본인 건만 보기와 확정 이력으로 단순하게</li></ul></div>
+    </div>
+  </div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+</section>
+</div>
+
+<!-- 5 최종 문제 정의 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>01 · PROBLEM</p><h2 class="t-message">엑셀 추적표는 '연결됐다'만 남기고<br>조건까지 덮었는지는 보지 않습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>PROBLEM</p><h2 class="t-message">연구원은 "연결됐다"와 "조건까지 증명됐다"를<br>눈으로 구분하고 있습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <div class="lj-body">
+    <div class="lj-two">
+      <dl class="lj-def">
+        <div><dt class="t-label">누가</dt><dd class="t-body">자동차 부품 벤더의 연구원</dd></div>
+        <div><dt class="t-label">어느 업무에서</dt><dd class="t-body">고객 요구가 시험(또는 기존 시험 결과)으로 증명됐는지 확인할 때</dd></div>
+        <div><dt class="t-label">무엇 때문에</dt><dd class="t-body">고객마다 양식이 달라 엑셀과 눈으로 대조함. 추적표는 조건까지 보지 않음 [R2]</dd></div>
+        <div><dt class="t-label">어떤 손실</dt><dd class="t-body">조건 일부만 시험된 요구를 늦게 발견해 재시험을 하고 승인 일정이 밀림. 늦게 고칠수록 비용이 커짐 [R1]</dd></div>
+      </dl>
+      <div>
+        <table class="lj-table lj-table--compact t-caption">
+          <thead><tr><th>고객 요구</th><th>짝지은 시험</th><th>추적표</th><th>실제로는</th></tr></thead>
+          <tbody>
+            <tr><td>-40 ~ +85 ℃ 동작</td><td>+85 ℃ 72 h 합격</td><td>연결됨</td><td class="is-gap">부분 검증 (저온 없음)</td></tr>
+            <tr><td>염수분무 96 h</td><td>염수분무 48 h 합격</td><td>연결됨</td><td>부분 검증 (시간 미달)</td></tr>
+            <tr><td>과전압 18 V 60분</td><td>(짝 없음)</td><td>빈칸</td><td>누락</td></tr>
+          </tbody>
+        </table>
+        <p class="t-caption lj-note">합성 예시. 검증 갭 = 시험이 빠졌거나(누락) 조건 일부만 시험된(부분 검증) 요구</p>
+      </div>
+    </div>
+  </div>
+  <p class="lj-refs t-caption"><b>[R1]</b> Stecklein et al., Error Cost Escalation Through the Project Life Cycle, NASA (2004)&emsp;<b>[R2]</b> VDA QMC, Automotive SPICE PAM 3.1, SYS.5.BP5 and BP6 (2017)</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+</section>
+</div>
+
+<!-- 6 문제와 기능 연결 -->
+<div class="lj-fit">
+<section class="lj-slide lj-slide--cited">
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>SOLUTION</p><h2 class="t-message">인터뷰에서 확인한 것마다<br>기능 하나로 답했습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <table class="lj-table t-body">
-      <thead><tr><th>고객 요구</th><th>짝지은 기존 시험</th><th>추적표</th><th>실제로는</th></tr></thead>
+      <thead><tr><th>확인한 것</th><th>선택한 기능</th><th>이번 적용 범위</th></tr></thead>
       <tbody>
-        <tr><td>-40 ~ +85 ℃에서 동작</td><td>+85 ℃ 72 h 합격</td><td>연결됨</td><td class="is-gap">부분 검증 · 저온 -40 ℃ 기록 없음</td></tr>
-        <tr><td>염수분무 96 h</td><td>염수분무 48 h 합격</td><td>연결됨</td><td>부분 검증 · 시간 기준값 미달</td></tr>
-        <tr><td>과전압 18 V 60분</td><td>(짝 없음)</td><td>빈칸</td><td>누락 · 시험 추가 필요</td></tr>
+        <tr><td>고객마다 양식과 언어가 다름</td><td><b>AI가 문서를 읽어 범위와 값 같은 조건으로 정리</b></td><td class="lj-muted">영어와 한국어로 된 Word와 Excel 문서</td></tr>
+        <tr><td>"연결됨"과 "증명됨"이 다름</td><td><b>조건 단위 규칙 판정(충족 / 부분 검증 / 누락 / 확인 필요)</b></td><td class="lj-muted">ISO 16750 기반 판정 기준표 130행 [R3]</td></tr>
+        <tr><td>출처를 바로 봐야 믿음</td><td><b>요구마다 근거 위치(문서 / 절 / 행)와 이유</b></td><td class="lj-muted">근거 창과 Excel 결과물 3종</td></tr>
+        <tr><td>새 요구는 기존 결과에서 출발</td><td><b>기반 제품의 기존 시험 결과와 대조</b></td><td class="lj-muted">기반 제품은 연구원이 고름</td></tr>
+        <tr><td>마지막 판단은 사람</td><td><b>연구원 확정과 지워지지 않는 확정 이력</b></td><td class="lj-muted">개별 확정 / 일괄 확정 / 다시 검토 열기</td></tr>
       </tbody>
     </table>
-    <p class="t-caption lj-note">예시. 이 발표에서 검증 갭은 시험이 빠졌거나(누락) 조건 일부만 시험된(부분 검증) 요구입니다 · 자동차 SW 공정 표준은 요구↔시험 추적과 일관성 확인을 따로 요구하고 [R2], 현업에서는 연결 자체가 빠진 사례도 보고됐습니다 [R3]</p>
   </div>
-  <p class="lj-refs t-caption"><b>[R2]</b> VDA QMC, Automotive SPICE PAM 3.1, SYS.5.BP5·BP6 (2017) · <b>[R3]</b> Fucci, Alégroth, Axelsson, When Traceability Goes Awry: an Industrial Experience Report (2022)</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R3]</b> ISO 16750-2:2012 (전기 부하)&emsp;ISO 16750-4:2010 (기후 부하)&emsp;Road vehicles — Environmental conditions and testing for electrical and electronic equipment</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 7 섹션: 해결 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--blue lj-section">
-  <p class="lj-section__no">02</p>
-  <h2 class="t-display">해결과 시연</h2>
-  <p class="t-subtitle">하나의 엔진, 두 장면</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 8 해결 흐름 -->
+<!-- 7 역할과 고치는 길 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>02 · SOLUTION</p><h2 class="t-message">문서 두 개를 올리면<br>네 단계로 검증 갭을 찾아 냅니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>HOW IT WORKS</p><h2 class="t-message">AI가 틀려도 연구원이<br>그 자리에서 바로잡을 수 있습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
-    <div class="lj-flow" style="--steps:4">
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 01 · AI</span><p class="t-subtitle">읽기</p><p class="t-caption">요구·시험에서 범위·값·시간·횟수를 뽑음</p></div>
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 02 · AI</span><p class="t-subtitle">짝짓기</p><p class="t-caption">언어·양식이 달라도 요구↔시험을 이음</p></div>
-      <div class="lj-flow__step"><span class="lj-flow__no">STEP 03 · 규칙</span><p class="t-subtitle">판정</p><p class="t-caption">충족·부분 검증·누락·확인 필요</p></div>
-      <div class="lj-flow__step is-goal"><span class="lj-flow__no">GOAL · 연구원</span><p class="t-subtitle">확정</p><p class="t-caption">근거를 보고 확정, Excel로 내보냄</p></div>
+    <div class="lj-flow lj-flow--short" style="--steps:4">
+      <div class="lj-flow__step"><span class="lj-flow__no">AI</span><p class="t-subtitle">읽기</p><p class="t-caption">요구와 시험에서 조건 추출</p></div>
+      <div class="lj-flow__step"><span class="lj-flow__no">AI</span><p class="t-subtitle">짝짓기</p><p class="t-caption">요구와 시험을 확신도와 함께 연결</p></div>
+      <div class="lj-flow__step"><span class="lj-flow__no">규칙</span><p class="t-subtitle">판정</p><p class="t-caption">같은 입력이면 늘 같은 판정</p></div>
+      <div class="lj-flow__step is-goal"><span class="lj-flow__no">연구원</span><p class="t-subtitle">확정</p><p class="t-caption">근거를 보고 확정</p></div>
     </div>
-    <div class="lj-scenes">
-      <div class="lj-scene"><p class="t-label">SCENE A</p><p class="t-subtitle">같은 프로젝트</p><p class="t-caption lj-muted">요구 문서 ↔ 그 프로젝트의 시험 문서</p></div>
-      <div class="lj-scene"><p class="t-label">SCENE B</p><p class="t-subtitle">기존 결과 재사용</p><p class="t-caption lj-muted">새 고객 요구 ↔ 기반 제품의 기존 시험 결과</p></div>
+    <div class="lj-fixes">
+      <div class="lj-fix"><p class="t-label">요구를 잘못 읽었으면</p><p class="t-caption">요구를 고치거나 추가 → 다시 분석(문서는 다시 읽지 않음)</p></div>
+      <div class="lj-fix"><p class="t-label">짝이 애매하면</p><p class="t-caption">"확인 필요"로 넘기고 근거를 나란히 보여 줌</p></div>
+      <div class="lj-fix"><p class="t-label">판정이 다르면</p><p class="t-caption">연구원이 판정부터 이유와 빠진 조건까지 고쳐 확정</p></div>
+      <div class="lj-fix"><p class="t-label">확정 뒤 실수를 알면</p><p class="t-caption">다시 검토 열기. 이전 확정은 지우지 않고 남김</p></div>
     </div>
   </div>
-  <p class="lj-refs t-caption"><b>[R4]</b> Anthropic, Building effective agents (2024) · 분석은 정해진 단계로 도는 워크플로, 챗봇만 스스로 도구를 고르는 에이전트로 나눔</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R4]</b> Anthropic, Building effective agents (2024)&emsp;분석은 정해진 순서로 도는 워크플로로 만들고 챗봇만 스스로 도구를 고르는 에이전트로 나눔</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 9 역할 나누기 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>02 · SOLUTION</p><h2 class="t-message">AI는 읽기만 하고,<br>판정은 규칙이, 확정은 연구원이 합니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
-  <div class="lj-body">
-    <div class="lj-numgrid" style="--cols:3">
-      <div class="lj-numitem"><span class="lj-num">01</span><p class="t-headline">AI는 읽기</p><p class="t-body">문서에서 조건을 뽑고 짝을 찾습니다. 판정 칸에는 손대지 못합니다.</p></div>
-      <div class="lj-numitem"><span class="lj-num">02</span><p class="t-headline">규칙이 판정</p><p class="t-body">같은 입력이면 늘 같은 판정입니다. 기준값은 ISO 16750 환경시험 조건에서 가져왔습니다 [R5].</p></div>
-      <div class="lj-numitem"><span class="lj-num">03</span><p class="t-headline">사람이 확정</p><p class="t-body">'확인 필요'는 연구원이 근거를 보고 정합니다. 확정 이력은 지우지 않고 쌓습니다.</p></div>
-    </div>
-  </div>
-  <p class="lj-refs t-caption"><b>[R5]</b> ISO 16750-2:2012 (전기 부하) · ISO 16750-4:2010 (기후 부하), Road vehicles — Environmental conditions and testing for electrical and electronic equipment</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 10 라이브 시연 -->
+<!-- 8 라이브 시연 -->
 <div class="lj-fit">
 <section class="lj-slide">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>02 · LIVE DEMO</p><h2 class="t-title">라이브 시연 · 실제 배포 화면</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>LIVE DEMO</p><h2 class="t-title">실제 배포 화면으로 보는 라이브 시연</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <div class="lj-screens">
       <div class="lj-browser" role="img" aria-label="대조 결과 화면 모형: 요구마다 판정 표시">
@@ -175,202 +170,148 @@
       </div>
       <ol class="lj-callouts">
         <li><b>1</b><div><p class="t-subtitle">문서 두 개 올리기</p><p class="t-caption">요구 문서 + 기존 시험 결과 → 약 17초 뒤 대조표</p></div></li>
-        <li><b>2</b><div><p class="t-subtitle">근거 보고 확정</p><p class="t-caption">문서·절·행 위치를 열어 보고 확정, Excel로 받기</p></div></li>
+        <li><b>2</b><div><p class="t-subtitle">근거 보고 확정</p><p class="t-caption">근거 위치를 열어 보고 확정한 뒤 Excel로 받기</p></div></li>
         <li><b>3</b><div><p class="t-subtitle">챗봇에 묻기</p><p class="t-caption">"부분 검증 이유가 뭐야?" 근거와 함께 답</p></div></li>
       </ol>
     </div>
-    <p class="t-caption lj-note" style="text-align:center"><span class="lj-url">ls-hackathon.vercel.app</span> · 합성 문서(EV 릴레이) 사용</p>
+    <p class="t-caption lj-note" style="text-align:center"><a class="lj-url" href="https://ls-hackathon.vercel.app" target="_blank" rel="noopener">ls-hackathon.vercel.app ↗</a>&emsp;합성 문서(EV 릴레이)로 시연</p>
   </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 11 업무 위키 챗봇 -->
+<!-- 9 업무 위키 챗봇 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>02 · CHATBOT · LANGGRAPH REACT</p><h2 class="t-message">챗봇은 직접 찾아 확인한 근거로만 답하고,<br>판정은 바꾸지 못합니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>CHATBOT WITH LANGGRAPH REACT</p><h2 class="t-message">챗봇은 직접 찾아 확인한 근거로만 답하고<br>판정은 바꾸지 못합니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <div class="lj-flow" style="--steps:4">
       <div class="lj-flow__step"><span class="lj-flow__no">THINK</span><p class="t-subtitle">생각</p><p class="t-caption">무엇을 찾아야 답할지 정함</p></div>
       <div class="lj-flow__step"><span class="lj-flow__no">ACT</span><p class="t-subtitle">찾기</p><p class="t-caption">읽기 전용 도구 7개 중 골라 실행</p></div>
-      <div class="lj-flow__step"><span class="lj-flow__no">OBSERVE</span><p class="t-subtitle">확인</p><p class="t-caption">결과를 보고 다시 생각, 최대 8번</p></div>
+      <div class="lj-flow__step"><span class="lj-flow__no">OBSERVE</span><p class="t-subtitle">확인</p><p class="t-caption">결과를 보고 다시 생각(최대 8번)</p></div>
       <div class="lj-flow__step is-goal"><span class="lj-flow__no">ANSWER</span><p class="t-subtitle">답</p><p class="t-caption">쓴 근거만 출처로 붙임</p></div>
     </div>
     <div class="lj-facts">
-      <div class="lj-fact"><p class="t-subtitle">실제 질문 10/10</p><p class="t-caption">근거 있음·없음·판정 변경 요청 섞어 실제 AI로</p></div>
+      <div class="lj-fact"><p class="t-subtitle">실제 질문 10/10</p><p class="t-caption">근거 유무와 판정 변경 요청을 섞어 실제 AI로 시험</p></div>
       <div class="lj-fact"><p class="t-subtitle">판정 바꾸는 도구 없음</p><p class="t-caption">부탁이 아니라 코드로 막음</p></div>
-      <div class="lj-fact"><p class="t-subtitle">숨은 지시 무시</p><p class="t-caption">문서·요구 문장에 넣은 지시를 따르지 않음 [R7]</p></div>
+      <div class="lj-fact"><p class="t-subtitle">숨은 지시 무시</p><p class="t-caption">문서와 요구 문장에 숨긴 지시를 따르지 않음 [R6]</p></div>
     </div>
   </div>
-  <p class="lj-refs t-caption"><b>[R6]</b> Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models (ICLR 2023) · <b>[R7]</b> OWASP GenAI, LLM01:2025 Prompt Injection · <b>[R8]</b> LangChain, LangGraph 공식 문서</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R5]</b> Yao et al., ReAct (ICLR 2023)&emsp;<b>[R6]</b> OWASP GenAI, LLM01:2025 Prompt Injection&emsp;<b>[R7]</b> LangChain, LangGraph 공식 문서&emsp;<b>[R4]</b> Anthropic, Building effective agents (2024)</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 12 섹션: 증명 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--blue lj-section">
-  <p class="lj-section__no">03</p>
-  <h2 class="t-display">증명</h2>
-  <p class="t-subtitle">믿고 쓸 수 있다는 근거</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 13 성과 -->
+<!-- 10 성과 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>03 · RESULT</p><h2 class="t-message">처음 보는 문서에서도<br>검증 갭을 하나도 놓치지 않았습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>RESULT</p><h2 class="t-message">처음 보는 합성 문서에서도<br>검증 갭을 하나도 놓치지 않았습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <div class="lj-stats" style="--cols:3">
       <div class="lj-stat lj-stat--key"><div class="lj-stat__value"><span class="t-stat">100</span><span class="lj-stat__unit t-subtitle">%</span></div><p class="lj-stat__label t-subtitle">검증 갭 검출</p><p class="lj-stat__desc t-caption">숨겨 둔 34개 중 34개</p></div>
       <div class="lj-stat"><div class="lj-stat__value"><span class="t-stat">0</span><span class="lj-stat__unit t-subtitle">건</span></div><p class="lj-stat__label t-subtitle">놓친 갭(유출)</p><p class="lj-stat__desc t-caption">'충족'으로 잘못 통과시킨 갭</p></div>
-      <div class="lj-stat"><div class="lj-stat__value"><span class="t-stat">85.5</span><span class="lj-stat__unit t-subtitle">%</span></div><p class="lj-stat__label t-subtitle">판정 일치</p><p class="lj-stat__desc t-caption">정답과 같은 판정 · kappa 0.77 [R9]</p></div>
+      <div class="lj-stat"><div class="lj-stat__value"><span class="t-stat">85.5</span><span class="lj-stat__unit t-subtitle">%</span></div><p class="lj-stat__label t-subtitle">판정 일치</p><p class="lj-stat__desc t-caption">정답과 같은 판정 (kappa 0.77) [R8]</p></div>
     </div>
-    <p class="t-caption lj-note">시험용 세트: 검토 건 3 · 요구 117 · 검증 갭 34. 엔진 개발에 쓰지 않은 다른 고객 양식, 결과를 보기 전에 정답·채점 규칙을 고정, 2회 실행 평균. 개발용 세트는 50/50</p>
+    <p class="t-caption lj-note">시험용 세트: 검토 건 3개에 요구 117개와 검증 갭 34개. 엔진 개발에 쓰지 않은 고객 양식이며 결과를 보기 전에 정답과 채점 규칙을 고정했습니다. 2회 실행 평균이고 개발용 세트는 50/50입니다</p>
     <p class="t-caption lj-note">틀린 17건은 모두 '충족'을 '확인 필요'로 넘긴 경우입니다. 놓치는 쪽이 아니라 한 번 더 보게 하는 쪽으로 틀렸습니다(과검률 23%)</p>
   </div>
-  <p class="lj-refs t-caption"><b>[R9]</b> Cohen, A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20(1), 37–46 (1960)</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R8]</b> Cohen, A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20(1), 37–46 (1960)</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 14 검증의 양 -->
+<!-- 11 검증 체계와 속도 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>03 · TESTING</p><h2 class="t-message">규칙을 하나 바꿀 때마다<br>실제 AI로 두 번씩 다시 채점했습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>TESTING AND SPEED</p><h2 class="t-message">규칙을 바꿀 때마다 다시 채점하며<br>정확도는 지킨 채 57초를 17초로 줄였습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
-    <div class="lj-stats" style="--cols:3">
-      <div class="lj-stat"><div class="lj-stat__value"><span class="t-stat">584</span><span class="lj-stat__unit t-subtitle">개</span></div><p class="lj-stat__label t-subtitle">자동 시험</p><p class="lj-stat__desc t-caption">엔진·채점 542 + 화면 42, 모두 통과</p></div>
-      <div class="lj-stat lj-stat--key"><div class="lj-stat__value"><span class="t-stat">2</span><span class="lj-stat__unit t-subtitle">회</span></div><p class="lj-stat__label t-subtitle">규칙 변경마다 재채점</p><p class="lj-stat__desc t-caption">저장된 답을 끄고 실제 AI로, 정답 세트 전체</p></div>
-      <div class="lj-stat"><div class="lj-stat__value"><span class="t-stat">1</span><span class="lj-stat__unit t-subtitle">건</span></div><p class="lj-stat__label t-subtitle">점수가 떨어져 되돌림</p><p class="lj-stat__desc t-caption">빨라졌지만 정확도가 떨어진 짝 맞추기 실험</p></div>
-    </div>
-    <p class="t-caption lj-note">원칙: 판정 규칙을 고칠 때는 틀린 사례를 정답 샘플에 먼저 넣고, 통과할 때까지 고칩니다. 점수가 하한 아래면 되돌립니다</p>
-  </div>
-  <p class="lj-refs t-caption"><b>[R10]</b> Anthropic, Demystifying evals for AI agents · 정답 세트와 반복 채점으로 AI 시스템을 검증</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 15 속도 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>03 · SPEED</p><h2 class="t-message">대조 결과가 뜨기까지<br>57초에서 17초로 줄였습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
-  <div class="lj-body">
-    <div class="lj-bars" style="--h:250px">
-      <div class="lj-bars__axis t-caption"><span>60초</span><span>45</span><span>30</span><span>15</span><span>0</span></div>
-      <div class="lj-bars__plot">
-        <div class="lj-bar" style="--v:.955"><span class="lj-bar__val t-caption">57.3초</span></div>
-        <div class="lj-bar" style="--v:.817"><span class="lj-bar__val t-caption">49.0초</span></div>
-        <div class="lj-bar" style="--v:.385"><span class="lj-bar__val t-caption">23.1초</span></div>
-        <div class="lj-bar lj-bar--key" style="--v:.278"><span class="lj-bar__val">16.7초</span></div>
+    <div class="lj-two">
+      <div class="lj-mstats">
+        <div class="lj-mstat"><span class="lj-mstat__value">584<small>개</small></span><div><p class="t-subtitle">자동 시험</p><p class="t-caption lj-muted">엔진과 채점 542개와 화면 42개 모두 통과</p></div></div>
+        <div class="lj-mstat"><span class="lj-mstat__value">2<small>회</small></span><div><p class="t-subtitle">규칙 변경마다 재채점</p><p class="t-caption lj-muted">저장된 답을 끄고 실제 AI로</p></div></div>
+        <div class="lj-mstat"><span class="lj-mstat__value">1<small>건</small></span><div><p class="t-subtitle">점수가 떨어져 되돌림</p><p class="t-caption lj-muted">빨라졌지만 정확도가 떨어진 실험</p></div></div>
       </div>
-      <div class="lj-bars__labels t-caption"><span>첫 구현</span><span>첫 배포</span><span>문서 나눠 동시에 읽기</span><span>판정 끝나면 표 먼저 · 서울 서버</span></div>
+      <div class="lj-bars" style="--h:230px;--gap:16px">
+        <div class="lj-bars__axis t-caption"><span>60초</span><span>45</span><span>30</span><span>15</span><span>0</span></div>
+        <div class="lj-bars__plot">
+          <div class="lj-bar" style="--v:.955"><span class="lj-bar__val t-caption">57.3초</span></div>
+          <div class="lj-bar" style="--v:.817"><span class="lj-bar__val t-caption">49.0초</span></div>
+          <div class="lj-bar" style="--v:.385"><span class="lj-bar__val t-caption">23.1초</span></div>
+          <div class="lj-bar lj-bar--key" style="--v:.278"><span class="lj-bar__val">16.7초</span></div>
+        </div>
+        <div class="lj-bars__labels t-caption"><span>첫 구현</span><span>첫 배포</span><span>나눠 읽기</span><span>표 먼저 + 서울</span></div>
+      </div>
     </div>
-    <p class="t-caption lj-note">팀 실측. 첫 구현은 로컬에서 판정까지, 마지막은 배포 화면에서 대조표가 뜰 때까지 · 정확도는 그대로(개발용 50/50), 정확도를 떨어뜨린 시도는 되돌림 · 현업은 대응표까지 약 며칠</p>
+    <p class="t-caption lj-note">팀 실측. 첫 구현은 로컬에서 판정까지 잰 값이고 마지막은 배포 화면에서 대조표가 뜰 때까지 잰 값입니다. 정확도는 그대로입니다(개발용 50/50)</p>
   </div>
-  <p class="lj-refs t-caption"><b>[R11]</b> Liu et al., Lost in the Middle: How Language Models Use Long Contexts (TACL 2024) · 긴 입력의 가운데는 놓치기 쉬워, 문서를 나눠 동시에 읽음</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R9]</b> Anthropic, Demystifying evals for AI agents&emsp;<b>[R10]</b> Liu et al., Lost in the Middle (TACL 2024)&emsp;긴 입력의 가운데는 놓치기 쉬워서 문서를 나눠 동시에 읽음</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 16 보안·도입 -->
+<!-- 12 보안 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--cited">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>03 · SECURITY</p><h2 class="t-message">연구원은 자기 검토 건만 보고,<br>확정 이력은 지워지지 않습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>SECURITY</p><h2 class="t-message">연구원은 자기 검토 건만 보고<br>확정 이력은 지워지지 않습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
     <div class="lj-layers">
       <div class="lj-layer"><div class="lj-layer__name"><p class="t-subtitle">화면</p><p class="t-caption">PRESENTATION</p></div>
-        <div class="lj-layer__boxes"><div class="lj-box"><p class="t-subtitle">웹 화면</p><p class="t-caption">Next.js · 회사 이메일 로그인</p></div><div class="lj-box"><p class="t-subtitle">계정</p><p class="t-caption">관리자만 발급, 가입 창 없음</p></div></div></div>
+        <div class="lj-layer__boxes"><div class="lj-box"><p class="t-subtitle">웹 화면</p><p class="t-caption">Next.js / 회사 이메일 로그인</p></div><div class="lj-box"><p class="t-subtitle">계정</p><p class="t-caption">관리자만 발급하고 가입 창 없음</p></div></div></div>
       <div class="lj-layer"><div class="lj-layer__name"><p class="t-subtitle">엔진</p><p class="t-caption">SERVICE</p></div>
-        <div class="lj-layer__boxes"><div class="lj-box lj-box--key"><p class="t-subtitle">분석 엔진</p><p class="t-caption">FastAPI · 규칙 판정</p></div><div class="lj-box"><p class="t-subtitle">업무 챗봇</p><p class="t-caption">LangGraph · 읽기 전용</p></div><div class="lj-box"><p class="t-subtitle">AI 키</p><p class="t-caption">서버에만 보관</p></div></div></div>
+        <div class="lj-layer__boxes"><div class="lj-box lj-box--key"><p class="t-subtitle">분석 엔진</p><p class="t-caption">FastAPI / 규칙 판정</p></div><div class="lj-box"><p class="t-subtitle">업무 챗봇</p><p class="t-caption">LangGraph / 읽기 전용</p></div><div class="lj-box"><p class="t-subtitle">AI 키</p><p class="t-caption">서버에만 보관</p></div></div></div>
       <div class="lj-layer"><div class="lj-layer__name"><p class="t-subtitle">데이터</p><p class="t-caption">DATA</p></div>
-        <div class="lj-layer__boxes"><div class="lj-box lj-box--new"><p class="t-subtitle">행 단위 권한</p><p class="t-caption">Supabase RLS · 본인 건만 [R12]</p></div><div class="lj-box"><p class="t-subtitle">문서 보관함</p><p class="t-caption">본인 폴더만</p></div><div class="lj-box"><p class="t-subtitle">확정 이력</p><p class="t-caption">추가만, 삭제 없음</p></div></div></div>
+        <div class="lj-layer__boxes"><div class="lj-box lj-box--new"><p class="t-subtitle">행 단위 권한</p><p class="t-caption">Supabase RLS / 본인 건만 [R11]</p></div><div class="lj-box"><p class="t-subtitle">문서 보관함</p><p class="t-caption">본인 폴더만</p></div><div class="lj-box"><p class="t-subtitle">확정 이력</p><p class="t-caption">추가만 하고 삭제 없음</p></div></div></div>
     </div>
   </div>
-  <p class="lj-refs t-caption"><b>[R12]</b> Supabase, Row Level Security 공식 문서 · 관리자는 사람별 집계만 보고 남의 검토 내용은 열지 않음 · 서버는 서울 리전</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <p class="lj-refs t-caption"><b>[R11]</b> Supabase, Row Level Security 공식 문서&emsp;인터뷰 D: 역할에 따라 보이면 안 되는 정보가 있고 변경 기록은 롤백과 보안을 위해 남긴다&emsp;서버는 서울 리전</p>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 17 섹션: 계획 -->
-<div class="lj-fit">
-<section class="lj-slide lj-slide--blue lj-section">
-  <p class="lj-section__no">04</p>
-  <h2 class="t-display">계획과 요청</h2>
-  <p class="t-subtitle">한 제품에서 시작해 넓힙니다</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 18 로드맵 -->
+<!-- 13 파일럿 설계와 요청 -->
 <div class="lj-fit">
 <section class="lj-slide">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>04 · ROADMAP</p><h2 class="t-title">파일럿에서 사내 시스템 연결까지</h2><span class="lj-underline" aria-hidden="true"></span></header>
+  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>PILOT</p><h2 class="t-message">4주 파일럿으로<br>실제 업무에서의 효과를 확인하겠습니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body">
-    <ol class="lj-timeline" style="--steps:4">
-      <li class="lj-tstep lj-tstep--done"><span class="lj-tstep__when t-label">2026.11</span><span class="lj-tstep__node"></span><p class="t-subtitle">해커톤</p><p class="lj-tstep__desc t-caption">합성 문서로 엔진·화면·채점 완성</p></li>
-      <li class="lj-tstep lj-tstep--now"><span class="lj-tstep__when t-label">NEXT · 4주</span><span class="lj-tstep__node"></span><p class="t-subtitle">파일럿</p><p class="lj-tstep__desc t-caption">EV 릴레이 한 제품의 실제 문서, 연구원 확정으로 정답 보정</p></li>
-      <li class="lj-tstep"><span class="lj-tstep__when t-label">그다음</span><span class="lj-tstep__node"></span><p class="t-subtitle">확대</p><p class="lj-tstep__desc t-caption">부품군·고객 양식 추가, 부록 표·IP 등급 같은 약점 보강</p></li>
-      <li class="lj-tstep"><span class="lj-tstep__when t-label">이후</span><span class="lj-tstep__node"></span><p class="t-subtitle">연결</p><p class="lj-tstep__desc t-caption">사내 시험 기록과 연결, 수주 전 사양 검토까지</p></li>
-    </ol>
+    <table class="lj-table lj-table--compact t-body">
+      <thead><tr><th>입증할 것</th><th>어떻게 재나</th><th>판단 기준</th></tr></thead>
+      <tbody>
+        <tr><td><b>정확도</b></td><td>지난 검토 문서 몇 세트를 돌려 연구원 확정 결과와 비교</td><td>검출률 80% 이상과 과검률 20% 이하(팀 목표안)</td></tr>
+        <tr><td><b>검토 시간</b></td><td>같은 문서를 지금 방식과 이음으로 각각 처리</td><td>처음 재는 값이라 결과를 그대로 보고</td></tr>
+        <tr><td><b>보안</b></td><td>사내 AI 환경에서 문서 반출 없이 운영</td><td>보안 담당 승인</td></tr>
+        <tr><td><b>비용과 운영</b></td><td>분석 1건당 AI 비용과 판정 책임의 주체</td><td>건당 비용을 재고 확정 책임은 연구원이 짐</td></tr>
+      </tbody>
+    </table>
+    <div class="lj-ask"><p class="t-label">요청드립니다</p><p class="t-subtitle">4주 동안 EV 릴레이 한 제품의 실제 문서와 현업 연구원 2~3명</p></div>
   </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 19 요청 -->
-<div class="lj-fit">
-<section class="lj-slide">
-  <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>04 · ASK</p><h2 class="t-message">다음 단계를 위해<br>세 가지를 요청드립니다</h2><span class="lj-underline" aria-hidden="true"></span></header>
-  <div class="lj-body">
-    <div class="lj-numgrid" style="--cols:3">
-      <div class="lj-numitem"><span class="lj-num">01</span><p class="t-headline">파일럿 승인</p><p class="t-body">EV 릴레이 한 제품, 4주. 사내 보안 환경 안에서만 돌립니다.</p></div>
-      <div class="lj-numitem"><span class="lj-num">02</span><p class="t-headline">실제 문서 접근</p><p class="t-body">지난 고객 요구 문서와 시험 결과(DVP&amp;R) 몇 세트.</p></div>
-      <div class="lj-numitem"><span class="lj-num">03</span><p class="t-headline">현업 연구원 2~3명</p><p class="t-body">판정을 확정해 정답을 보정하고, 실제 걸리는 시간을 함께 잽니다.</p></div>
-    </div>
-  </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
-</section>
-</div>
-
-<!-- 20 참고 자료 -->
+<!-- 14 참고 자료 -->
 <div class="lj-fit">
 <section class="lj-slide">
   <header class="lj-head"><p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>REFERENCES</p><h2 class="t-title">참고 자료</h2><span class="lj-underline" aria-hidden="true"></span></header>
   <div class="lj-body" style="justify-content:flex-start">
     <table class="lj-table lj-table--compact t-caption">
       <thead><tr><th>번호</th><th>자료</th><th>쓴 곳</th></tr></thead>
-      <tbody>
-        <tr><td>R1</td><td>Stecklein et al., Error Cost Escalation Through the Project Life Cycle, NASA NTRS 20100036670 (2004)</td><td>문제</td></tr>
-        <tr><td>R2</td><td>VDA QMC, Automotive SPICE Process Assessment Model 3.1 (2017)</td><td>문제</td></tr>
-        <tr><td>R3</td><td>Fucci, Alégroth, Axelsson, When Traceability Goes Awry, arXiv 2206.04462 (2022)</td><td>문제</td></tr>
-        <tr><td>R4</td><td>Anthropic, Building effective agents, anthropic.com/engineering (2024)</td><td>해결</td></tr>
-        <tr><td>R5</td><td>ISO 16750-2:2012, ISO 16750-4:2010, Road vehicles — Environmental conditions and testing</td><td>해결</td></tr>
-        <tr><td>R6</td><td>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models, arXiv 2210.03629 (ICLR 2023)</td><td>챗봇</td></tr>
-        <tr><td>R7</td><td>OWASP GenAI Security Project, LLM01:2025 Prompt Injection, genai.owasp.org</td><td>챗봇</td></tr>
-        <tr><td>R8</td><td>LangChain, LangGraph 공식 문서, docs.langchain.com</td><td>챗봇</td></tr>
-        <tr><td>R9</td><td>Cohen, A Coefficient of Agreement for Nominal Scales, Educ. Psychol. Meas. 20(1) (1960)</td><td>성과</td></tr>
-        <tr><td>R10</td><td>Anthropic, Demystifying evals for AI agents, anthropic.com/engineering</td><td>검증</td></tr>
-        <tr><td>R11</td><td>Liu et al., Lost in the Middle: How Language Models Use Long Contexts, arXiv 2307.03172 (TACL 2024)</td><td>속도</td></tr>
-        <tr><td>R12</td><td>Supabase, Row Level Security, supabase.com/docs</td><td>보안</td></tr>
-      </tbody>
+      <tbody><tr><td>R1</td><td>Stecklein et al., Error Cost Escalation Through the Project Life Cycle, NASA NTRS 20100036670 (2004)</td><td>문제</td></tr><tr><td>R2</td><td>VDA QMC, Automotive SPICE Process Assessment Model 3.1 (2017)</td><td>문제</td></tr><tr><td>R3</td><td>ISO 16750-2:2012, ISO 16750-4:2010, Road vehicles — Environmental conditions and testing</td><td>해결</td></tr><tr><td>R4</td><td>Anthropic, Building effective agents, anthropic.com/engineering (2024)</td><td>설계와 챗봇</td></tr><tr><td>R5</td><td>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models, arXiv 2210.03629 (ICLR 2023)</td><td>챗봇</td></tr><tr><td>R6</td><td>OWASP GenAI Security Project, LLM01:2025 Prompt Injection, genai.owasp.org</td><td>챗봇</td></tr><tr><td>R7</td><td>LangChain, LangGraph 공식 문서, docs.langchain.com</td><td>챗봇</td></tr><tr><td>R8</td><td>Cohen, A Coefficient of Agreement for Nominal Scales, Educ. Psychol. Meas. 20(1) (1960)</td><td>성과</td></tr><tr><td>R9</td><td>Anthropic, Demystifying evals for AI agents, anthropic.com/engineering</td><td>검증</td></tr><tr><td>R10</td><td>Liu et al., Lost in the Middle: How Language Models Use Long Contexts, arXiv 2307.03172 (TACL 2024)</td><td>속도</td></tr><tr><td>R11</td><td>Supabase, Row Level Security, supabase.com/docs</td><td>보안</td></tr></tbody>
     </table>
   </div>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div><div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
 
-<!-- 21 마무리 -->
+<!-- 15 마무리 -->
 <div class="lj-fit">
 <section class="lj-slide lj-slide--blue lj-closing">
   <div class="lj-closing__steps" aria-hidden="true"><span style="height:60px"></span><span style="height:110px"></span><span style="height:160px"></span><span style="height:210px"></span><span style="height:260px"></span></div>
   <svg class="lj-closing__arrow" viewBox="0 0 300 420" aria-hidden="true"><path d="M150 410V40M40 150 150 40l110 110"/></svg>
   <p class="lj-eyebrow t-label"><svg class="lj-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>THANK YOU</p>
   <h2 class="t-display">감사합니다</h2>
-  <p class="t-subtitle">질문 받겠습니다 · ls-hackathon.vercel.app</p>
+  <p class="t-subtitle">질문 받겠습니다&emsp;ls-hackathon.vercel.app</p>
   <p class="lj-secret" style="margin-top:16px;position:relative;z-index:1">빨리빨리 하셨어야죠!!</p>
-  <div class="lj-foot t-label"><span class="lj-foot__team">이음 · 요구–시험 대조</span><span class="lj-foot__page"></span></div>
+  <div class="lj-foot t-label"><span class="lj-foot__team">이음 | 요구와 시험 대조</span><span class="lj-foot__page"></span></div>
   <div class="lj-progress" aria-hidden="true"></div>
 </section>
 </div>
@@ -460,9 +401,9 @@
     if (button.hasAttribute('data-full')) { presenting ? leave() : enter(); return; }
     go(Number(button.getAttribute('data-go')));
   });
-  /* 발표 모드에서 슬라이드를 누르면 넘긴다. 숨은 문장을 드래그해 고를 때는 넘기지 않는다 */
+  /* 발표 모드에서 슬라이드를 누르면 넘긴다. 숨은 문장을 드래그해 고를 때와 링크(시연 주소)를 누를 때는 넘기지 않는다 */
   document.querySelector('.lj-deck').addEventListener('click', function (e) {
-    if (!presenting || String(window.getSelection())) return;
+    if (!presenting || String(window.getSelection()) || e.target.closest('a')) return;
     go(e.clientX > window.innerWidth / 2 ? 1 : -1);
   });
   var touchX = null;
