@@ -1,5 +1,5 @@
-/* 챗봇 로봇 버튼과 떠 있는 대화창(CHAT-01). 수치·색은 한솔의 이전 프로젝트(vibecoding_project ChatDrawer)를 따른다(2026-11-25 한솔 지시).
-   규칙은 .chatbot- 클래스 안에서만 적용하고 색도 이 파일에 둔다(앱의 다른 화면 색과 섞이지 않게).
+/* 챗봇 로봇 버튼과 떠 있는 대화창(CHAT-01). 크기·배치는 한솔의 이전 프로젝트(vibecoding_project ChatDrawer)를 따른다(2026-11-25 한솔 지시).
+   색은 앱 화면과 같은 토큰(app/globals.css의 --surface, --line, --accent 등)을 쓴다. 그래서 라이트·다크가 앱과 함께 바뀐다(2026-11-26 원준).
    겹침 순서: 폰 하단 메뉴(30)보다 위인 40. */
 .chatbot-root { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40;
   font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
@@ -7,12 +7,12 @@
 /* 캐릭터 버튼: 엘로 이미지는 여백을 잘라 둔 정사각형이라 확대하지 않고 그대로 담는다. 떠 있는 움직임·빛·마우스 반응은 이전과 같다 */
 .chatbot-fab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: none; background: none; cursor: pointer; font-family: inherit; }
 .chatbot-fab-img { width: 104px; height: 104px; object-fit: contain; transform: scale(1);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(53, 208, 232, 0.35));
+  filter: drop-shadow(0 8px 14px rgba(16, 26, 31, 0.28)) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 40%, transparent));
   animation: chatbot-float 3.2s ease-in-out infinite; transition: filter 0.2s; }
 .chatbot-fab:hover .chatbot-fab-img, .chatbot-fab:focus-visible .chatbot-fab-img {
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 18px rgba(53, 208, 232, 0.75)); animation-play-state: paused; transform: scale(1.08); }
-.chatbot-fab:focus-visible { outline: 2px solid #35d0e8; outline-offset: 4px; border-radius: 16px; }
-.chatbot-fab-label { padding: 3px 10px; border-radius: 999px; border: 1px solid #e0a82e; background: #0d1c36; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+  filter: drop-shadow(0 10px 16px rgba(16, 26, 31, 0.32)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 70%, transparent)); animation-play-state: paused; transform: scale(1.08); }
+.chatbot-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 16px; }
+.chatbot-fab-label { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px -4px rgba(16, 26, 31, 0.3); }
 @keyframes chatbot-float { 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .chatbot-fab-img { animation: none; transition: none; } }
 .chatbot-root button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -21,14 +21,14 @@
 
 /* 대화창: 헤더 / 스크롤되는 메시지 / 추천 질문 / 입력창. 본문을 밀거나 가리는 배경막은 없다 */
 .chatbot-panel { width: 400px; max-width: calc(100vw - 32px); height: 600px; max-height: calc(100vh - 44px); max-height: calc(100dvh - 44px);
-  display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border: 1px solid #e0a82e; background: #0e1a30; color: #e6edf7; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
-.chatbot-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #1f3558; background: #101d33; }
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); color-scheme: light dark; box-shadow: 0 18px 50px -14px rgba(16, 26, 31, 0.35); }
+.chatbot-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .chatbot-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.chatbot-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: radial-gradient(circle, #1d3a63, #0d1c36); border: 1px solid #2b4a75; flex: 0 0 auto; }
+.chatbot-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--accent-soft); border: 1px solid var(--line); flex: 0 0 auto; }
 .chatbot-title { margin: 0; font-weight: 800; font-size: 15px; }
-.chatbot-sub { margin: 2px 0 0; font-size: 11px; color: #8fa3bf; }
-.chatbot-close { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -10px -8px 0; border: none; background: none; color: #8fa3bf; font-size: 24px; cursor: pointer; line-height: 1; }
-.chatbot-close:hover, .chatbot-close:focus-visible { color: #fff; }
+.chatbot-sub { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+.chatbot-close { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -10px -8px 0; border: none; background: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
+.chatbot-close:hover, .chatbot-close:focus-visible { color: var(--fg); }
 
 /* 메시지는 보낸 순서대로 쌓고 이 칸 안에서만 스크롤한다(입력창과 닫기 버튼은 늘 창 안에 있다) */
 .chatbot-body { flex: 1; min-height: 0; position: relative; overflow: hidden; }
@@ -38,39 +38,39 @@
 .chatbot-msg p:last-child { margin-bottom: 0; }
 .chatbot-msg ul.chatbot-list { margin: 0 0 6px; padding-left: 18px; list-style: disc; }
 .chatbot-msg ul.chatbot-list li { margin: 2px 0; }
-.chatbot-msg strong { color: #fff; font-weight: 800; }
+.chatbot-msg strong { color: var(--fg); font-weight: 800; }
 .chatbot-table-wrap { max-width: 100%; overflow-x: auto; margin: 0 0 6px; }
 .chatbot-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
-.chatbot-table th, .chatbot-table td { border: 1px solid #2b4a75; padding: 4px 6px; text-align: left; vertical-align: top; }
-.chatbot-table th { background: #101d33; }
-.chatbot-user { align-self: flex-end; background: #295c91; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-.chatbot-bot { align-self: flex-start; background: #14243f; border: 1px solid #1f3558; border-bottom-left-radius: 4px; }
-.chatbot-wait { color: #8fa3bf; }
-.chatbot-error { align-self: flex-start; background: #3a1620; border: 1px solid #6b2a38; color: #ffc2c2; border-bottom-left-radius: 4px; }
-.chatbot-note { align-self: center; max-width: 100%; color: #8fa3bf; font-size: 12px; text-align: center; }
-.chatbot-sources { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid #1f3558; display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; }
-.chatbot-sources-title { flex: 1 0 100%; color: #8fa3bf; }
-.chatbot-source { padding: 1px 8px; border-radius: 999px; border: 1px solid #2b4a75; background: #0b1426; color: #8fd3ff; }
-.chatbot-steps { margin-top: 6px; font-size: 11px; color: #8fa3bf; }
+.chatbot-table th, .chatbot-table td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.chatbot-table th { background: var(--bg); }
+.chatbot-user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.chatbot-bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chatbot-wait { color: var(--muted); }
+.chatbot-error { align-self: flex-start; background: var(--missing-bg); border: 1px solid var(--missing-bar); color: var(--missing-fg); border-bottom-left-radius: 4px; }
+.chatbot-note { align-self: center; max-width: 100%; color: var(--muted); font-size: 12px; text-align: center; }
+.chatbot-sources { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; }
+.chatbot-sources-title { flex: 1 0 100%; color: var(--muted); }
+.chatbot-source { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--fg); }
+.chatbot-steps { margin-top: 6px; font-size: 11px; color: var(--muted); }
 .chatbot-steps summary { cursor: pointer; }
-.chatbot-steps summary:focus-visible { outline: 2px solid #35d0e8; outline-offset: 2px; border-radius: 4px; }
+.chatbot-steps summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .chatbot-steps ol { margin: 4px 0 0; padding-left: 18px; }
 
 /* 추천 질문은 한 줄로 두고 옆으로 넘겨 본다 */
-.chatbot-suggest { display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid #1f3558; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2b4a75 transparent; }
-.chatbot-chip { flex: 0 0 auto; white-space: nowrap; padding: 5px 10px; border-radius: 999px; border: 1px solid #2b4a75; background: #0b1426; color: #c9d4e3; font-size: 11px; cursor: pointer; font-family: inherit; }
-.chatbot-chip:hover, .chatbot-chip:focus-visible { border-color: #e0a82e; color: #fff; }
+.chatbot-suggest { display: flex; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.chatbot-chip { flex: 0 0 auto; white-space: nowrap; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 11px; cursor: pointer; font-family: inherit; }
+.chatbot-chip:hover, .chatbot-chip:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
 
-.chatbot-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid #1f3558; background: #101d33; }
+.chatbot-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--surface); }
 .chatbot-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.chatbot-input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b4a75; background: #0b1426; color: #e6edf7; font-size: 13px; font-family: inherit; outline: none; }
-.chatbot-input::placeholder { color: #7f8fad; }
-.chatbot-input:focus { border-color: #e0a82e; box-shadow: 0 0 0 3px rgba(224, 168, 46, 0.2); }
-.chatbot-send { min-width: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #e0a82e; background: #13284a; color: #fff; font-weight: 800; cursor: pointer; font-family: inherit; }
-.chatbot-send:hover, .chatbot-send:focus-visible { background: #1a3561; }
+.chatbot-input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 13px; font-family: inherit; outline: none; }
+.chatbot-input::placeholder { color: var(--muted); opacity: 0.8; }
+.chatbot-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.chatbot-send { min-width: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 800; cursor: pointer; font-family: inherit; }
+.chatbot-send:hover, .chatbot-send:focus-visible { background: color-mix(in srgb, var(--accent) 88%, black); }
 .chatbot-send:disabled { opacity: 0.6; cursor: progress; }
-.chatbot-problem { flex: 1 0 100%; margin: 0; color: #ffc2c2; font-size: 12px; }
-.chatbot-close:focus-visible, .chatbot-chip:focus-visible, .chatbot-send:focus-visible { outline: 2px solid #35d0e8; outline-offset: 2px; }
+.chatbot-problem { flex: 1 0 100%; margin: 0; color: var(--missing-fg); font-size: 12px; }
+.chatbot-close:focus-visible, .chatbot-chip:focus-visible, .chatbot-send:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 폰에서는 하단 메뉴(높이 약 4rem) 위로 로봇 버튼을 올린다. 열린 창은 같은 오른쪽 아래 기준점을 쓴다 */
 @media (max-width: 767px) {
